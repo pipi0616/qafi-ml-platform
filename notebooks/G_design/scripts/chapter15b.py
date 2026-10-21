@@ -110,6 +110,16 @@ SCORES = {
     "生成器 + ESM-2": lambda g: (ranks(g.mpnn) + ranks(g.esm_delta)) / 2,
 }
 
+# 15a fixed three rules before any scoring and 15c applies them; this chapter did not, which let
+# BRCA1's disordered region (median pLDDT 35) and a 69.6 assay into the comparison. Rule B is applied
+# here so the two chapters answer on the same assays.
+span_plddt = have.groupby("dataset_id").plddt.median()
+have["span_plddt"] = have.dataset_id.map(span_plddt)
+before = have.dataset_id.nunique()
+have = have[have.span_plddt >= 70]
+print(f"rule B (median pLDDT >= 70 over the measured span): "
+      f"{before} assays -> {have.dataset_id.nunique()}")
+
 big = have.groupby("dataset_id").filter(lambda g: len(g) >= 200 and g.label.nunique() > 10)
 print(
     f"\nassays scored: {big.dataset_id.nunique()} "

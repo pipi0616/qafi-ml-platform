@@ -92,22 +92,22 @@ The generator saw these proteins' structures in its pretraining and our split ca
 only honest answer is to measure what we add. A substitution's generator score is log P(mutant) − log
 P(wild type); the blend is a rank average inside each assay, so nothing is fitted on the measurements.
 
-**132 assays, 99 proteins, 215,471 variants.** Median Spearman:
+**128 assays, 97 proteins, 199,173 variants** -- the same set 15a's three rules define, after a correction: this chapter first used its own filter and let BRCA1's disordered region, median pLDDT 35, into the comparison. Re-running under rule B moved the generator from 0.496 to 0.498 and the blend from 0.612 to 0.617, so the answer did not depend on it, but the three chapters now share one set of assays. Median Spearman:
 
 | | |
 |---|---|
-| Our folding energy alone | **0.621** |
-| Generator + our two energies | 0.612 |
-| Our two energies alone | 0.609 |
-| Generator + ESM-2 | 0.527 |
-| **The generator alone** | **0.496** |
+| Our folding energy alone | **0.623** |
+| Generator + our two energies | 0.617 |
+| Our two energies alone | 0.611 |
+| Generator + ESM-2 | 0.529 |
+| **The generator alone** | **0.498** |
 | Our functional energy alone | 0.495 |
-| ESM-2 zero-shot | 0.415 |
+| ESM-2 zero-shot | 0.423 |
 
-Paired against the generator alone: **+ our energies 0.612, better in 130 of 132, p = 2.5e-23**; + ESM-2
-0.527 in 91 of 132, p = 2.3e-08.
+Paired against the generator alone: **+ our energies 0.617, better in 127 of 128, p = 1.0e-22**; + ESM-2
+0.529 in 89 of 128, p = 1.9e-08.
 
-**Stated against our own interest:** our folding energy alone (0.621) beats the blend (0.612). For
+**Stated against our own interest:** our folding energy alone (0.623) beats the blend (0.617). For
 ranking variants that already exist the generator adds nothing we do not have. Ranking and designing are
 different jobs — only the generator can write a sequence — but the blend is not sold as an improvement.
 
