@@ -188,6 +188,9 @@ SETTINGS = {
     # two energies any way it likes, and they come out nearly the same number (measured: 0.82 Spearman).
     "func_penalty": 0.0,
     "pin_folding": True,  # activity assays do not move the folding energy (see the model's forward)
+    # Equalise the loss across proteins, not only across assays. Off by default so 14c's numbers
+    # stand; 15b measures what turning it on does.
+    "per_protein": False,
 }
 
 
@@ -211,13 +214,20 @@ def tables(rows: pd.DataFrame) -> dict:
     }
 
 
-def weights(rows: pd.DataFrame, kcal_weight: float) -> pd.Series:
+def weights(rows: pd.DataFrame, kcal_weight: float, per_protein: bool = False) -> pd.Series:
     """Each dataset weighs the same in the loss, whatever its size; the kcal/mol data get ``kcal_weight``.
 
     The label of each non-kcal dataset is also divided by its spread, so a dataset on a 0-1 scale and one on
     a 0-100 scale count alike.
+
+    With ``per_protein``, a protein also weighs the same however many assays it has. Equal datasets are not
+    equal proteins: the activity measurements that are the only supervision the functional energy gets come
+    from 24 proteins across 49 assays, and one of them carries 8 of those assays, so a sixth of that
+    energy's signal. Spreading the weight over proteins is the lever on how narrow that supervision is.
     """
     per_dataset = 1 / rows.groupby("dataset").label.transform("size")
+    if per_protein:
+        per_dataset = per_dataset / rows.groupby("protein").dataset.transform("nunique")
     label = rows.groupby("dataset").label
     high, low = label.transform(lambda y: y.quantile(0.98)), label.transform(lambda y: y.quantile(0.02))
     spread = (high - low).clip(1e-3)
@@ -259,7 +269,10 @@ def fit(rows: pd.DataFrame, embeddings, features: list[str], settings: dict | No
     values = rows[features].values.astype(np.float32)
     mean, std = values.mean(0), values.std(0) + 1e-6
     data = _tensors(rows, codes, embeddings, features, mean, std, dev)
-    w = torch.tensor(weights(rows, settings["kcal_weight"]).values.astype(np.float32), device=dev)
+    w = torch.tensor(
+        weights(rows, settings["kcal_weight"], settings.get("per_protein", False)).values.astype(np.float32),
+        device=dev,
+    )
 
     model = build(
         data["vectors"].shape[1],

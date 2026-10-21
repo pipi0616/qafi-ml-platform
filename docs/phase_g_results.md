@@ -111,6 +111,36 @@ Paired against the generator alone: **+ our energies 0.617, better in 127 of 128
 ranking variants that already exist the generator adds nothing we do not have. Ranking and designing are
 different jobs — only the generator can write a sequence — but the blend is not sold as an improvement.
 
+## Error analysis: why the functional energy is the weak half
+
+The functional energy scores 0.495 against the folding energy's 0.623, and is worst on the assays that
+read activity. The cause is coverage, not method:
+
+| | Trains | Proteins | Variants |
+|---|---|---|---|
+| Abundance + Tsuboyama | the folding energy | **544** | 660k |
+| Activity | **the functional energy** | **24** | 361k |
+
+Similar variant counts, twenty times the protein diversity on one side. Depth teaches a model where one
+protein's important positions are; breadth is what transfers to a protein it has never seen.
+
+The activity supervision is also concentrated. Every assay weighs the same in the loss, but one protein
+can hold several: P42898 carries 8 of the 49 activity assays, 16.3% of that energy's signal, and the top
+three hold 34.7%. On the folding side the top three hold 3.4%.
+
+**An attempted fix that did not work.** Weighting each protein equally rather than each assay is the
+cheap lever, and `SETTINGS["per_protein"]` implements it. On the 128 assays it moves the summed energies
+from 0.613 to 0.618 — but three runs of the unchanged configuration give 0.612, 0.609 and 0.613, so the
+gain sits inside the training noise. On KRAS's binding axis, the exam the functional energy is actually
+for, it goes the other way: 0.341 down to 0.315, and **all six partners get worse**, a drop well outside
+that noise.
+
+Redistributing weight across the same 24 proteins adds no information, and it moves weight from proteins
+with thick data to proteins with one noisy assay. The flag stays, defaulting to off, because ruling out a
+plausible cheap fix is part of the finding: the bottleneck is how many proteins carry activity
+measurements, not how they are weighted. ProteinGym holds around 200 DMS assays, many of them activity,
+and only its stability subset has been ingested.
+
 ## 15d · The loop as something that can be re-run
 
 `qafi_core.design` screens a campaign's intent against an allow-list, ranks positions, takes the budget,

@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 import pytest
 import torch
 
@@ -166,3 +167,21 @@ def test_both_sources_land_in_one_table_with_one_vector_matrix():
     assert list(rows.row) == [0, 1, 3, 4, 5]  # label rows shifted past the two stability vectors
     assert (vectors[rows.row[2:]] == 1).all() and (vectors[rows.row[:2]] == 0).all()
     assert rows.esm_wt.tolist()[2:] == [0.3, 0.4, 0.5]
+
+
+def test_per_protein_weighting_equalises_proteins_not_only_assays():
+    """A protein measured three times should not outvote one measured once."""
+    rows = pd.DataFrame(
+        {
+            "protein": ["A"] * 30 + ["B"] * 10,
+            "dataset": ["a1"] * 10 + ["a2"] * 10 + ["a3"] * 10 + ["b1"] * 10,
+            "label": list(range(10)) * 4,
+            "kind": ["abundance"] * 40,
+        }
+    )
+
+    by_dataset = energy.weights(rows, 0.25, per_protein=False).groupby(rows.protein).sum()
+    by_protein = energy.weights(rows, 0.25, per_protein=True).groupby(rows.protein).sum()
+
+    assert by_dataset["A"] == pytest.approx(3 * by_dataset["B"]), "assays are equal, so A counts thrice"
+    assert by_protein["A"] == pytest.approx(by_protein["B"]), "proteins are equal, so A counts once"
