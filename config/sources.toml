@@ -138,3 +138,10 @@ version = "21241135"   # Zenodo record of Galpern et al. 2026 (bioRxiv 2026.07.3
 refresh = "manual"     # supplementary data of a finished preprint
 what = "Precomputed AWSEM-IF blend energies (de_fold and de_dark, kcal/mol) for the cancer gene set, used for the head-to-head against our two energies on KRAS (chapter 14c)"
 urls = ["https://zenodo.org/records/{version}/files/cancer.zip"]
+
+[[dataset]]
+name = "skempi"
+version = "2.0"
+refresh = "manual"     # a finished benchmark
+what = "SKEMPI 2.0: measured protein-protein binding free energy changes in kcal/mol for ~5,000 single mutations across 319 complexes. The counterpart to Tsuboyama for the functional half -- the only large set of absolute binding energies -- not yet ingested (chapter 15)"
+urls = ["https://life.bsc.es/pid/skempi2/database/download/skempi_v2.csv"]

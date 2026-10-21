@@ -185,3 +185,27 @@ def test_per_protein_weighting_equalises_proteins_not_only_assays():
 
     assert by_dataset["A"] == pytest.approx(3 * by_dataset["B"]), "assays are equal, so A counts thrice"
     assert by_protein["A"] == pytest.approx(by_protein["B"]), "proteins are equal, so A counts once"
+
+
+def test_proteingym_without_a_selection_type_is_still_a_stability_score():
+    """The lakehouse selects only ddG_ML_float rows, so the old call has to keep its answer."""
+    assert energy.readout_kind("proteingym", None) == energy.STABILITY_SCORE
+
+
+@pytest.mark.parametrize(
+    ("selection", "expected"),
+    [
+        ("Stability", energy.STABILITY_SCORE),
+        ("Expression", energy.ABUNDANCE),
+        ("Activity", energy.ACTIVITY),
+        ("Binding", energy.ACTIVITY),
+        ("OrganismalFitness", energy.ACTIVITY),
+    ],
+)
+def test_proteingym_selection_type_decides_which_energies_an_assay_sees(selection, expected):
+    assert energy.readout_kind("proteingym", None, selection) == expected
+
+
+def test_an_unknown_proteingym_selection_type_is_refused_rather_than_guessed():
+    with pytest.raises(ValueError, match="unknown ProteinGym selection type"):
+        energy.readout_kind("proteingym", None, "SomethingNew")

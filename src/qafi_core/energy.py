@@ -156,17 +156,38 @@ ABUNDANCE_WORDS = (
 )
 
 
-def readout_kind(data_kind: str, title: str | None) -> str:
+# ProteinGym labels every assay with what it selected on. Stability is linear in the folding energy;
+# expression counts how much protein survives, so it sees folding alone; activity, binding and growth all
+# require the protein to be folded *and* working.
+PROTEINGYM_READOUT = {
+    "Stability": STABILITY_SCORE,
+    "Expression": ABUNDANCE,
+    "Activity": ACTIVITY,
+    "Binding": ACTIVITY,
+    "OrganismalFitness": ACTIVITY,
+}
+
+
+def readout_kind(data_kind: str, title: str | None, selection_type: str | None = None) -> str:
     """How an assay sees the two energies: abundance, activity or a stability score.
 
-    Domainome is AbundancePCA throughout. The ProteinGym assays we use are all Tsuboyama 2023 stabilities,
-    already on a scale linear in the folding energy (a stability score, not a share of molecules). For the
-    other MaveDB assays the title decides: abundance words above, otherwise activity.
+    Domainome is AbundancePCA throughout. For MaveDB the title decides: abundance words above, otherwise
+    activity.
+
+    ProteinGym carries its own ``coarse_selection_type``, and when it is passed it decides. Without it the
+    answer is a stability score, because the only ProteinGym rows the lakehouse selects are the Tsuboyama
+    stabilities (``dim_label_dataset.sql``: ``where a.phenotype = 'ddG_ML_float'``). That default is a
+    hidden coupling to a filter applied somewhere else, so anything ingesting ProteinGym outside that path
+    -- its 151 non-stability assays, for instance -- has to pass the selection type rather than rely on it.
     """
     if data_kind == "domainome":
         return ABUNDANCE
     if data_kind == "proteingym":
-        return STABILITY_SCORE
+        if selection_type is None:
+            return STABILITY_SCORE
+        if selection_type not in PROTEINGYM_READOUT:
+            raise ValueError(f"unknown ProteinGym selection type {selection_type!r}")
+        return PROTEINGYM_READOUT[selection_type]
     text = (title or "").lower()
     return ABUNDANCE if any(word in text for word in ABUNDANCE_WORDS) else ACTIVITY
 
