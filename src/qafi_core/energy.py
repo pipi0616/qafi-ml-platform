@@ -153,6 +153,12 @@ ABUNDANCE_WORDS = (
     "cell surface",
     "surface localization",
     "protein stability",
+    # An assay that stains the cell surface or measures proximity to the membrane is asking whether the
+    # protein folded and arrived, which is the folding readout under another name. Added when MaveDB's
+    # paired proteins were surveyed and rhodopsin turned out to have three assays of this kind, one of
+    # them titled "surface expression" and two titled "trafficking" and "membrane proximity".
+    "trafficking",
+    "membrane proximity",
 )
 
 
@@ -343,6 +349,10 @@ def energies(model, scaling, rows: pd.DataFrame, embeddings, features: list[str]
 
     mean, std = scaling
     dev = device()
+    # A model that came back from ``load`` is on the CPU, because that is the only device a checkpoint
+    # can be read onto everywhere. This function is what decides where scoring happens, so it is also
+    # what has to put the model there: without this line a cached model meets GPU tensors and raises.
+    model = model.to(dev)
     aa = {a: i for i, a in enumerate(AMINO_ACIDS)}
     vectors = torch.tensor(embeddings[rows.row.values].astype(np.float32), device=dev)
     feats = torch.tensor(((rows[features].values - mean) / std).astype(np.float32), device=dev)
@@ -370,7 +380,15 @@ FEATURES = [
 ]
 
 
-def stack(stability_rows, stability_vectors, label_rows, label_index, label_vectors, titles: dict):
+def stack(
+    stability_rows,
+    stability_vectors,
+    label_rows,
+    label_index,
+    label_vectors,
+    titles: dict,
+    selection_types: dict | None = None,
+):
     """One table of measurements and one matrix of residue vectors, from the two sources of 14c.
 
     ``stability_rows``: 14a's mega-scale mutations with features (domain, mut_aa, ddg, row, FEATURES); they
@@ -402,8 +420,11 @@ def stack(stability_rows, stability_vectors, label_rows, label_index, label_vect
         {
             "protein": label_rows.uniprot_id.values,
             "dataset": label_rows.dataset_id.values,
+            # ``selection_types`` carries ProteinGym's own coarse_selection_type per dataset. Without
+            # it a ProteinGym row falls back to a stability score, which is only right for the rows the
+            # lakehouse selects; anything else has to say what it measured.
             "kind": [
-                readout_kind(k, titles.get(d))
+                readout_kind(k, titles.get(d), (selection_types or {}).get(d))
                 for k, d in zip(label_rows.data_kind, label_rows.dataset_id, strict=True)
             ],
             "label": label_rows.label.values,
@@ -413,3 +434,67 @@ def stack(stability_rows, stability_vectors, label_rows, label_index, label_vect
         }
     )
     return pd.concat([kcal, labelled], ignore_index=True), np.concatenate([stability_vectors, label_vectors])
+
+
+def save(path, models, settings: dict | None = None) -> None:
+    """Cache trained models so a later chapter scores without retraining.
+
+    The key is the training configuration, not a date: change ``SETTINGS`` and ``load`` refuses the cache
+    and the caller retrains. The shapes are read off the network rather than the training frame, so the
+    cache can be rebuilt without the measurements being present.
+    """
+    import torch
+
+    first = models[0][0]
+    width = first.norm.normalized_shape[0]
+    torch.save(
+        {
+            "settings": {**SETTINGS, **(settings or {})},
+            "features": FEATURES,
+            # How many features the network actually reads, taken from the network itself. Recording
+            # the module's FEATURES alone is not enough: a caller may have trained on a shorter list,
+            # and then the rebuilt network would not match the weights.
+            "n_features": first.body[0].in_features - width,
+            "width": width,
+            "n_proteins": first.g_fold_wt.shape[0],
+            "n_datasets": first.g_func_wt.shape[0],
+            "models": [(m.state_dict(), s, c) for m, s, c in models],
+        },
+        path,
+    )
+
+
+def load(path, settings: dict | None = None):
+    """The cached models, or None when the cache is absent or was trained under a different configuration.
+
+    Returning None rather than raising is deliberate: the caller's next move is to retrain, and a chapter
+    that silently scores with models fitted under other settings is the failure this guards against.
+    """
+    from pathlib import Path
+
+    import torch
+
+    path = Path(path)
+    if not path.exists():
+        return None
+    # weights_only=False: the cache holds our own scaling arrays and label tables beside the weights.
+    state = torch.load(path, map_location="cpu", weights_only=False)
+    wanted = {**SETTINGS, **(settings or {})}
+    if state.get("settings") != wanted or state.get("features") != FEATURES:
+        return None
+    models = []
+    for blob, scaling, codes in state["models"]:
+        # The network has to be rebuilt at the size it was trained at, which is what the checkpoint
+        # records -- not what the module's defaults happen to say now. Reading the defaults instead
+        # means any caller that trained with a settings override gets a shape mismatch here.
+        model = build(
+            state["width"],
+            state.get("n_features", len(state["features"])),
+            state["n_proteins"],
+            state["n_datasets"],
+            hidden=wanted["hidden"],
+            dropout=wanted["dropout"],
+        )
+        model.load_state_dict(blob)
+        models.append((model, scaling, codes))
+    return models

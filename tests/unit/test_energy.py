@@ -69,6 +69,15 @@ def test_each_assay_gets_the_readout_its_measurement_implies():
     assert kind("mavedb", "LDLR missense variant effects on LDLR cell-surface abundance.") == energy.ABUNDANCE
     assert kind("mavedb", "CCR5 surface expression") == energy.ABUNDANCE
     assert kind("mavedb", "CCR5 HIV binding") == energy.ACTIVITY
+    # Reaching the membrane is a folding readout however the assay's title words it: rhodopsin has
+    # three such assays and KCNH2 two, and calling any of them activity would put a folding measurement
+    # into the functional energy.
+    assert kind("mavedb", "Rhodopsin surface expression") == energy.ABUNDANCE
+    assert kind("mavedb", "RHO surface trafficking DMS scores (Method 1)") == energy.ABUNDANCE
+    assert kind("mavedb", "RHO membrane proximity DMS scores (Method 2)") == energy.ABUNDANCE
+    assert kind("mavedb", "KCNH2 MAVE Trafficking Scores") == energy.ABUNDANCE
+    # but a patch clamp reads the current the channel passes, which is what it does
+    assert kind("mavedb", "Scores from arrayed automated patch clamp experiment for KCNH2") == energy.ACTIVITY
 
 
 def test_a_stability_score_is_an_affine_map_of_the_folding_energy():
@@ -127,6 +136,25 @@ def test_the_two_energies_are_recovered_from_abundance_and_activity():
     assert corr(func, one.true_func) > 0.75
     # and they are told apart: the folding energy does not become the functional one
     assert abs(corr(func, one.true_fold)) < 0.4
+
+
+def test_a_model_read_back_from_the_cache_can_score(tmp_path):
+    """The cache reads onto the CPU; scoring happens wherever ``device()`` says, so they must meet."""
+    rows, vectors = simulated()
+    settings = {"hidden": 16, "dropout": 0.0, "epochs": 2, "batch": 256}
+    trained = [energy.fit(rows, vectors, ["f0"], settings)]
+    energy.save(tmp_path / "models.pt", trained, settings)
+
+    cached = energy.load(tmp_path / "models.pt", settings)
+    assert cached is not None, "the cache was written under these settings and must load"
+    one = rows.drop_duplicates("row")
+    model, scaling, _ = cached[0]
+    assert next(model.parameters()).device.type == "cpu"
+    fold, func = energy.energies(model, scaling, one, vectors, ["f0"])
+    assert fold.shape == func.shape == (len(one),)
+    # and the answer is the one the trained model gives, not merely some numbers
+    before = energy.energies(trained[0][0], trained[0][1], one, vectors, ["f0"])
+    np.testing.assert_allclose(fold, before[0], atol=1e-5)
 
 
 def test_both_sources_land_in_one_table_with_one_vector_matrix():
@@ -209,3 +237,42 @@ def test_proteingym_selection_type_decides_which_energies_an_assay_sees(selectio
 def test_an_unknown_proteingym_selection_type_is_refused_rather_than_guessed():
     with pytest.raises(ValueError, match="unknown ProteinGym selection type"):
         energy.readout_kind("proteingym", None, "SomethingNew")
+
+
+def test_stack_routes_a_proteingym_activity_assay_to_the_functional_energy():
+    """Without the selection type a ProteinGym row would be read as a stability score."""
+    stability_rows = pd.DataFrame(
+        {
+            "domain": ["d.pdb"],
+            "mut_aa": ["A"],
+            "ddg": [1.0],
+            "row": [0],
+            **{f: [0.0] for f in energy.FEATURES},
+        }
+    )
+    label_rows = pd.DataFrame(
+        {
+            "dataset_id": ["proteingym:X"],
+            "data_kind": ["proteingym"],
+            "uniprot_id": ["P1"],
+            "uniprot_position": [1],
+            "alt_aa": ["C"],
+            "label": [0.5],
+            **{("esm_wt_logprob" if f == "esm_wt" else f): [0.0] for f in energy.FEATURES},
+        }
+    )
+    index = pd.DataFrame({"uniprot_id": ["P1"], "position": [1], "row": [0]})
+    args = (
+        stability_rows,
+        np.zeros((1, 4), dtype=np.float32),
+        label_rows,
+        index,
+        np.zeros((1, 4), dtype=np.float32),
+        {},
+    )
+
+    without, _ = energy.stack(*args)
+    with_type, _ = energy.stack(*args, selection_types={"proteingym:X": "Activity"})
+
+    assert without[without.dataset != "tsuboyama_2023_kcal"].kind.iloc[0] == energy.STABILITY_SCORE
+    assert with_type[with_type.dataset != "tsuboyama_2023_kcal"].kind.iloc[0] == energy.ACTIVITY

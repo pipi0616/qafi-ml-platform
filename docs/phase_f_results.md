@@ -106,6 +106,21 @@ cost folding but carry no dark energy, and never reports dark energy against mea
 This is a new comparison, not a failure to reproduce their results — though binding is the case their own
 discussion calls the clearest for dark energy's thermodynamic interpretation.
 
+**Extended to every overlap, 2026-11-20** (14g). One protein is not a benchmark. Four more of their
+genes are locked test proteins here with measurements attached — EP300 and PBRM1 with abundance assays,
+TP53 and SPOP with activity assays — for 13 measurements on five proteins:
+
+| Axis | Measurements | Ours, median | Theirs, median | Ours wins |
+|---|---|---|---|---|
+| Folding (two abundance assays and KRAS's measured folding energy) | 3 | 0.368 | 0.416 | **2 of 3** |
+| Function (activity and binding) | 10 | **0.349** | 0.051 | **10 of 10** |
+
+So the concession above has to be narrowed: **their folding axis is better on KRAS, not in general** —
+we win on EP300 (0.354 to 0.330) and PBRM1 (0.626 to 0.604). Their dark energy sits at or below zero on
+all five proteins (−0.18 to +0.13). TP53 and SPOP have no abundance assay of their own, so those rows
+compare accuracy rather than separation; on p53 our folding energy (0.646) beats our functional one
+(0.619), which is what an activity assay seeing folding too looks like.
+
 **Energies add, fitness does not.** Single mutants alone fix each substitution's two energies; the
 doubles are then predicted with nothing fitted to them:
 
@@ -180,6 +195,56 @@ unrelated to any training protein, cross-validation grouped by position.
 The direction on the folding energy was the opposite of the prior: the drug binds the active site, so it
 rescues mildly destabilised variants whose machinery is intact, not severely broken ones.
 
+## 14g · How much paired data exists, and what more of it buys
+
+14c says the nine proteins measured both ways are what limits the method. This chapter measures that
+claim instead of repeating it, by surveying MaveDB's whole public corpus.
+
+**The ceiling.** Of 2,777 score sets, 748 are human, current and protein-coding; 23 proteins carry both
+an abundance and an activity readout. Curation on what the assay measured removes a predictor's output
+deposited beside real assays, two score sets that merge an abundance and an activity column, a
+gain-of-function toxicity assay, a no-selection control arm and two antibody-epitope assays used as
+surface-display controls. What survives has to clear one more bar that follows from the identifiability
+argument itself: identifiability comes from a *variant* measured both ways, so a protein counts only
+when at least 500 variants carry both readouts. SRC fails it outright — its abundance assay covers one
+small domain and its activity assays the catalytic domain, with **zero** variants in common.
+
+**The public corpus holds eleven such proteins. The published model already used nine.**
+
+**What the two extra proteins buy: nothing measurable.** Five readout configurations were compared by
+leave-one-protein-out over the paired training proteins — the choice is made on training proteins
+because picking it on KRAS would turn the locked test set into a selection set. Mean separation runs
+from 0.133 to 0.179 and **none beats the published nine significantly** (best Wilcoxon p = 0.12), while
+the same configuration varies by ±0.12 from protein to protein. Adding ProteinGym's 14 activity-only
+proteins does not improve separation either.
+
+**A new held-out protein, and the cleanest functional result of the four.** CRX is paired, locked on the
+test side, and was never scored by the published model:
+
+| Held-out protein | Abundance ~ folding energy | Activity beyond abundance ~ functional energy |
+|---|---|---|
+| KRAS (measured kcal/mol) | 0.368 vs 0.244 | binding 0.312 vs 0.202, 7 of 7 in direction |
+| CYP2C9 | 0.618 vs 0.453 | 0.253 vs 0.237 (not significant) |
+| G6PD | 0.520 vs 0.367 | 0.563 vs 0.402 |
+| **CRX** (new) | **0.613 vs 0.405** | **0.435 vs 0.112** |
+
+Folding axis: significant on all four. Functional axis: three of four, CYP2C9 still the exception.
+
+**Adding activity-only proteins helps accuracy slightly, not separation.** With ProteinGym's assays the
+binding median rises from 0.312 to 0.323 and CRX's functional side from 0.435 to 0.458, keeping 7 of 7
+in direction and 6 significant — still below a single ESM-2 score's 0.362 on binding. Worth noting: that
+configuration was *last* of the five on the cross-validated separation and among the best on the exam,
+which is itself a measure of how little signal there is to select on.
+
+**Four data problems found and fixed**, each pinned by a unit test: the abundance word list missed
+"trafficking" and "membrane proximity", so rhodopsin's and KCNH2's surface assays were being read as
+activity; three gain-of-function screens (Aβ42 aggregation, two MPL transformation assays) were entering
+the training set as loss-of-function; a cached model could not score (it loads onto the CPU while
+scoring happens on the GPU); and the cache rebuilt the network at the module's default size rather than
+the size it was trained at. A tempting shortcut was measured and rejected: orienting an unanchored assay
+by the skew of its score distribution is wrong for one set in eight, and wrong exactly where most
+variants are damaging.
+
 ## Appendix 14x · How many measurements are worth it
 
 Not on the main line: this chapter does not use the two energies. It asks a deployment question —
@@ -233,5 +298,7 @@ the numbers are estimates, not a fresh test.
 - Absolute accuracy is not state of the art: 14a is behind SPURS, and 14c does not beat a single ESM-2
   score on binding. What the two energies add is **which kind of damage**, not a higher score.
 - Nothing here is a clinical tool. 14e's labels are an in-vitro cell assay used as an ML benchmark.
-- The decomposition needs proteins measured both ways; there are nine in this training set, which is the
-  main thing limiting it.
+- The decomposition needs proteins measured both ways; there are nine in this training set. 14g went
+  looking for more and found that the whole public corpus holds only two, and that adding them changes
+  nothing measurable — so this is a limit of the available measurements, not a backlog of data
+  engineering.

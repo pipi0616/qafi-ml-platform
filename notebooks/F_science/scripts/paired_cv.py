@@ -1,0 +1,152 @@
+"""Choosing what the readout learns from, without touching the exam.
+
+The first run of this experiment added every protein MaveDB measures both ways and the decomposition came
+out slightly *worse*. Picking a configuration by looking at KRAS would turn the locked test set into a
+selection set, so the choice is made here, on training proteins only, and the exam is scored once
+afterwards with whatever wins.
+
+The ablation also forced a correction to what "paired" means. Identifiability comes from a *variant*
+measured both ways -- an abundance assay pins its folding cost and an activity assay then shows what
+function costs on top. A protein whose two assays cover different regions gives none of that, and SRC is
+exactly such a protein: its abundance assay covers one small domain and its activity assays the
+catalytic domain, with zero variants in common. So a protein counts as paired only when at least
+``MIN_SHARED`` variants carry both readouts, which is a restatement of the argument rather than a
+threshold tuned on an outcome.
+
+Each configuration is scored by leave-one-protein-out over the paired training proteins: the readout is
+fitted without that protein, and on its shared variants we ask whether the folding energy tracks
+abundance better than the functional energy does, and whether the functional energy tracks what activity
+shows beyond abundance better than the folding energy does. One seed per fold, since this chooses a
+configuration rather than reporting a number.
+
+Writes data/mavedb_paired/cv_configurations.parquet and cv_folds.parquet.
+"""
+
+from __future__ import annotations
+
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+sys.path.insert(0, str(Path(__file__).parents[3] / "src"))
+sys.path.insert(0, str(Path(__file__).parent))
+
+from paired_train import OUT, training_frame  # noqa: E402
+from paired_train_pg import with_proteingym  # noqa: E402
+
+from qafi_core import energy, sites  # noqa: E402
+
+MIN_SHARED = 500
+SEED = 0
+
+
+def rho(a, b) -> float:
+    return float(stats.spearmanr(a, b).statistic)
+
+
+def shared_variants(rows: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """For each protein, the variants its abundance and activity assays both measured.
+
+    Where several assays of one kind cover a variant, their readings are averaged after each assay is put
+    on its own 2nd-to-98th-percentile scale, so that two assays of the same kind cannot disagree merely
+    about units.
+    """
+    out = {}
+    for protein, g in rows[rows.kind.isin([energy.ABUNDANCE, energy.ACTIVITY])].groupby("protein"):
+        scaled = g.assign(
+            unit=g.groupby("dataset").label.transform(
+                lambda y: (y - y.quantile(0.02)) / max(y.quantile(0.98) - y.quantile(0.02), 1e-6)
+            )
+        )
+        wide = scaled.pivot_table(index=["row", "mut_aa"], columns="kind", values="unit", aggfunc="mean")
+        if energy.ABUNDANCE not in wide or energy.ACTIVITY not in wide:
+            continue
+        wide = wide.dropna().reset_index()
+        if len(wide) >= MIN_SHARED:
+            out[protein] = wide
+    return out
+
+
+def evaluate_fold(models, protein: str, pairs: pd.DataFrame, rows: pd.DataFrame, vectors) -> dict:
+    """The two separation tests on one held-out protein."""
+    query = rows[rows.protein == protein].drop_duplicates(subset=["row", "mut_aa"])
+    features = query.set_index(["row", "mut_aa"])
+    table = pairs.join(features[energy.FEATURES], on=["row", "mut_aa"]).dropna(subset=energy.FEATURES)
+    fold, func = zip(
+        *(energy.energies(m, s, table, vectors, energy.FEATURES) for m, s, _ in models), strict=True
+    )
+    table = table.assign(predicted_fold=np.mean(fold, axis=0), predicted_func=np.mean(func, axis=0))
+    table["function"] = sites.beyond_abundance(table[energy.ABUNDANCE], table[energy.ACTIVITY])
+    gap_fold = rho(table[energy.ABUNDANCE], table.predicted_fold) - rho(
+        table[energy.ABUNDANCE], table.predicted_func
+    )
+    gap_func = rho(table.function, table.predicted_func) - rho(table.function, table.predicted_fold)
+    return {
+        "protein": protein,
+        "variants": len(table),
+        "gap_fold": gap_fold,
+        "gap_func": gap_func,
+        "separation": gap_fold + gap_func,
+    }
+
+
+def main() -> None:
+    rows, vectors, titles, published, added = training_frame()
+    pairs = shared_variants(rows)
+    print(f"\nproteins with at least {MIN_SHARED} variants measured both ways: {len(pairs)}")
+    for protein, table in sorted(pairs.items(), key=lambda kv: -len(kv[1])):
+        mark = "new" if protein in added else ""
+        print(f"  {protein}: {len(table):6,} shared variants {mark}")
+    dropped = [p for p in published + added if p not in pairs]
+    print(f"proteins that have both readouts but too few shared variants: {dropped}")
+
+    pg_rows, pg_vectors, pg_proteins = with_proteingym(rows, vectors, titles)
+    truly_paired = sorted(pairs)
+
+    configurations = {
+        "published 9": (published, rows, vectors, {}),
+        "every protein with both readouts (14)": (published + added, rows, vectors, {}),
+        "paired on shared variants (11)": (truly_paired, rows, vectors, {}),
+        "paired 11 + ProteinGym activity": (truly_paired + pg_proteins, pg_rows, pg_vectors, {}),
+        "paired 11, equal weight per protein": (truly_paired, rows, vectors, {"per_protein": True}),
+    }
+
+    folds, summary = [], []
+    for name, (proteins, frame, matrix, settings) in configurations.items():
+        started = time.time()
+        for held_out in truly_paired:
+            allowed = [p for p in proteins if p != held_out]
+            readout = frame[(frame.kind == energy.DDG) | frame.protein.isin(allowed)]
+            models = [energy.fit(readout, matrix, energy.FEATURES, settings=settings, seed=SEED)]
+            result = evaluate_fold(models, held_out, pairs[held_out], frame, matrix)
+            folds.append({"configuration": name, **result})
+        table = pd.DataFrame([f for f in folds if f["configuration"] == name])
+        summary.append(
+            {
+                "configuration": name,
+                "proteins_in_readout": len(proteins),
+                "folds": len(table),
+                "mean_gap_fold": table.gap_fold.mean(),
+                "mean_gap_func": table.gap_func.mean(),
+                "mean_separation": table.separation.mean(),
+                "folds_both_right": int(((table.gap_fold > 0) & (table.gap_func > 0)).sum()),
+                "minutes": (time.time() - started) / 60,
+            }
+        )
+        print(f"\n--- {name}")
+        print(table.round(3).to_string(index=False))
+
+    result = pd.DataFrame(summary).sort_values("mean_separation", ascending=False)
+    print("\n=== leave-one-protein-out separation, training proteins only ===")
+    print(result.round(3).to_string(index=False))
+    pd.DataFrame(folds).to_parquet(OUT / "cv_folds.parquet", index=False)
+    result.to_parquet(OUT / "cv_configurations.parquet", index=False)
+    print(f"\nchosen by mean separation: {result.iloc[0].configuration}")
+
+
+if __name__ == "__main__":
+    main()

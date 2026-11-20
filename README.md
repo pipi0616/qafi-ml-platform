@@ -20,7 +20,8 @@ challenges) from research scripts into that system.
 |---|---|---|
 | **Predict folding stability in kcal/mol** | Median Spearman 0.76 per domain on the published mega-scale split, against ThermoMPNN's 0.77 and SPURS' 0.83; beats a zero-parameter conservation × burial baseline (0.58) | [14a](notebooks/F_science/14a_stability_kcal.ipynb) |
 | **Turn sequencing reads into fitness** | Reprocessed a published experiment from raw FASTQ: **Pearson 1.0000** against the authors' deposited values, on both phenotypes | [14b](notebooks/F_science/14b_reads_to_fitness.ipynb) |
-| **Separate stability from function** | On KRAS, held out with its only relative: the folding energy tracks measured folding, the functional energy tracks binding to all six partners — **7 of 7** in direction, 6 significant when whole positions are resampled; two more held-out proteins (CYP2C9, G6PD) agree on the folding side. One ESM-2 score gives the same answer for both | [14c](notebooks/F_science/14c_two_energies.ipynb) |
+| **Separate stability from function** | On KRAS, held out with its only relative: the folding energy tracks measured folding, the functional energy tracks binding to all six partners — **7 of 7** in direction, 6 significant when whole positions are resampled. Across the four held-out proteins measured both ways the folding side holds in **4 of 4** and the functional side in 3, CRX the cleanest (0.435 against 0.112). One ESM-2 score gives the same answer for both | [14c](notebooks/F_science/14c_two_energies.ipynb), [14g](notebooks/F_science/14g_paired_data_ceiling.ipynb) |
+| **Say how much more paired data would help** | A survey of MaveDB's whole public corpus: **11** proteins have ≥500 variants measured both ways, the model already used 9, and adding the other two changes nothing measurable. The limit is the experiments that exist, not the pipeline | [14g](notebooks/F_science/14g_paired_data_ceiling.ipynb) |
 | **Predict combinations** | Energies add: ~5,000 unseen double mutants of a training protein at **R² 0.74 and 0.84** (singles to doubles); adding fitness instead gives a negative R². On the published double-mutant benchmark, the 22,081 doubles of the held-out domains, summing our singles scores **0.496 Spearman** against ThermoMPNN-additive's 0.45 and SPURS-additive's 0.52 | [14c](notebooks/F_science/14c_two_energies.ipynb), [14a](notebooks/F_science/14a_stability_kcal.ipynb) |
 | **Map what each position is for** | Positions called functionally costly are enriched **2.8×** for UniProt active and binding sites (structural ones are depleted). The KRAS switch-II and ABL1 myristoyl pockets, which marketed drugs bind, land in the top quarter of their own protein. Served through the API and the agent | [14d](notebooks/F_science/14d_site_map.ipynb) |
 | **Tell which variants a drug can rescue** | Migalastat's published amenability list for GLA: **AUROC 0.769** against 0.725 for a zero-shot language model, on a protein absent from every split | [14e](notebooks/F_science/14e_chaperone_rescue.ipynb) |
@@ -81,7 +82,7 @@ flowchart LR
 |---|---|---|
 | **AWS** | storage of record, pipeline compute, serving, GenAI, operations | IAM, S3, KMS, Lambda, **Batch**, ECR, API Gateway, Glue, Athena, Secrets Manager, Bedrock (Knowledge Bases, Guardrails, Claude), S3 Vectors, CloudWatch, SNS |
 | **Databricks** | data platform and ML | Unity Catalog, Delta Lake, Spark, SQL warehouse, dbt, Lakeflow Jobs, MLflow |
-| Tooling | infrastructure and delivery | Terraform (88 resources), GitHub Actions with OIDC, Docker, **Nextflow**, Airflow, pytest (254 tests) |
+| Tooling | infrastructure and delivery | Terraform (88 resources), GitHub Actions with OIDC, Docker, **Nextflow**, Airflow, pytest (314 tests) |
 
 ## Key design decisions
 
@@ -116,5 +117,5 @@ tests/          unit tests and golden tests of published numbers
 
 ## Status
 
-Complete: 00 account baseline → 13 operations, then 14a → 14f, plus appendix 14x. Each chapter is a notebook that explains
+Complete: 00 account baseline → 13 operations, then 14a → 14g, plus appendix 14x. Each chapter is a notebook that explains
 the step, runs it and records the result; see [`docs/plan.md`](docs/plan.md).

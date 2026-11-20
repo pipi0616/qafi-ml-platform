@@ -11,9 +11,10 @@ page says so in the same breath — that is the point of having the numbers.
 
 | # | The claim | The evidence | Where |
 |---|---|---|---|
-| **1** | Predicts **two** free energies — folding and function — not one score, for a protein it has never seen | On held-out KRAS the right energy wins all 7 measured free energies, 6 significantly when whole positions are resampled; on two more held-out proteins the folding side holds in both, the functional side in one | [14c](../notebooks/F_science/14c_two_energies.ipynb) |
+| **1** | Predicts **two** free energies — folding and function — not one score, for a protein it has never seen | On held-out KRAS the right energy wins all 7 measured free energies, 6 significantly when whole positions are resampled; across four held-out proteins measured both ways the folding side holds in all four and the functional side in three | [14c](../notebooks/F_science/14c_two_energies.ipynb), [14g](../notebooks/F_science/14g_paired_data_ceiling.ipynb) |
 | **2** | A single score cannot do this, measurably | ESM-2 correlates 0.366 with folding and 0.362 with binding — the same answer; our two energies lean 0.23 apart in opposite directions | [14c](../notebooks/F_science/14c_two_energies.ipynb) |
 | **3** | Found and solved *why* the decomposition usually fails | It is not identifiable from one assay type; fitting the readout on the 9 proteins measured both ways is what makes it work. Two alternative fixes measured and rejected | [14c](../notebooks/F_science/14c_two_energies.ipynb) |
+| **3b** | Measured the ceiling on the fix, instead of promising it | MaveDB's entire public corpus holds **11** proteins with ≥500 variants measured both ways; the model already used 9, and adding the other two changes nothing measurable (5 configurations, leave-one-protein-out, best p = 0.12) | [14g](../notebooks/F_science/14g_paired_data_ceiling.ipynb) |
 | **4** | Energies add, so single mutants predict combinations | ~5,000 held-out double mutants at R² 0.742 / 0.840; adding measured fitness instead gives a **negative** R² | [14c](../notebooks/F_science/14c_two_energies.ipynb) |
 | **5** | Output in kcal/mol, comparable with experiment | Median per-domain Spearman 0.76 and RMSE 0.74 kcal/mol on the published mega-scale split | [14a](../notebooks/F_science/14a_stability_kcal.ipynb) |
 | **6** | The decomposition splits the proteome the way biology does | Functional positions 2.8× enriched for UniProt active/binding sites; structural ones *depleted* to 0.21× | [14d](../notebooks/F_science/14d_site_map.ipynb) |
@@ -23,7 +24,7 @@ page says so in the same breath — that is the point of having the numbers.
 | **10** | A guided design loop beats random picking — and the prior stops mattering once it runs | 7 of the top 1% against 4 at equal budget (91% of assays); but swapping the free prior for ours then adds only 0.2 variants, against a 0.156 gap when nothing is measured | [14x](../notebooks/F_science/14x_low_n_and_design.ipynb) |
 | **11** | Processes the upstream data too, exactly | A published experiment reprocessed from raw FASTQ: **Pearson 1.0000**, median difference 1e-04 | [14b](../notebooks/F_science/14b_reads_to_fitness.ipynb) |
 | **12** | Validation that would survive an audit | Whole proteins held out with their relatives, split locked in a dbt seed, opened once, every chapter re-checked against it | [07a](../notebooks/C_ml/07a_feature_design.ipynb), [14a](../notebooks/F_science/14a_stability_kcal.ipynb) |
-| **13** | Shipped, not just trained | 218M variants scored into a queryable lake, a serverless API, a guarded agent, 88 Terraform resources, 263 tests | [09c](../notebooks/C_ml/09c_proteome_scoring.ipynb), [10](../notebooks/D_serving_ai/10a_lake_athena.ipynb), [13](../notebooks/E_wrap_up/13_operations_and_story.ipynb) |
+| **13** | Shipped, not just trained | 218M variants scored into a queryable lake, a serverless API, a guarded agent, 88 Terraform resources, 314 tests | [09c](../notebooks/C_ml/09c_proteome_scoring.ipynb), [10](../notebooks/D_serving_ai/10a_lake_athena.ipynb), [13](../notebooks/E_wrap_up/13_operations_and_story.ipynb) |
 
 ---
 
@@ -91,6 +92,14 @@ accuracy; it is that the output can be *asked which mechanism is broken*, which 
 experiment. Full treatment:
 [`why_not_just_use_alphamissense.md`](why_not_just_use_alphamissense.md).
 
+**Against the other published decomposition, on every protein both methods cover** — five of them, 13
+measurements, after [14g](../notebooks/F_science/14g_paired_data_ceiling.ipynb) extended a comparison
+that had run on KRAS alone. On the functional axis our energy wins **10 of 10** (median 0.349 against
+their dark energy's 0.051, which sits at or below zero on all five proteins). On the folding axis they
+win KRAS but we win EP300 and PBRM1, so the earlier concession narrows to "comparable, and it varies by
+protein". The likely reason for the functional gap is supervision: their decomposition subtracts physics
+from an evolutionary score with nothing pinning the remainder, while ours is pinned by activity assays.
+
 ### Energies add; scores do not
 
 Free energy is additive — that is thermodynamics, not an empirical regularity. Using single mutants alone
@@ -148,7 +157,7 @@ The science above sits on a platform, and the platform is a deliberate part of t
 | **Everything versioned** | Inputs pinned by release and fetched from the publishers into S3 by a Lambda that validates and writes a receipt; models in a Unity Catalog registry gated on the locked test set; MLflow for every number quoted anywhere in these docs |
 | **Portable compute** | The reads-to-fitness pipeline runs on a laptop with Docker or on AWS Batch by changing a profile, not a rewrite; containers pinned to the versions the original authors used |
 | **Training-serving parity** | One SQL macro computes residue features for both training and serving, with a parity test — the most common silent failure in deployed ML |
-| **Tested** | 263 unit tests, including golden tests pinning the published paper's numbers, and a CI stub run of the Nextflow pipeline that checks the wiring without data |
+| **Tested** | 314 unit tests, including golden tests pinning the published paper's numbers, and a CI stub run of the Nextflow pipeline that checks the wiring without data |
 | **Operated** | 88 Terraform resources, OIDC instead of stored keys, CloudWatch alarms, cost under a few dollars a month, serving pay-per-request |
 
 A useful detail for an interview: when the same registry was rate-limited and broke CI on 3 of 6 pushes,
@@ -182,8 +191,11 @@ Stated here as plainly as the claims, because an interviewer will look for it.
   binding (0.382 vs 0.310) and beats this model on clinical pathogenicity (ClinVar AUROC 0.963 vs 0.921).
 - **Not a clinical tool.** 14e's labels are an in-vitro cell assay used as an ML benchmark; nothing here is
   a basis for a decision about a person.
-- **Limited by paired data.** Nine proteins measured both ways is the binding constraint on the
-  decomposition, and the honest answer to "how would you improve this".
+- **Limited by paired data — and the limit is measured, not assumed.** Nine proteins measured both ways
+  is the binding constraint. [14g](../notebooks/F_science/14g_paired_data_ceiling.ipynb) surveyed the
+  whole public corpus for more: there are two, and adding them changes nothing measurable. So the honest
+  answer to "how would you improve this" is no longer "more data engineering" but new paired
+  experiments — one library measured for both abundance and activity, as ddPCA does.
 - **The site map covers 118 proteins**, not the whole proteome; extending it is a list change and ~6 hours
   of compute, not new work.
 - **Conformational switches are outside the model.** SHP2's allosteric tunnel maintains an autoinhibited
