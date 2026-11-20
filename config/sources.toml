@@ -140,6 +140,14 @@ what = "Precomputed AWSEM-IF blend energies (de_fold and de_dark, kcal/mol) for 
 urls = ["https://zenodo.org/records/{version}/files/cancer.zip"]
 
 [[dataset]]
+name = "alphamissense"
+version = "8360242"    # Zenodo record of Cheng et al. 2023, Science 381:eadg7492
+refresh = "manual"     # a finished release
+license = "CC BY-NC-SA 4.0, so academic comparison only"
+what = "AlphaMissense pathogenicity scores for every human amino-acid substitution. Used as the single-score comparison on KRAS, where it has to answer 'is the fold broken' and 'is the binding broken' with one number. The file is 1.2 GB; the chapter streams it and keeps only the substitutions of the proteins being compared"
+urls = ["https://zenodo.org/records/{version}/files/AlphaMissense_aa_substitutions.tsv.gz"]
+
+[[dataset]]
 name = "skempi"
 version = "2.0"
 refresh = "manual"     # a finished benchmark

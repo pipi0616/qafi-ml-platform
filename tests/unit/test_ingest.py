@@ -50,8 +50,9 @@ def test_every_configured_source_fits_the_raw_rules():
     sources = ingest.load_sources(Path(__file__).parents[2] / "config" / "sources.toml")
     # 13, plus the Swiss-Prot entries for the knowledge base (11), plus 4 for the stability chapter (14a),
     # plus 24 FASTQ files and 2 published fitness tables for the reads-to-fitness chapter (14b),
-    # plus 1 for the AWSEM-IF blend we compare against on KRAS (14c) and 1 for SKEMPI (15)
-    assert len(sources) == 46
+    # plus 1 for the AWSEM-IF blend we compare against on KRAS (14c), 1 for SKEMPI (15),
+    # and 1 for AlphaMissense, the single-score comparison on KRAS (14g)
+    assert len(sources) == 47
     for source in sources:
         assert source["url"].startswith("https://")
         problems = check(source["key"], 10, b"")  # empty content: only naming and type rules apply

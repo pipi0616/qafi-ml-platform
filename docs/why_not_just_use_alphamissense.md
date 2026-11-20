@@ -54,7 +54,7 @@ inferred ddPCA energy, or with ThermoMPNN's output — rather than only ranked w
 
 A fourth consequence, at the level of a position rather than a variant: averaging the two energies over a
 position's 19 substitutions **splits** the proteome in a way one score cannot. Positions this model calls
-functionally costly are enriched 2.8× for UniProt active and binding sites while structurally costly ones
+functionally costly are enriched 2.7× for UniProt active and binding sites while structurally costly ones
 are *depleted* to 0.21× (notebook 14d). A single score moves every class the same way.
 
 ## Where the published tools are better, and should be used

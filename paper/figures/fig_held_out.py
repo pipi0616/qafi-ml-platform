@@ -1,0 +1,211 @@
+"""Main figure: the decomposition on proteins the model never saw.
+
+Three panels, which together are the paper's central claim:
+
+a  KRAS, the only held-out protein whose two energies were themselves measured in kcal/mol. For each of
+   the seven measured free energies, how well each of our two predicted energies tracks it. The matching
+   energy should win every row, and the gap carries a bootstrap interval over whole positions.
+b  Every held-out protein measured both ways. The folding axis asks whether abundance follows the folding
+   energy; the functional axis asks whether what activity shows beyond abundance follows the functional
+   energy.
+c  Why one score cannot do this. For each predictor, how differently it answers the two questions. A
+   single number has one value, so its two answers are nearly the same; two energies lean apart.
+
+Run: uv run python -I paper/figures/fig_held_out.py
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+sys.path.insert(0, "src")
+sys.path.insert(0, "paper")
+
+import style  # noqa: E402
+
+from qafi_core import validation  # noqa: E402
+
+OUT = Path("data/mavedb_paired")
+MODEL = "9"
+MEASUREMENTS = [
+    ("folding", "Folding ΔΔG"),
+    ("binding_RAF1", "Binding: RAF1"),
+    ("binding_SOS1", "Binding: SOS1"),
+    ("binding_PIK3CG", "Binding: PIK3CG"),
+    ("binding_RALGDS", "Binding: RALGDS"),
+    ("binding_DARPinK55", "Binding: DARPin K55"),
+    ("binding_DARPinK27", "Binding: DARPin K27"),
+]
+
+
+def kras_rows() -> pd.DataFrame:
+    """Per measurement: both correlations, and the bootstrap interval of the gap over whole positions."""
+    table = pd.read_parquet(OUT / f"kras_predictions_{MODEL}.parquet")
+    rows = []
+    for column, label in MEASUREMENTS:
+        g = table.dropna(subset=[column])
+        # The experiment reports positive = destabilising; we report positive = favourable.
+        g = g.assign(measured=-g[column])
+        right, wrong = (
+            ("predicted_fold", "predicted_func")
+            if column == "folding"
+            else ("predicted_func", "predicted_fold")
+        )
+        boot = validation.bootstrap_gap(g, "measured", right, wrong, group="position")
+        rows.append(
+            {
+                "label": label,
+                "reads": "folding" if column == "folding" else "binding",
+                "fold": stats.spearmanr(g.measured, g.predicted_fold).statistic,
+                "func": stats.spearmanr(g.measured, g.predicted_func).statistic,
+                "esm2": stats.spearmanr(g.measured, g.esm_delta).statistic,
+                "gap": boot["gap"],
+                "low": boot["low"],
+                "high": boot["high"],
+                "p": boot["p"],
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def panel_kras(ax, rows: pd.DataFrame) -> None:
+    y = np.arange(len(rows))[::-1]
+    ax.scatter(rows.fold, y, s=30, color=style.FOLDING, zorder=3, label="predicted folding energy")
+    ax.scatter(rows.func, y, s=30, color=style.FUNCTIONAL, zorder=3, label="predicted functional energy")
+    for yi, row in zip(y, rows.itertuples(), strict=True):
+        ax.plot([row.fold, row.func], [yi, yi], color=style.GRID, linewidth=1.6, zorder=2)
+        star = "*" if row.p < 0.05 else ""
+        ax.text(0.455, yi, f"{row.gap:+.3f}{star}", fontsize=7, color=style.INK, va="center")
+    ax.set_yticks(y)
+    ax.set_yticklabels(rows.label)
+    ax.set_xlim(0.1, 0.58)
+    ax.set_xticks([0.15, 0.25, 0.35, 0.45])
+    ax.set_xlabel("Spearman with the measured free energy\nright: gap between the two, * p < 0.05")
+    ax.set_title("KRAS, seven measured free energies", loc="left")
+    style.frame(ax)
+
+
+def panel_proteins(ax) -> None:
+    table = pd.read_parquet(OUT / "paired_test_comparison.parquet")
+    table = table[table.model == MODEL].copy()
+    table["axis"] = np.where(table.test.str.startswith("abundance"), "folding", "functional")
+    table = table.sort_values(["axis", "protein"], ascending=[True, True]).reset_index(drop=True)
+    y = np.arange(len(table))[::-1]
+    for yi, row in zip(y, table.itertuples(), strict=True):
+        matching = style.FOLDING if row.axis == "folding" else style.FUNCTIONAL
+        ax.plot([row.wrong_energy, row.right_energy], [yi, yi], color=style.GRID, linewidth=1.6, zorder=2)
+        ax.scatter(row.wrong_energy, yi, s=28, color=style.NEUTRAL, zorder=3)
+        ax.scatter(row.right_energy, yi, s=30, color=matching, zorder=4)
+        if row.p_one_sided >= 0.05:
+            ax.text(row.right_energy + 0.03, yi, "n.s.", fontsize=7, color=style.MUTED, va="center")
+    ax.set_yticks(y)
+    ax.set_yticklabels([f"{r.protein}  ({r.axis})" for r in table.itertuples()])
+    ax.set_xlim(0.0, 0.78)
+    ax.set_xlabel("Spearman with the measurement\nn.s.: the gap is not significant")
+    ax.set_title("Every held-out protein measured both ways", loc="left")
+    style.frame(ax)
+
+
+def panel_one_score(ax, rows: pd.DataFrame) -> None:
+    """How differently each predictor answers 'is the fold broken' and 'is the binding broken'."""
+    folding = rows[rows.reads == "folding"].iloc[0]
+    binding = rows[rows.reads == "binding"]
+    entries = [
+        ("Our folding energy", folding.fold - binding.fold.median(), style.FOLDING),
+        ("Our functional energy", folding.func - binding.func.median(), style.FUNCTIONAL),
+        ("ESM-2 log-odds", folding.esm2 - binding.esm2.median(), style.LANGUAGE_MODEL),
+    ]
+    published = _published_single_scores()
+    entries += [(name, value, style.COMPETITOR) for name, value in published]
+    y = np.arange(len(entries))[::-1]
+    for yi, (_, value, colour) in zip(y, entries, strict=True):
+        ax.plot([0, value], [yi, yi], color=colour, linewidth=2.4, solid_capstyle="round", zorder=2)
+        ax.scatter(value, yi, s=34, color=colour, zorder=3)
+        ax.text(
+            value + (0.012 if value >= 0 else -0.012),
+            yi,
+            f"{value:+.3f}",
+            fontsize=7,
+            color=style.INK,
+            va="center",
+            ha="left" if value >= 0 else "right",
+        )
+    ax.axvline(0, color=style.MUTED, linewidth=0.8, zorder=1)
+    ax.set_yticks(y)
+    ax.set_yticklabels([name for name, _, _ in entries])
+    ax.set_xlim(-0.16, 0.26)
+    ax.set_xlabel("Preference for folding over binding (Spearman difference)")
+    ax.set_title("A single score answers both questions the same way", loc="left")
+    style.frame(ax)
+
+
+def _published_single_scores() -> list[tuple[str, float]]:
+    """AlphaMissense on the same KRAS substitutions, if the extract is on disk.
+
+    The scores come from AlphaMissense's own release rather than from our lake, so the comparison can be
+    redone from public files; when the extract is absent the panel simply omits that row rather than
+    quoting a number nothing here can reproduce.
+    """
+    path = Path("data/alphamissense/kras_scores.parquet")
+    if not path.exists():
+        return []
+    scores = pd.read_parquet(path)
+    table = pd.read_parquet(OUT / f"kras_predictions_{MODEL}.parquet").merge(
+        scores, on=["position", "ref_aa", "alt_aa"], how="inner"
+    )
+    out = []
+    for column, name in [("am_pathogenicity", "AlphaMissense")]:
+        if column not in table:
+            continue
+        folding = table.dropna(subset=["folding", column])
+        # AlphaMissense is positive = damaging, so it is negated to match "positive = favourable".
+        rho_fold = stats.spearmanr(-folding.folding, -folding[column]).statistic
+        binding = [
+            stats.spearmanr(-g[c], -g[column]).statistic
+            for c, _ in MEASUREMENTS[1:]
+            for g in [table.dropna(subset=[c, column])]
+        ]
+        out.append((name, rho_fold - float(np.median(binding))))
+    return out
+
+
+def main() -> None:
+    style.use()
+    rows = kras_rows()
+    fig = plt.figure(figsize=(style.DOUBLE_COLUMN, 4.6))
+    grid = fig.add_gridspec(2, 2, height_ratios=[1.45, 0.8], hspace=1.15, wspace=0.6)
+    ax_a = fig.add_subplot(grid[0, 0])
+    ax_b = fig.add_subplot(grid[0, 1])
+    ax_c = fig.add_subplot(grid[1, :])
+    panel_kras(ax_a, rows)
+    panel_proteins(ax_b)
+    panel_one_score(ax_c, rows)
+    for ax, letter in [(ax_a, "a"), (ax_b, "b"), (ax_c, "c")]:
+        style.panel_label(ax, letter, dx=-0.42)
+    # One legend for the whole figure: the two panels above use the same three roles.
+    handles = [
+        plt.Line2D([], [], marker="o", linestyle="", color=style.FOLDING, label="folding energy"),
+        plt.Line2D([], [], marker="o", linestyle="", color=style.FUNCTIONAL, label="functional energy"),
+        plt.Line2D(
+            [],
+            [],
+            marker="o",
+            linestyle="",
+            color=style.NEUTRAL,
+            label="whichever of the two should not win",
+        ),
+    ]
+    fig.legend(handles=handles, frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 0.40))
+    path = style.save(fig, "fig_held_out")
+    print(rows.round(3).to_string(index=False))
+    print(f"wrote {path}")
+
+
+if __name__ == "__main__":
+    main()

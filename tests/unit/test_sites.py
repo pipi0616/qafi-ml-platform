@@ -145,3 +145,47 @@ def test_biolip_lines_become_protein_positions_and_the_best_structure_is_the_poc
     assert pdb == "2xyz" and pocket == [4, 5]
     with pytest.raises(ValueError):
         sites.drug_pocket(found, "P1", {"NOPE"})
+
+
+def test_the_pinned_swissprot_release_gives_the_same_sites_as_the_api_format(tmp_path):
+    """Both readers must agree, because one of them is what the chapter's numbers were computed from.
+
+    The API path takes UniProt's TSV; the flat-file path takes the release pinned in sources.toml. A
+    chapter that quotes an enrichment has to be able to recompute it years later, and the API returns
+    whatever is annotated today -- measured drift between two runs five weeks apart: the same position
+    counts, but the functional enrichment moved from 2.72 to 2.67.
+    """
+    import gzip
+
+    flat = tmp_path / "sprot.dat.gz"
+    flat.write_text("")
+    with gzip.open(flat, "wt") as handle:
+        handle.write(
+            "AC   P00001; Q11111;\n"
+            "FT   ACT_SITE        58\n"
+            "FT                   /note=something\n"
+            "FT   BINDING         10..14\n"
+            "FT   SITE            236..237\n"
+            "FT   HELIX           5\n"
+            "//\n"
+            "AC   P00002;\n"
+            "FT   BINDING         7\n"
+            "//\n"
+        )
+    from_flat = sites.known_sites_from_flatfile(flat)
+
+    tsv = pd.DataFrame(
+        {
+            "Entry": ["P00001", "P00002"],
+            "Active site": ["ACT_SITE 58; /note=something", None],
+            "Binding site": ["BINDING 10..14", "BINDING 7"],
+            "Site": ["SITE 236..237", None],
+        }
+    )
+    from_api = sites.known_sites(tsv)
+
+    key = ["uniprot_id", "position"]
+    assert sorted(map(tuple, from_flat[key].values)) == sorted(map(tuple, from_api[key].values))
+    # the first accession of a multi-accession line is the one used, and a non-site feature is ignored
+    assert set(from_flat.uniprot_id) == {"P00001", "P00002"}
+    assert 5 not in set(from_flat.position)

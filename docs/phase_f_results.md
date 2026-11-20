@@ -12,17 +12,27 @@ the numbers sit beside theirs. 28 held-out domains, 28,172 mutations.
 
 | Model | Spearman | Pearson | Median per domain | RMSE (kcal/mol) |
 |---|---|---|---|---|
-| Conservation × burial (zero parameters) | 0.442 | 0.515 | 0.582 | — |
+| Burial × ESM-2 log-odds (zero parameters) [†](#baseline) | 0.442 | 0.515 | 0.582 | — |
 | **Ours, comparable (270 domains)** | **0.691** | **0.723** | **0.764** | **0.736** |
 | Ours, decontaminated (218 domains) | 0.681 | 0.711 | 0.759 | 0.744 |
 | ThermoMPNN (published) | 0.725 | 0.754 | 0.77 | 0.708 |
 | SPURS (published) | 0.74 | 0.78 | 0.83 | — |
 
+<a id="baseline"></a>† **What the zero-parameter baseline is, exactly.** Tsishyn et al. 2025 argue that residue conservation
+times solvent accessibility is almost all you need, using a log-odds ratio taken from a multiple
+sequence alignment. The baseline here keeps the form and the burial term but substitutes **ESM-2's
+log-odds for the alignment's**, because the alignments were not built. It is therefore a
+language-model variant of their baseline, not a reproduction of it, and it should be read as "burial
+plus a free zero-shot score" rather than "conservation". The same column appears in 14e.
+
 Reproduced the published filtering chain exactly (776,298 → 607,839 → 391,090 → 272,712) and traced a
 140-row discrepancy in the paper's stated test size to wild-type control rows.
 
 **Cross-dataset leakage:** 56 mega-scale domains are homologous to this project's locked test proteins.
-Removing them costs 0.010 Spearman; everything downstream uses the decontaminated model.
+52 of them are on the mega-scale train or validation side and are the ones removed (270 domains → 218);
+the other 4 sit in the mega-scale test split and stay, since removing test rows would change the
+benchmark rather than clean the training set. Removing the 52 costs 0.010 Spearman, and everything
+downstream uses the decontaminated model.
 
 **Double mutants** (added 2026-10-21). SPURS publishes a second benchmark on the same split: the 22,081
 doubles of those 20 test domains. A single-substitution model enters by summing its two components, as
@@ -30,7 +40,7 @@ the `-additive` rows do. Spearman:
 
 | Method | Spearman | |
 |---|---|---|
-| Summing *measured* singles | **0.744** | the ceiling for any additive method |
+| Summing *measured* singles | **0.744** | the ceiling for any additive method, on the 17,920 rows that have it |
 | SPURS (predicts doubles directly) | 0.59 | |
 | MutateEverything | 0.54 | |
 | SPURS-additive | 0.52 | |
@@ -41,13 +51,22 @@ the `-additive` rows do. Spearman:
 | ProteinMPNN-additive | 0.16 | |
 
 0.474 on the 19,682 genuine doubles (2,399 of the 22,081 carry a synonymous component such as
-`T9Q:N23N` and are singles in disguise; SPURS counts them, so the headline figure keeps its convention).
+`V9Q:F19F` and are singles in disguise; SPURS counts them, so the headline figure keeps its convention).
 Median per domain 0.724.
 
-The gap to SPURS is smaller here than on singles — 0.024 against 0.066 — so it is single-mutant accuracy
-that lags, not the summing. And every published model sits far below the 0.744 ceiling, which agrees
-with chapter 15: most of the apparent non-additivity in this dataset is assay range compression, not
-epistasis left on the table.
+**The ceiling is not on the same rows as the rest of the table.** Summing *measured* singles needs both
+components to have been measured, which holds for 17,920 of the 22,081 doubles; the predicted rows are
+scored on all 22,081, as the published numbers are. On the matched 17,920 our additive entry scores
+0.4605 rather than 0.496, so the distance to the ceiling is larger than reading down the column
+suggests. The table keeps the published convention so the rows stay comparable with SPURS', and this
+paragraph is the correction.
+
+The gap to SPURS is smaller on doubles than on singles, but the two figures are different metrics and
+should be named: 0.024 is ours-additive against SPURS-additive on pooled doubles, while 0.066 is the
+median-per-domain gap on singles (the pooled singles gap is 0.049, and SPURS predicting doubles directly
+is 0.094 ahead of us). Either way it is single-mutant accuracy that lags, not the summing. And every
+published model sits far below the 0.744 ceiling, which agrees with chapter 15: most of the apparent
+non-additivity in this dataset is assay range compression, not epistasis left on the table.
 
 ## 14b · Sequencing reads to fitness
 
@@ -137,21 +156,27 @@ The two energies averaged over a position's 19 substitutions: structural, functi
 
 **Against UniProt's annotated functional sites** (never shown to the model):
 
-| Position is | Positions | Odds ratio | p |
-|---|---|---|---|
-| Both | 17,820 | **9.19** | ≈0 |
-| Functional | 8,164 | **2.84** | ≈0 |
-| Structural | 8,164 | 0.21 | 1.0 |
-| Tolerant | 69,596 | 0.08 | 1.0 |
+| Position is | Positions | Odds ratio | p (enrichment) | p (depletion) |
+|---|---|---|---|---|
+| Both | 17,851 | **9.31** | 2e-73 | — |
+| Functional | 8,133 | **2.72** | 3e-09 | — |
+| Structural | 8,133 | 0.21 | 1.0 | 7e-06 |
+| Tolerant | 69,627 | 0.08 | 1.0 | 2e-77 |
+
+Fisher's exact test, one position per row, against the 36,890 positions Swiss-Prot annotates as active
+or binding sites across 6,379 human proteins. The last two rows are *depletions*, so their enrichment
+p of 1.0 is not a null result — read the depletion column.
 
 **Against pockets that marketed drugs bind** — where their residues rank inside their own protein by
 functional cost (0 = most sensitive):
 
 | Pocket | Residues | Pocket | Elsewhere | p |
 |---|---|---|---|---|
-| KRAS switch-II (sotorasib) | 17 | **0.238** | 0.532 | 0.0011 |
-| ABL1 myristoyl (asciminib) | 18 | **0.232** | 0.506 | 0.0017 |
-| SHP2 tunnel (SHP099) | 15 | 0.504 | 0.498 | 0.39 |
+| KRAS switch-II (sotorasib, 6OIM) | 17 | **0.233** | 0.532 | 0.0012 |
+| ABL1 myristoyl (asciminib, 5MO4) | 18 | **0.235** | 0.506 | 0.0014 |
+| SHP2 tunnel (SHP099, 5EHR) | 15 | 0.504 | 0.500 | 0.41 |
+
+One-sided Mann–Whitney, the pocket's residues against the rest of that protein's positions.
 
 SHP2's tunnel is a conformational switch at a three-domain junction, which a folded-and-functional model
 does not represent — a real boundary of the method.
@@ -160,13 +185,13 @@ does not represent — a real boundary of the method.
 
 | Check | Truth | Result |
 |---|---|---|
-| Four classes against measured ones | KRAS energies; CYP2C9 and G6PD abundance + activity beyond abundance | agreement 59% / 55% / 65% vs chance 42% / 40% / 38%, kappa 0.29 / 0.24 / 0.43, p < 1e-4 |
-| Folding axis | abundance assays of 102 test proteins | abundance tracks the folding cost better than the functional cost in 75 of 102 proteins (p 1e-6); functional positions lose far less protein than structural ones (p 5e-30) |
-| Functional axis | BioLiP ligand, peptide and nucleic-acid contacts (1,582 residues, 5x UniProt) | functional positions enriched 4.5x, structural 0.65x, tolerant 0.23x; same direction in 42 of 44 proteins (p 6e-11) |
+| Four classes against measured ones | KRAS energies; CYP2C9 and G6PD abundance + activity beyond abundance | agreement 59% / 55% / 65% vs chance 42% / 40% / 38%, kappa 0.29 / 0.24 / 0.43, p = 1e-4 (0 of 10,000 label permutations reached it, which is the floor of the test) |
+| Folding axis | abundance assays of 102 test proteins | abundance tracks the folding cost better than the functional cost in **75 of 102 proteins** (sign test, p 1e-6). Pooling positions across proteins, functional ones lose far less protein than structural ones (p 5e-30) — but that test ignores clustering within a protein, so the per-protein figure is the one to quote |
+| Functional axis | BioLiP ligand, peptide and nucleic-acid contacts (1,582 residues, 5.6x as many as UniProt annotates here) | functional positions enriched 4.5x, structural 0.65x, tolerant 0.23x; same direction in 42 of 44 proteins (p 6e-11) |
 | Drug pockets | BioLiP co-crystals of 21 approved drugs (28 listed in advance) | active-site pockets significant in 15 of 16, allosteric in 2 of 5 (4 of 8 with the three above); the functional cost ranks the pocket ahead of ESM-2 in 19 of 21 (p 1e-4) |
 
-The classes are good for prioritising positions, not a verdict on each one: per class they recover two to
-four in ten measured positions. Allosteric pockets at subunit interfaces (IDH1, IDH2) and in the membrane
+The classes are good for prioritising positions, not a verdict on each one: per class they recover
+between 1.8 and 4 in ten measured positions. Allosteric pockets at subunit interfaces (IDH1, IDH2) and in the membrane
 (CFTR) join SHP2 as the method's blind spot.
 
 The map is served: 103,744 rows in the S3 lake behind a Glue table and a `sites_current` view, a
@@ -175,25 +200,49 @@ oncogenic hotspots G12, G13 and Q61 rank 11th, 26th and 44th of its 189 position
 
 ## 14e · Which variants a pharmacological chaperone rescues
 
-Migalastat is approved for Fabry disease; its makers published which GLA variants respond in their cell
-assay and which do not. 555 labelled substitutions (254 rescued), GLA absent from every split and
-unrelated to any training protein, cross-validation grouped by position.
+Migalastat is approved for Fabry disease, and Benjamin et al. (Genet Med 2017; published online 2016)
+report which GLA variants respond in a cell assay and which do not — 600 mutant forms tested in HEK-293
+lysates, called amenable at ≥1.20-fold activity over baseline *and* ≥3.0% of wild-type. 555 labelled
+substitutions parsed (254 rescued). GLA is absent from every split and unrelated to any training
+protein (smallest E-value to any of them 8.5e-04, against a 1e-05 threshold).
 
-| Score | AUROC | AUPRC |
+**Two protocols, not one.** The single-score table is plain ranking over all 555 with nothing fitted, so
+there is nothing to leak. Only the combined table fits anything — a logistic regression on two or three
+coefficients, over GLA's own labels, under five-fold cross-validation grouped by residue position. The
+energies themselves are zero-shot either way; the combination weights are not.
+
+| Score, nothing fitted | AUROC | 95% interval | AUPRC |
+|---|---|---|---|
+| **Our functional energy alone** | **0.759** | 0.720–0.799 | 0.650 |
+| ESM-2 log-odds | 0.729 | 0.686–0.772 | 0.646 |
+| Burial × ESM-2 log-odds | 0.715 | 0.668–0.758 | 0.597 |
+| Our folding energy alone | 0.693 | 0.652–0.737 | 0.629 |
+| Solvent accessibility alone | 0.631 | — | 0.539 |
+
+| Combined, grouped cross-validation | AUROC | AUPRC |
 |---|---|---|
-| **Our functional energy alone** | **0.759** | 0.650 |
-| ESM-2 log-odds | 0.729 | 0.646 |
-| Conservation × burial | 0.715 | 0.597 |
-| Our folding energy alone | 0.693 | 0.629 |
+| **Two energies + burial** | **0.769** | 0.684 |
+| Two energies | 0.764 | 0.646 |
+| ESM-2 + two energies | 0.763 | 0.649 |
+| ESM-2 | 0.725 | 0.636 |
 
-| Combined (grouped CV) | AUROC |
-|---|---|
-| **Two energies + burial** | **0.769** |
-| Two energies | 0.764 |
-| ESM-2 | 0.725 |
+Three things the tables do not say on their own. **The intervals overlap**: 0.759 against ESM-2's 0.729
+is not a separated comparison, and no paired test over the same resamples has been run, so the
+difference is suggestive rather than established. **Adding ESM-2 to the two energies does not help**
+(0.763 against 0.764), which is the row that bears on whether the energies carry anything the language
+model does not. **Nine variants that appear in both the amenable and the non-amenable table were
+dropped**, and two of the 555 are not single substitutions but the trailing residue of a compound
+change, so 553 is the defensible count; neither changes the ranking.
 
-The direction on the folding energy was the opposite of the prior: the drug binds the active site, so it
-rescues mildly destabilised variants whose machinery is intact, not severely broken ones.
+The labels are also a binarisation of a continuous measurement: the supplement reports fold-change and
+percent of wild-type per variant, and regressing against those directly would be a stronger test than
+AUROC against the threshold.
+
+The direction on the folding energy was the opposite of the prior: rescued variants are mildly
+destabilised (median folding energy −0.80 against −1.36) with the functional side comparatively intact
+(−0.14 against −0.58). The reading that the drug's binding site is what stays intact is an
+interpretation of migalastat's known mechanism, not something this chapter measures — no
+distance-to-active-site quantity is computed anywhere in it.
 
 ## 14g · How much paired data exists, and what more of it buys
 

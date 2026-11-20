@@ -43,6 +43,38 @@ def known_sites(table: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).drop_duplicates(["uniprot_id", "position"])
 
 
+def known_sites_from_flatfile(path) -> pd.DataFrame:
+    """The same table as :func:`known_sites`, read from a pinned Swiss-Prot release instead of the API.
+
+    The REST query the chapter first used returns whatever UniProt holds *today*: between two runs five
+    weeks apart the enrichment of functionally costly positions moved from 2.72 to 2.67 because
+    annotations had been added, while the position counts stayed identical. A number that drifts with
+    someone else's release cannot be quoted in a paper, so the release is pinned to the flat file already
+    in ``config/sources.toml`` and read here.
+    """
+    import gzip
+
+    rows: list[dict] = []
+    accession = None
+    with gzip.open(path, "rt") as handle:
+        for line in handle:
+            if line.startswith("AC   "):
+                if accession is None:
+                    accession = line[5:].split(";")[0].strip()
+            elif line.startswith("//"):
+                accession = None
+            elif line.startswith("FT   ") and accession:
+                keyword = line[5:].split(maxsplit=1)[0] if line[5:].strip() else ""
+                if keyword not in ("ACT_SITE", "BINDING", "SITE"):
+                    continue
+                kind = {"ACT_SITE": "active", "BINDING": "binding", "SITE": "site"}[keyword]
+                # The same regex the TSV path uses, so a range such as ``236..237`` yields its first
+                # position in both, and the two readers cannot disagree about what counts.
+                for part in FEATURE.finditer(line[5:]):
+                    rows.append({"uniprot_id": accession, "position": int(part.group(1)), "annotation": kind})
+    return pd.DataFrame(rows).drop_duplicates(["uniprot_id", "position"])
+
+
 def classify(
     variants: pd.DataFrame,
     fold: str = "ddg_fold",
