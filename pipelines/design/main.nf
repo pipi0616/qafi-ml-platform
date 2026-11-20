@@ -14,6 +14,8 @@
 nextflow.enable.dsl = 2
 
 params.sites      = null          // the site map parquet (14d)
+params.residues   = null          // the residue table holding pLDDT, for rule B (15g)
+params.span       = null          // design only these positions, like '9-67'
 params.structures = null          // directory of AlphaFold models
 params.proteins   = null          // comma-separated UniProt accessions
 params.criterion  = 'func'        // 15c's answer; 'fold' or 'both' to re-run a baseline
@@ -37,7 +39,8 @@ process PLAN {
     script:
     """
     ${params.python} -m qafi_core.design_cli plan \
-        --sites ${params.sites} --protein ${acc} \
+        --sites ${params.sites} --residues ${params.residues} --protein ${acc} \
+        ${params.span ? "--span ${params.span}" : ''} \
         --criterion ${params.criterion} --budget ${params.budget} \
         --intent ${params.intent} --out .
     """

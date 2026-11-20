@@ -21,29 +21,80 @@ import pandas as pd
 from qafi_core import design
 
 
+def parse_span(text: str | None) -> tuple[int, int] | None:
+    """``"9-67"`` as a pair of 1-based positions, or None for the whole chain."""
+    if not text:
+        return None
+    first, _, last = text.partition("-")
+    try:
+        span = (int(first), int(last))
+    except ValueError:
+        raise SystemExit(f"--span wants two positions like 9-67, got {text!r}") from None
+    if span[0] > span[1]:
+        raise SystemExit(f"--span is back to front: {text!r}")
+    return span
+
+
 def _plan(args: argparse.Namespace) -> None:
     sites = pd.read_parquet(args.sites)
     sites = sites[sites.uniprot_id == args.protein]
     if sites.empty:
         raise SystemExit(f"no site map rows for {args.protein}")
+
+    # Rule B needs pLDDT, which the site map does not carry, so it is joined here. Designing a span
+    # AlphaFold is not confident about is what produced 15d's 12-histidine run.
+    residues = pd.read_parquet(args.residues, filters=[("uniprot_id", "in", [args.protein])])
+    sites = sites.merge(residues[["position", "plddt"]], on="position", how="left")
+    if sites.plddt.isna().any():
+        raise SystemExit(f"{int(sites.plddt.isna().sum())} positions of {args.protein} have no pLDDT")
+
+    span = parse_span(args.span)
+    outside: list[int] = []
+    if span is not None:
+        # Everything outside the span has to be fixed explicitly. ProteinMPNN designs every position it
+        # is not told to hold, so leaving them out of the file would redesign the whole chain while the
+        # plan said one domain. The residue table, not the site map, defines "every position": the site
+        # map can be missing rows and those positions would then silently become designable.
+        inside = set(residues.loc[residues.position.between(*span), "position"].astype(int))
+        outside = sorted(set(residues.position.astype(int)) - inside)
+        sites = sites[sites.position.between(*span)]
+        if sites.empty:
+            raise SystemExit(f"{args.protein} has no site map rows in {args.span}")
+        if len(sites) != len(inside):
+            raise SystemExit(
+                f"the site map has {len(sites)} rows in {args.span} but the chain has {len(inside)}; "
+                "a missing row would become a designable position"
+            )
+        print(f"designing {args.span} only: {len(sites)} positions, {len(outside)} fixed outside it")
+    sites = sites.sort_values("position").reset_index(drop=True)
+
     # the jsonl key has to be the pdb file's name, not the accession: ProteinMPNN matches on it and
     # silently designs everything if it does not find the entry.
     pdb_name = args.pdb_name or f"AF-{args.protein}-F1-model_v6"
     record = design.campaign(
         sites[["position", "fold_cost", "func_cost"]],
         protein=pdb_name,
+        plddt=sites.plddt.values,
         chain=args.chain,
         criterion=args.criterion,
         budget=args.budget,
         intent=args.intent,
         note=args.note,
+        also_fixed=outside,
         generator={"proteinmpnn": args.generator},
         model={"site_map": args.site_map_version},
         out_dir=args.out,
     )
+    record["span"] = args.span or "whole chain"
+    Path(args.out, f"{pdb_name}_provenance.json").write_text(
+        json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     print(
-        f"{pdb_name}: fixed {record['n_fixed']} of {record['n_positions']} "
-        f"by {record['criterion']}, sha {record['fixed_sha256']}"
+        f"{pdb_name}: {record['n_designable']} designable, "
+        f"{record['n_fixed_by_ranking']} fixed by {record['criterion']} out of {record['n_positions']} "
+        f"ranked, {record['n_fixed_outside_span']} fixed outside the span "
+        f"({record['n_fixed']} fixed in all), "
+        f"median pLDDT {record['screening']['span']['median_plddt']}, sha {record['fixed_sha256']}"
     )
 
 
@@ -103,7 +154,13 @@ def main(argv: list[str] | None = None) -> None:
 
     p = sub.add_parser("plan", help="pick the positions a redesign must not change")
     p.add_argument("--sites", required=True)
+    p.add_argument("--residues", required=True, help="the residue table holding pLDDT, for rule B")
     p.add_argument("--protein", required=True)
+    p.add_argument(
+        "--span",
+        default=None,
+        help="design only these positions, like 9-67; the default is the whole chain",
+    )
     p.add_argument("--chain", default="A")
     p.add_argument(
         "--pdb-name",
