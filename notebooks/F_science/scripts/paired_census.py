@@ -113,10 +113,12 @@ def main() -> None:
         human.first_author.fillna("").str.startswith("Beltran")
     )
     human["data_kind"] = ["domainome" if d else "mavedb" for d in domainome]
-    human["kind"] = [
-        readout_kind(k, f"{t} {s}")
-        for k, t, s in zip(human.data_kind, human.title, human.short_description, strict=True)
-    ]
+    # The title alone decides, as it does in the published pipeline. Reading the description too looks
+    # more informative and is worse: a description names the detection mechanism, so "Carboxylation
+    # activity of VKOR variants by substrate surface expression" matched an abundance word and an
+    # activity assay was filed as an abundance one. Descriptions are read by hand during curation
+    # instead, where a human can tell a mechanism from a readout.
+    human["kind"] = [readout_kind(k, t) for k, t in zip(human.data_kind, human.title, strict=True)]
     print(human.groupby(["data_kind", "kind"]).size().to_string())
 
     per_protein = human.groupby("uniprot_id")["kind"].apply(set)

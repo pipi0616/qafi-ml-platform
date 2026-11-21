@@ -30,9 +30,7 @@ def _frame(ax) -> None:
 def configuration_comparison(path: Path | None = None):
     """One row per readout configuration, one dot per held-out protein, the mean as a bar."""
     folds = pd.read_parquet(OUT / "cv_folds.parquet")
-    order = (
-        folds.groupby("configuration").separation.mean().sort_values().index.tolist()
-    )
+    order = folds.groupby("configuration").separation.mean().sort_values().index.tolist()
     fig, ax = plt.subplots(figsize=(9.2, 3.4), facecolor=SURFACE)
     _frame(ax)
     rng = np.random.default_rng(0)

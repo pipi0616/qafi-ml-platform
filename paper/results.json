@@ -1,0 +1,566 @@
+{
+ "mavedb_score_sets": {
+  "value": 2777.0,
+  "route": "computed",
+  "source": "score sets in the pinned MaveDB release",
+  "section": "dataset"
+ },
+ "mavedb_human_current": {
+  "value": 748.0,
+  "route": "computed",
+  "source": "human, current, protein-coding, UniProt-mapped",
+  "section": "dataset"
+ },
+ "proteins_both_readouts": {
+  "value": 24.0,
+  "route": "computed",
+  "source": "proteins with at least one abundance and one activity assay",
+  "section": "dataset"
+ },
+ "proteins_after_curation": {
+  "value": 19.0,
+  "route": "computed",
+  "source": "of those, surviving curation on what the assay measured",
+  "section": "dataset"
+ },
+ "paired_training_proteins": {
+  "value": 13.0,
+  "route": "computed",
+  "source": "training proteins with at least 500 variants under both readouts",
+  "section": "dataset"
+ },
+ "paired_training_proteins_published": {
+  "value": 9.0,
+  "route": "computed",
+  "source": "paired proteins the published model used",
+  "section": "dataset"
+ },
+ "skew_rule_agreement": {
+  "value": 0.830769,
+  "route": "computed",
+  "source": "how often orienting a set by its skew agrees with its anchors",
+  "section": "dataset"
+ },
+ "kras_substitutions": {
+  "value": 3076.0,
+  "route": "computed",
+  "source": "KRAS substitutions with a measured free energy",
+  "section": "decomposition"
+ },
+ "kras_folding_fold_energy": {
+  "value": 0.368701,
+  "route": "computed",
+  "source": "folding energy vs measured folding",
+  "section": "decomposition"
+ },
+ "kras_folding_func_energy": {
+  "value": 0.243249,
+  "route": "computed",
+  "source": "functional energy vs measured folding",
+  "section": "decomposition"
+ },
+ "kras_binding_func_energy": {
+  "value": 0.311171,
+  "route": "computed",
+  "source": "functional energy vs measured binding, median of six partners",
+  "section": "decomposition"
+ },
+ "kras_binding_fold_energy": {
+  "value": 0.200184,
+  "route": "computed",
+  "source": "folding energy vs measured binding, median of six partners",
+  "section": "decomposition"
+ },
+ "kras_esm2_folding": {
+  "value": 0.365849,
+  "route": "computed",
+  "source": "ESM-2 log-odds vs measured folding",
+  "section": "decomposition"
+ },
+ "kras_esm2_binding": {
+  "value": 0.362341,
+  "route": "computed",
+  "source": "ESM-2 log-odds vs measured binding, median of six",
+  "section": "decomposition"
+ },
+ "kras_right_energy_wins": {
+  "value": 7.0,
+  "route": "computed",
+  "source": "measurements of seven where the matching energy wins",
+  "section": "decomposition"
+ },
+ "kras_significant_of_seven": {
+  "value": 6.0,
+  "route": "computed",
+  "source": "of seven, significant when whole positions are resampled",
+  "section": "decomposition"
+ },
+ "held_out_paired_proteins": {
+  "value": 3.0,
+  "route": "computed",
+  "source": "held-out proteins measured both ways",
+  "section": "decomposition"
+ },
+ "held_out_functional_significant": {
+  "value": 2.0,
+  "route": "computed",
+  "source": "of those, where the functional axis is significant",
+  "section": "decomposition"
+ },
+ "preference_folding_energy": {
+  "value": 0.168517,
+  "route": "computed",
+  "source": "our folding energy's preference for folding over binding",
+  "section": "single_score"
+ },
+ "preference_functional_energy": {
+  "value": -0.067922,
+  "route": "computed",
+  "source": "our functional energy's preference, which leans the other way",
+  "section": "single_score"
+ },
+ "preference_esm2": {
+  "value": 0.003508,
+  "route": "computed",
+  "source": "ESM-2's preference: it answers both questions the same way",
+  "section": "single_score"
+ },
+ "preference_alphamissense": {
+  "value": -0.090612,
+  "route": "computed",
+  "source": "AlphaMissense's preference, from its own public release",
+  "section": "single_score"
+ },
+ "alphamissense_binding": {
+  "value": 0.383912,
+  "route": "computed",
+  "source": "AlphaMissense against measured binding, median of six partners",
+  "section": "single_score"
+ },
+ "binding_accuracy_baseline": {
+  "value": 0.311171,
+  "route": "computed",
+  "source": "functional energy against measured KRAS binding, published readout",
+  "section": "activity_data"
+ },
+ "binding_accuracy_with_activity": {
+  "value": 0.330733,
+  "route": "computed",
+  "source": "the same, after adding ProteinGym's activity-only proteins",
+  "section": "activity_data"
+ },
+ "energies_correlation_baseline": {
+  "value": 0.654525,
+  "route": "computed",
+  "source": "how correlated the two energies are on KRAS, published readout",
+  "section": "activity_data"
+ },
+ "energies_correlation_with_activity": {
+  "value": 0.682917,
+  "route": "computed",
+  "source": "the same, after adding activity-only proteins",
+  "section": "activity_data"
+ },
+ "site_map_proteins": {
+  "value": 118.0,
+  "route": "computed",
+  "source": "proteins in the position map",
+  "section": "sites"
+ },
+ "site_map_positions": {
+  "value": 103744.0,
+  "route": "computed",
+  "source": "positions in the map",
+  "section": "sites"
+ },
+ "uniprot_annotated_positions": {
+  "value": 36890.0,
+  "route": "computed",
+  "source": "annotated positions in the pinned release",
+  "section": "sites"
+ },
+ "enrichment_functional": {
+  "value": 2.720186,
+  "route": "computed",
+  "source": "enrichment of functionally costly positions for annotated sites",
+  "section": "sites"
+ },
+ "enrichment_both": {
+  "value": 9.313107,
+  "route": "computed",
+  "source": "enrichment, both energies",
+  "section": "sites"
+ },
+ "enrichment_structural": {
+  "value": 0.210953,
+  "route": "computed",
+  "source": "structurally costly positions are depleted",
+  "section": "sites"
+ },
+ "enrichment_tolerant": {
+  "value": 0.077803,
+  "route": "computed",
+  "source": "tolerant positions",
+  "section": "sites"
+ },
+ "biolip_contacts": {
+  "value": 1582.0,
+  "route": "computed",
+  "source": "ligand, peptide and nucleic-acid contact residues, metals excluded",
+  "section": "biology"
+ },
+ "biolip_proteins": {
+  "value": 45.0,
+  "route": "computed",
+  "source": "proteins carrying them",
+  "section": "biology"
+ },
+ "biolip_functional": {
+  "value": 4.508149,
+  "route": "computed",
+  "source": "functionally costly positions among contact residues",
+  "section": "biology"
+ },
+ "biolip_structural": {
+  "value": 0.653567,
+  "route": "computed",
+  "source": "structurally costly ones",
+  "section": "biology"
+ },
+ "biolip_tolerant": {
+  "value": 0.233832,
+  "route": "computed",
+  "source": "tolerant ones",
+  "section": "biology"
+ },
+ "biolip_agree": {
+  "value": 42.0,
+  "route": "computed",
+  "source": "proteins where the direction holds",
+  "section": "biology"
+ },
+ "biolip_tested": {
+  "value": 44.0,
+  "route": "computed",
+  "source": "proteins with enough contacts to test",
+  "section": "biology"
+ },
+ "pockets_active": {
+  "value": 16.0,
+  "route": "computed",
+  "source": "active-site pockets of approved drugs with a co-crystal",
+  "section": "biology"
+ },
+ "pockets_active_significant": {
+  "value": 15.0,
+  "route": "computed",
+  "source": "of those, ranked significantly ahead of the rest of their protein",
+  "section": "biology"
+ },
+ "pockets_allosteric": {
+  "value": 8.0,
+  "route": "computed",
+  "source": "allosteric pockets",
+  "section": "biology"
+ },
+ "pockets_allosteric_significant": {
+  "value": 4.0,
+  "route": "computed",
+  "source": "of those, significant",
+  "section": "biology"
+ },
+ "pocket_shp2_percentile": {
+  "value": 0.504216,
+  "route": "computed",
+  "source": "where SHP2's allosteric tunnel ranks: the failure case",
+  "section": "biology"
+ },
+ "pocket_shp2_p": {
+  "value": 0.411524,
+  "route": "computed",
+  "source": "and its p value, which is not significant",
+  "section": "biology"
+ },
+ "mega_test_mutations": {
+  "value": 28172.0,
+  "route": "notebook",
+  "source": "考试集: 28,172 个突变 / 28 个结构域 · 符号用 Tsuboyama 约定",
+  "section": "stability"
+ },
+ "mega_test_domains": {
+  "value": 28.0,
+  "route": "notebook",
+  "source": "考试集: 28,172 个突变 / 28 个结构域 · 符号用 Tsuboyama 约定",
+  "section": "stability"
+ },
+ "stability_baseline_median": {
+  "value": 0.582,
+  "route": "notebook",
+  "source": "0    埋藏 × 保守性（零参数基线）     0.442    0.515            0.582    NaN",
+  "section": "stability"
+ },
+ "stability_baseline_spearman": {
+  "value": 0.442,
+  "route": "notebook",
+  "source": "0    埋藏 × 保守性（零参数基线）     0.442    0.515            0.582    NaN",
+  "section": "stability"
+ },
+ "stability_ours_median": {
+  "value": 0.759,
+  "route": "notebook",
+  "source": "2  我们的（干净版，218 个结构域）     0.681    0.711            0.759  0.744",
+  "section": "stability"
+ },
+ "stability_ours_spearman": {
+  "value": 0.681,
+  "route": "notebook",
+  "source": "2  我们的（干净版，218 个结构域）     0.681    0.711            0.759  0.744",
+  "section": "stability"
+ },
+ "stability_ours_rmse": {
+  "value": 0.744,
+  "route": "notebook",
+  "source": "2  我们的（干净版，218 个结构域）     0.681    0.711            0.759  0.744",
+  "section": "stability"
+ },
+ "stability_ours_comparable_median": {
+  "value": 0.764,
+  "route": "notebook",
+  "source": "1  我们的（可比版，270 个结构域）     0.691    0.723            0.764  0.736",
+  "section": "stability"
+ },
+ "stability_ours_comparable_spearman": {
+  "value": 0.691,
+  "route": "notebook",
+  "source": "1  我们的（可比版，270 个结构域）     0.691    0.723            0.764  0.736",
+  "section": "stability"
+ },
+ "decontamination_cost_pooled": {
+  "value": 0.01,
+  "route": "computed",
+  "source": "pooled Spearman given up by removing homologues of the locked test proteins",
+  "section": "stability"
+ },
+ "decontamination_cost_median": {
+  "value": 0.005,
+  "route": "computed",
+  "source": "the same, on the median-per-domain metric",
+  "section": "stability"
+ },
+ "doubles_total": {
+  "value": 22081.0,
+  "route": "computed",
+  "source": "double mutants in the published benchmark",
+  "section": "stability"
+ },
+ "doubles_ours_additive": {
+  "value": 0.495736,
+  "route": "computed",
+  "source": "summing our two single-mutant energies, all rows",
+  "section": "stability"
+ },
+ "doubles_ceiling_rows": {
+  "value": 17920.0,
+  "route": "computed",
+  "source": "rows where both components were measured, which the ceiling needs",
+  "section": "stability"
+ },
+ "doubles_ceiling": {
+  "value": 0.743721,
+  "route": "computed",
+  "source": "summing the measured singles, on the rows that have them",
+  "section": "stability"
+ },
+ "doubles_ours_matched": {
+  "value": 0.460539,
+  "route": "computed",
+  "source": "ours on the same rows the ceiling uses",
+  "section": "stability"
+ },
+ "doubles_r2_abundance_energies": {
+  "value": 0.741927,
+  "route": "computed",
+  "source": "predicting held-out abundance double mutants by summing the two predicted energies",
+  "section": "additivity"
+ },
+ "doubles_r2_abundance_fitness": {
+  "value": -0.040757,
+  "route": "computed",
+  "source": "the same doubles, summing measured single-mutant fitness instead",
+  "section": "additivity"
+ },
+ "doubles_n_abundance": {
+  "value": 4891.0,
+  "route": "computed",
+  "source": "held-out abundance double mutants",
+  "section": "additivity"
+ },
+ "doubles_r2_binding_energies": {
+  "value": 0.839755,
+  "route": "computed",
+  "source": "predicting held-out binding double mutants by summing the two predicted energies",
+  "section": "additivity"
+ },
+ "doubles_r2_binding_fitness": {
+  "value": -0.127361,
+  "route": "computed",
+  "source": "the same doubles, summing measured single-mutant fitness instead",
+  "section": "additivity"
+ },
+ "doubles_n_binding": {
+  "value": 5629.0,
+  "route": "computed",
+  "source": "held-out binding double mutants",
+  "section": "additivity"
+ },
+ "gla_labelled_substitutions": {
+  "value": 555.0,
+  "route": "computed",
+  "source": "labelled GLA substitutions scored",
+  "section": "chaperone"
+ },
+ "gla_rescued": {
+  "value": 254.0,
+  "route": "computed",
+  "source": "of those, rescued by the drug",
+  "section": "chaperone"
+ },
+ "gla_auroc_functional": {
+  "value": 0.759672,
+  "route": "computed",
+  "source": "ranking the list by the functional energy alone",
+  "section": "chaperone"
+ },
+ "gla_auroc_esm2": {
+  "value": 0.729262,
+  "route": "computed",
+  "source": "the same list ranked by a zero-shot language model",
+  "section": "chaperone"
+ },
+ "gla_auroc_baseline": {
+  "value": 0.715044,
+  "route": "computed",
+  "source": "the zero-parameter baseline on the same list",
+  "section": "chaperone"
+ },
+ "gla_auroc_folding": {
+  "value": 0.693332,
+  "route": "computed",
+  "source": "the folding energy alone, which is the weaker half here",
+  "section": "chaperone"
+ },
+ "gla_gap_over_esm2": {
+  "value": 0.03041,
+  "route": "computed",
+  "source": "how much better the functional energy ranks the list than ESM-2 does",
+  "section": "chaperone"
+ },
+ "gla_gap_p": {
+  "value": 0.0345,
+  "route": "computed",
+  "source": "one-sided p for that gap, both scores resampled on the same variants",
+  "section": "chaperone"
+ },
+ "gla_fold_energy_rescued": {
+  "value": -0.793839,
+  "route": "computed",
+  "source": "median predicted folding energy of variants the drug rescues",
+  "section": "chaperone"
+ },
+ "gla_fold_energy_not_rescued": {
+  "value": -1.365738,
+  "route": "computed",
+  "source": "the same for variants it does not rescue: they are more destabilised",
+  "section": "chaperone"
+ },
+ "gla_func_energy_rescued": {
+  "value": -0.14163,
+  "route": "computed",
+  "source": "median predicted functional energy of rescued variants",
+  "section": "chaperone"
+ },
+ "gla_func_energy_not_rescued": {
+  "value": -0.582852,
+  "route": "computed",
+  "source": "the same for variants it does not rescue",
+  "section": "chaperone"
+ },
+ "galpern_proteins": {
+  "value": 5.0,
+  "route": "computed",
+  "source": "proteins both methods cover with a measurement attached",
+  "section": "competitor"
+ },
+ "galpern_measurements": {
+  "value": 13.0,
+  "route": "computed",
+  "source": "measurements compared",
+  "section": "competitor"
+ },
+ "galpern_functional_ours": {
+  "value": 0.350249,
+  "route": "computed",
+  "source": "our functional energy against activity and binding measurements, median",
+  "section": "competitor"
+ },
+ "galpern_functional_theirs": {
+  "value": 0.051419,
+  "route": "computed",
+  "source": "their dark energy on the same measurements, median",
+  "section": "competitor"
+ },
+ "galpern_functional_wins": {
+  "value": 10.0,
+  "route": "computed",
+  "source": "of those measurements, where our functional energy is closer",
+  "section": "competitor"
+ },
+ "galpern_functional_measurements": {
+  "value": 10.0,
+  "route": "computed",
+  "source": "activity and binding measurements compared",
+  "section": "competitor"
+ },
+ "galpern_folding_measurements": {
+  "value": 3.0,
+  "route": "computed",
+  "source": "measurements that see folding alone",
+  "section": "competitor"
+ },
+ "galpern_folding_wins": {
+  "value": 2.0,
+  "route": "computed",
+  "source": "of those, where our folding energy is closer",
+  "section": "competitor"
+ },
+ "thermompnn_median_per_domain": {
+  "value": 0.77,
+  "route": "published",
+  "source": "ThermoMPNN, Dieckhaus et al. 2024 (as re-run by SPURS)",
+  "section": "published"
+ },
+ "spurs_median_per_domain": {
+  "value": 0.83,
+  "route": "published",
+  "source": "SPURS, Li & Luo, Supplementary Table 1",
+  "section": "published"
+ },
+ "spurs_doubles": {
+  "value": 0.59,
+  "route": "published",
+  "source": "SPURS predicting doubles directly, SPURS Supplementary Table 4",
+  "section": "published"
+ },
+ "spurs_doubles_additive": {
+  "value": 0.52,
+  "route": "published",
+  "source": "SPURS summed over components, same table",
+  "section": "published"
+ },
+ "thermompnn_doubles_additive": {
+  "value": 0.45,
+  "route": "published",
+  "source": "ThermoMPNN summed over components, same table",
+  "section": "published"
+ }
+}

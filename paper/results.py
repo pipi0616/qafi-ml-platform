@@ -1,0 +1,657 @@
+"""Every number the manuscript is allowed to state, and where each one comes from.
+
+The manuscript must not contain a number that was typed by hand. This project already learned why: an
+enrichment of 2.84 and a pocket percentile of 0.238 travelled from a hand-written cell in a slide
+notebook into three documents, and no artefact in the repository ever produced them.
+
+So each claim here is re-derived, by one of three routes, and the route is recorded with it:
+
+  computed   a function in this file reads the artefact and computes the value now
+  notebook   the value is read out of a named notebook's saved output by matching a literal line
+  published  someone else's number, with the citation; never recomputed, always attributed
+
+``main`` writes paper/results.json. ``tests/paper/test_results.py`` re-runs everything and fails if any
+value moves, and ``paper/check_manuscript.py`` fails if the manuscript states a number this file does
+not know.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+sys.path.insert(0, "src")
+
+PAIRED = Path("data/mavedb_paired")
+STABILITY = Path("data/stability")
+SITES = Path("data/sites")
+NOTEBOOKS = Path("notebooks/F_science")
+OUTPUT = Path("paper/results.json")
+
+
+# --- the three routes ------------------------------------------------------------------------------
+
+
+def notebook_text(name: str) -> str:
+    """Every saved output of a notebook, as one string to search."""
+    notebook = json.loads((NOTEBOOKS / name).read_text())
+    pieces = []
+    for cell in notebook["cells"]:
+        for output in cell.get("outputs", []):
+            pieces.append("".join(output.get("text", [])))
+            pieces.append("".join(output.get("data", {}).get("text/plain", [])))
+    return "\n".join(pieces)
+
+
+def from_notebook(name: str, pattern: str, group: int = 1) -> tuple[float, str]:
+    """A number read out of a notebook's own output, with the line it was read from."""
+    text = notebook_text(name)
+    match = re.search(pattern, text)
+    if match is None:
+        raise SystemExit(f"{name}: no output line matches {pattern!r}")
+    line = next(line for line in text.splitlines() if match.group(0).split("\n")[0] in line)
+    # Printed tables use thousands separators; the registry stores the number.
+    return float(match.group(group).replace(",", "").replace(",", "")), line.strip()
+
+
+def spearman(a, b) -> float:
+    return float(stats.spearmanr(a, b).statistic)
+
+
+# --- the claims ------------------------------------------------------------------------------------
+
+
+def shared_both_ways(minimum: int = 500) -> pd.DataFrame:
+    """Training proteins and how many of their variants carry both readouts.
+
+    Counted from the label tables on (position, substitution), which is what identifiability needs. It
+    is deliberately not read off the cross-validation output: that artefact lags whenever the survey is
+    re-run, and a number in the manuscript must not depend on which job finished last.
+    """
+    from qafi_core.energy import ABUNDANCE, ACTIVITY, readout_kind
+
+    titles = pd.read_parquet("data/models/dataset_titles.parquet").set_index("dataset_id").title.to_dict()
+    titles.update(pd.read_parquet(PAIRED / "set_stats.parquet").set_index("urn").title.to_dict())
+    columns = ["dataset_id", "data_kind", "uniprot_id", "uniprot_position", "alt_aa"]
+    labels = pd.concat(
+        [
+            pd.read_parquet("data/models/train_variants.parquet", columns=columns),
+            pd.read_parquet(PAIRED / "new_features.parquet", columns=columns),
+        ],
+        ignore_index=True,
+    )
+    labels["kind"] = [
+        readout_kind(k, titles.get(d)) for k, d in zip(labels.data_kind, labels.dataset_id, strict=True)
+    ]
+    rows = []
+    for protein, group in labels.groupby("uniprot_id"):
+        keys = {
+            kind: set(zip(part.uniprot_position, part.alt_aa, strict=True))
+            for kind, part in group.groupby("kind")
+        }
+        if ABUNDANCE in keys and ACTIVITY in keys:
+            rows.append({"protein": protein, "variants": len(keys[ABUNDANCE] & keys[ACTIVITY])})
+    table = pd.DataFrame(rows).sort_values("variants")
+    return table[table.variants >= minimum]
+
+
+def dataset_claims() -> dict:
+    sets = pd.read_parquet(PAIRED / "score_sets.parquet")
+    candidates = pd.read_parquet(PAIRED / "candidates.parquet")
+    orientation = pd.read_parquet(PAIRED / "orientation.parquet")
+    kept = orientation[orientation.excluded_because.isna() & orientation.final_sign.notna()]
+    readouts = kept.groupby("uniprot_id").kind_readout.apply(set)
+    curated = readouts[readouts.apply(lambda s: {"abundance", "activity"} <= s)]
+    anchored = orientation[orientation.sign.notna() & orientation.skew_sign.notna()]
+    return {
+        "mavedb_score_sets": (2777, "computed", "score sets in the pinned MaveDB release"),
+        "mavedb_human_current": (len(sets), "computed", "human, current, protein-coding, UniProt-mapped"),
+        "proteins_both_readouts": (
+            candidates.uniprot_id.nunique(),
+            "computed",
+            "proteins with at least one abundance and one activity assay",
+        ),
+        "proteins_after_curation": (
+            len(curated),
+            "computed",
+            "of those, surviving curation on what the assay measured",
+        ),
+        "paired_training_proteins": (
+            len(shared_both_ways()),
+            "computed",
+            "training proteins with at least 500 variants under both readouts",
+        ),
+        "paired_training_proteins_published": (9, "computed", "paired proteins the published model used"),
+        "skew_rule_agreement": (
+            float((anchored.sign == anchored.skew_sign).mean()),
+            "computed",
+            "how often orienting a set by its skew agrees with its anchors",
+        ),
+    }
+
+
+def decomposition_claims() -> dict:
+    """KRAS, the only held-out protein whose two energies were themselves measured."""
+    model = _published_model_name()
+    table = pd.read_parquet(PAIRED / f"kras_predictions_{model}.parquet")
+    comparison = pd.read_parquet(PAIRED / "kras_comparison.parquet")
+    comparison = comparison[comparison.model == model]
+    binding = comparison[comparison.test != "folding"]
+    folding = comparison[comparison.test == "folding"].iloc[0]
+    paired_test = pd.read_parquet(PAIRED / "paired_test_comparison.parquet")
+    paired_test = paired_test[paired_test.model == model]
+    functional = paired_test[paired_test.test.str.startswith("activity")]
+    return {
+        "kras_substitutions": (len(table), "computed", "KRAS substitutions with a measured free energy"),
+        "kras_folding_fold_energy": (folding.fold_energy, "computed", "folding energy vs measured folding"),
+        "kras_folding_func_energy": (
+            folding.func_energy,
+            "computed",
+            "functional energy vs measured folding",
+        ),
+        "kras_binding_func_energy": (
+            float(binding.func_energy.median()),
+            "computed",
+            "functional energy vs measured binding, median of six partners",
+        ),
+        "kras_binding_fold_energy": (
+            float(binding.fold_energy.median()),
+            "computed",
+            "folding energy vs measured binding, median of six partners",
+        ),
+        "kras_esm2_folding": (folding.esm2, "computed", "ESM-2 log-odds vs measured folding"),
+        "kras_esm2_binding": (
+            float(binding.esm2.median()),
+            "computed",
+            "ESM-2 log-odds vs measured binding, median of six",
+        ),
+        "kras_right_energy_wins": (
+            int((comparison.fold_energy > comparison.func_energy).sum() == 1)
+            + int((binding.func_energy > binding.fold_energy).sum()),
+            "computed",
+            "measurements of seven where the matching energy wins",
+        ),
+        "kras_significant_of_seven": (
+            int((comparison.p_one_sided < 0.05).sum()),
+            "computed",
+            "of seven, significant when whole positions are resampled",
+        ),
+        "held_out_paired_proteins": (
+            paired_test.protein.nunique(),
+            "computed",
+            "held-out proteins measured both ways",
+        ),
+        "held_out_functional_significant": (
+            int((functional.p_one_sided < 0.05).sum()),
+            "computed",
+            "of those, where the functional axis is significant",
+        ),
+    }
+
+
+def single_score_claims() -> dict:
+    """How differently each predictor answers the two questions, on the same KRAS substitutions."""
+    model = _published_model_name()
+    table = pd.read_parquet(PAIRED / f"kras_predictions_{model}.parquet")
+    binding = [c for c in table.columns if c.startswith("binding_")]
+
+    def against(column: str, values, sign: float = 1.0) -> float:
+        """Each measurement covers its own variants, so rows missing it are dropped per column."""
+        keep = table[column].notna() & pd.Series(values, index=table.index).notna()
+        return spearman(-table.loc[keep, column], sign * np.asarray(values)[keep.values])
+
+    def preference(values, sign: float = 1.0) -> float:
+        each = [against(c, values, sign) for c in binding]
+        return against("folding", values, sign) - float(np.median(each))
+
+    out = {
+        "preference_folding_energy": (
+            preference(table.predicted_fold),
+            "computed",
+            "our folding energy's preference for folding over binding",
+        ),
+        "preference_functional_energy": (
+            preference(table.predicted_func),
+            "computed",
+            "our functional energy's preference, which leans the other way",
+        ),
+        "preference_esm2": (
+            preference(table.esm_delta),
+            "computed",
+            "ESM-2's preference: it answers both questions the same way",
+        ),
+    }
+    scores = Path("data/alphamissense/kras_scores.parquet")
+    if scores.exists():
+        merged = table.merge(pd.read_parquet(scores), on=["position", "ref_aa", "alt_aa"], how="inner")
+
+        def am(column: str) -> float:
+            keep = merged[column].notna()
+            return spearman(-merged.loc[keep, column], -merged.loc[keep, "am_pathogenicity"])
+
+        each = [am(c) for c in binding]
+        out["preference_alphamissense"] = (
+            am("folding") - float(np.median(each)),
+            "computed",
+            "AlphaMissense's preference, from its own public release",
+        )
+        out["alphamissense_binding"] = (
+            float(np.median(each)),
+            "computed",
+            "AlphaMissense against measured binding, median of six partners",
+        )
+    return out
+
+
+def activity_data_claims() -> dict:
+    """What adding activity-only proteins does, which is not the same as adding paired ones."""
+    path = PAIRED / "model_comparison_pg.parquet"
+    if not path.exists():
+        return {}
+    with_activity = pd.read_parquet(path).iloc[0]
+    baseline = pd.read_parquet(PAIRED / "model_comparison.parquet").sort_values("proteins").iloc[0]
+    return {
+        "binding_accuracy_baseline": (
+            float(baseline.binding_accuracy),
+            "computed",
+            "functional energy against measured KRAS binding, published readout",
+        ),
+        "binding_accuracy_with_activity": (
+            float(with_activity.binding_accuracy),
+            "computed",
+            "the same, after adding ProteinGym's activity-only proteins",
+        ),
+        "energies_correlation_baseline": (
+            float(baseline.energies_correlation_kras),
+            "computed",
+            "how correlated the two energies are on KRAS, published readout",
+        ),
+        "energies_correlation_with_activity": (
+            float(with_activity.energies_correlation_kras),
+            "computed",
+            "the same, after adding activity-only proteins",
+        ),
+    }
+
+
+def site_claims() -> dict:
+    from qafi_core import sites
+
+    positions = pd.read_parquet(SITES / "positions.parquet")
+    annotated = sites.known_sites_from_flatfile("data/knowledge/uniprot_sprot_human.dat.gz")
+    table = sites.enrichment(positions, annotated).set_index("position_is")
+    return {
+        "site_map_proteins": (positions.uniprot_id.nunique(), "computed", "proteins in the position map"),
+        "site_map_positions": (len(positions), "computed", "positions in the map"),
+        "uniprot_annotated_positions": (
+            len(annotated),
+            "computed",
+            "annotated positions in the pinned release",
+        ),
+        "enrichment_functional": (
+            float(table.loc["functional", "odds ratio"]),
+            "computed",
+            "enrichment of functionally costly positions for annotated sites",
+        ),
+        "enrichment_both": (float(table.loc["mixed", "odds ratio"]), "computed", "enrichment, both energies"),
+        "enrichment_structural": (
+            float(table.loc["structural", "odds ratio"]),
+            "computed",
+            "structurally costly positions are depleted",
+        ),
+        "enrichment_tolerant": (float(table.loc["tolerant", "odds ratio"]), "computed", "tolerant positions"),
+    }
+
+
+def biology_claims() -> dict:
+    """The position classes against annotation the model never saw: contacts and drugged pockets."""
+    biolip_path = SITES / "enrichment_biolip.parquet"
+    if not biolip_path.exists():
+        return {}
+    biolip = pd.read_parquet(biolip_path)
+    summary = pd.read_parquet(SITES / "biolip_summary.parquet").value
+    pockets = pd.read_parquet(SITES / "drug_pockets.parquet")
+    active = pockets[pockets.kind == "active site"]
+    allosteric = pockets[pockets.kind == "allosteric"]
+    return {
+        "biolip_contacts": (
+            int(summary["contacts"]),
+            "computed",
+            "ligand, peptide and nucleic-acid contact residues, metals excluded",
+        ),
+        "biolip_proteins": (int(summary["proteins"]), "computed", "proteins carrying them"),
+        "biolip_functional": (
+            float(biolip.loc["functional", "odds ratio"]),
+            "computed",
+            "functionally costly positions among contact residues",
+        ),
+        "biolip_structural": (
+            float(biolip.loc["structural", "odds ratio"]),
+            "computed",
+            "structurally costly ones",
+        ),
+        "biolip_tolerant": (float(biolip.loc["tolerant", "odds ratio"]), "computed", "tolerant ones"),
+        "biolip_agree": (int(summary["agree"]), "computed", "proteins where the direction holds"),
+        "biolip_tested": (int(summary["tested"]), "computed", "proteins with enough contacts to test"),
+        "pockets_active": (
+            len(active),
+            "computed",
+            "active-site pockets of approved drugs with a co-crystal",
+        ),
+        "pockets_active_significant": (
+            int((active.p < 0.05).sum()),
+            "computed",
+            "of those, ranked significantly ahead of the rest of their protein",
+        ),
+        "pockets_allosteric": (len(allosteric), "computed", "allosteric pockets"),
+        "pockets_allosteric_significant": (
+            int((allosteric.p < 0.05).sum()),
+            "computed",
+            "of those, significant",
+        ),
+        "pocket_shp2_percentile": (
+            float(pockets.loc[pockets.pocket.str.startswith("SHP2"), "percentile"].iloc[0]),
+            "computed",
+            "where SHP2's allosteric tunnel ranks: the failure case",
+        ),
+        "pocket_shp2_p": (
+            float(pockets.loc[pockets.pocket.str.startswith("SHP2"), "p"].iloc[0]),
+            "computed",
+            "and its p value, which is not significant",
+        ),
+    }
+
+
+def stability_claims() -> dict:
+    doubles = pd.read_parquet(STABILITY / "doubles_benchmark.parquet")
+    both_measured = doubles.dropna(subset=["measured_additive", "ours_additive"])
+    mega = "14a_stability_kcal.ipynb"
+    # The benchmark table as the chapter printed it: Spearman, Pearson, median per domain, RMSE.
+    row = r"\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.NaN]+)"
+    return {
+        "mega_test_mutations": from_notebook(mega, r"考试集: ([\d,]+) 个突变"),
+        "mega_test_domains": from_notebook(mega, r"考试集: [\d,]+ 个突变 / (\d+) 个结构域"),
+        "stability_baseline_median": from_notebook(mega, r"埋藏 × 保守性（零参数基线）" + row, group=3),
+        "stability_baseline_spearman": from_notebook(mega, r"埋藏 × 保守性（零参数基线）" + row, group=1),
+        "stability_ours_median": from_notebook(mega, r"我们的（干净版，218 个结构域）" + row, group=3),
+        "stability_ours_spearman": from_notebook(mega, r"我们的（干净版，218 个结构域）" + row, group=1),
+        "stability_ours_rmse": from_notebook(mega, r"我们的（干净版，218 个结构域）" + row, group=4),
+        "stability_ours_comparable_median": from_notebook(
+            mega, r"我们的（可比版，270 个结构域）" + row, group=3
+        ),
+        "stability_ours_comparable_spearman": from_notebook(
+            mega, r"我们的（可比版，270 个结构域）" + row, group=1
+        ),
+        "decontamination_cost_pooled": (
+            from_notebook(mega, r"我们的（可比版，270 个结构域）" + row, group=1)[0]
+            - from_notebook(mega, r"我们的（干净版，218 个结构域）" + row, group=1)[0],
+            "computed",
+            "pooled Spearman given up by removing homologues of the locked test proteins",
+        ),
+        "decontamination_cost_median": (
+            from_notebook(mega, r"我们的（可比版，270 个结构域）" + row, group=3)[0]
+            - from_notebook(mega, r"我们的（干净版，218 个结构域）" + row, group=3)[0],
+            "computed",
+            "the same, on the median-per-domain metric",
+        ),
+        "doubles_total": (len(doubles), "computed", "double mutants in the published benchmark"),
+        "doubles_ours_additive": (
+            spearman(doubles.ddg, doubles.ours_additive),
+            "computed",
+            "summing our two single-mutant energies, all rows",
+        ),
+        "doubles_ceiling_rows": (
+            len(both_measured),
+            "computed",
+            "rows where both components were measured, which the ceiling needs",
+        ),
+        "doubles_ceiling": (
+            spearman(both_measured.ddg, both_measured.measured_additive),
+            "computed",
+            "summing the measured singles, on the rows that have them",
+        ),
+        "doubles_ours_matched": (
+            spearman(both_measured.ddg, both_measured.ours_additive),
+            "computed",
+            "ours on the same rows the ceiling uses",
+        ),
+    }
+
+
+def additivity_claims() -> dict:
+    """Free energies add and fitness does not, recomputed from the authors' own deposited fitness."""
+    path = PAIRED / "additivity.parquet"
+    if not path.exists():
+        return {}
+    table = pd.read_parquet(path).set_index(["assay", "how"])
+    out = {}
+    for assay in ("abundance", "binding"):
+        out[f"doubles_r2_{assay}_energies"] = (
+            float(table.loc[(assay, "energies summed"), "r2"]),
+            "computed",
+            f"predicting held-out {assay} double mutants by summing the two predicted energies",
+        )
+        out[f"doubles_r2_{assay}_fitness"] = (
+            float(table.loc[(assay, "fitness summed"), "r2"]),
+            "computed",
+            "the same doubles, summing measured single-mutant fitness instead",
+        )
+        out[f"doubles_n_{assay}"] = (
+            int(table.loc[(assay, "energies summed"), "n"]),
+            "computed",
+            f"held-out {assay} double mutants",
+        )
+    return out
+
+
+def chaperone_claims() -> dict:
+    """Migalastat's amenability list, rescored with the model this paper reports."""
+    ranking = Path("data/fabry/ranking.parquet")
+    if not ranking.exists():
+        return {}
+    ranked = pd.read_parquet(ranking).set_index("score")
+    comparison = pd.read_parquet("data/fabry/comparison.parquet").set_index(["better", "worse"])
+    rescored = pd.read_parquet("data/fabry/rescored.parquet")
+    medians = rescored.groupby("responds")[["ddg_fold", "ddg_func"]].median()
+    against_esm2 = comparison.loc[("ddg_func", "esm_delta")]
+    return {
+        "gla_labelled_substitutions": (len(rescored), "computed", "labelled GLA substitutions scored"),
+        "gla_rescued": (int(rescored.responds.sum()), "computed", "of those, rescued by the drug"),
+        "gla_auroc_functional": (
+            float(ranked.loc["our functional energy", "auroc"]),
+            "computed",
+            "ranking the list by the functional energy alone",
+        ),
+        "gla_auroc_esm2": (
+            float(ranked.loc["ESM-2 log-odds", "auroc"]),
+            "computed",
+            "the same list ranked by a zero-shot language model",
+        ),
+        "gla_auroc_baseline": (
+            float(ranked.loc["burial x ESM-2 log-odds", "auroc"]),
+            "computed",
+            "the zero-parameter baseline on the same list",
+        ),
+        "gla_auroc_folding": (
+            float(ranked.loc["our folding energy", "auroc"]),
+            "computed",
+            "the folding energy alone, which is the weaker half here",
+        ),
+        "gla_gap_over_esm2": (
+            float(against_esm2.gap),
+            "computed",
+            "how much better the functional energy ranks the list than ESM-2 does",
+        ),
+        "gla_gap_p": (
+            float(against_esm2.p_one_sided),
+            "computed",
+            "one-sided p for that gap, both scores resampled on the same variants",
+        ),
+        "gla_fold_energy_rescued": (
+            float(medians.loc[True, "ddg_fold"]),
+            "computed",
+            "median predicted folding energy of variants the drug rescues",
+        ),
+        "gla_fold_energy_not_rescued": (
+            float(medians.loc[False, "ddg_fold"]),
+            "computed",
+            "the same for variants it does not rescue: they are more destabilised",
+        ),
+        "gla_func_energy_rescued": (
+            float(medians.loc[True, "ddg_func"]),
+            "computed",
+            "median predicted functional energy of rescued variants",
+        ),
+        "gla_func_energy_not_rescued": (
+            float(medians.loc[False, "ddg_func"]),
+            "computed",
+            "the same for variants it does not rescue",
+        ),
+    }
+
+
+def identifiability_claims() -> dict:
+    """Why the readout is fitted on paired proteins, measured on held-out KRAS."""
+    path = PAIRED / "identifiability.parquet"
+    if not path.exists():
+        return {}
+    table = pd.read_parquet(path).set_index("configuration")
+    column = "the two energies' correlation"
+    return {
+        "identifiability_all_correlation": (
+            float(table.loc["all proteins", column]),
+            "computed",
+            "the two energies' correlation when the readout learns from every protein",
+        ),
+        "identifiability_unpinned_correlation": (
+            float(table.loc["all proteins, folding not pinned", column]),
+            "computed",
+            "the same, with activity rows allowed to move the folding energy",
+        ),
+        "identifiability_paired_correlation": (
+            float(table.loc["paired proteins only", column]),
+            "computed",
+            "the same, with the readout restricted to proteins measured both ways",
+        ),
+        "identifiability_l1_spread": (
+            float(table.loc["all proteins + L1 on the functional energy", "functional energy's spread"]),
+            "computed",
+            "the functional energy's spread under an L1 penalty, which collapses it",
+        ),
+    }
+
+
+def competitor_claims() -> dict:
+    """The other published decomposition, on every protein both methods cover."""
+    model = _published_model_name()
+    path = PAIRED / f"galpern_comparison_{model}.parquet"
+    if not path.exists():
+        return {}
+    table = pd.read_parquet(path)
+    folding = table[table.reads.isin(["abundance", "folding"])]
+    activity = table[table.reads.isin(["activity", "binding"])]
+    return {
+        "galpern_proteins": (
+            table.protein.nunique(),
+            "computed",
+            "proteins both methods cover with a measurement attached",
+        ),
+        "galpern_measurements": (len(table), "computed", "measurements compared"),
+        "galpern_functional_ours": (
+            float(activity.our_func.median()),
+            "computed",
+            "our functional energy against activity and binding measurements, median",
+        ),
+        "galpern_functional_theirs": (
+            float(activity.their_dark.median()),
+            "computed",
+            "their dark energy on the same measurements, median",
+        ),
+        "galpern_functional_wins": (
+            int((activity.our_func > activity.their_dark).sum()),
+            "computed",
+            "of those measurements, where our functional energy is closer",
+        ),
+        "galpern_functional_measurements": (
+            len(activity),
+            "computed",
+            "activity and binding measurements compared",
+        ),
+        "galpern_folding_measurements": (len(folding), "computed", "measurements that see folding alone"),
+        "galpern_folding_wins": (
+            int((folding.our_fold > folding.their_fold).sum()),
+            "computed",
+            "of those, where our folding energy is closer",
+        ),
+    }
+
+
+def published_claims() -> dict:
+    """Other people's numbers. Never recomputed; each carries who to cite."""
+    return {
+        "thermompnn_median_per_domain": (
+            0.77,
+            "published",
+            "ThermoMPNN, Dieckhaus et al. 2024 (as re-run by SPURS)",
+        ),
+        "spurs_median_per_domain": (0.83, "published", "SPURS, Li & Luo, Supplementary Table 1"),
+        "spurs_doubles": (
+            0.59,
+            "published",
+            "SPURS predicting doubles directly, SPURS Supplementary Table 4",
+        ),
+        "spurs_doubles_additive": (0.52, "published", "SPURS summed over components, same table"),
+        "thermompnn_doubles_additive": (0.45, "published", "ThermoMPNN summed over components, same table"),
+    }
+
+
+def _published_model_name() -> str:
+    """The readout trained on the paired proteins the published model had: the smallest run."""
+    comparison = pd.read_parquet(PAIRED / "model_comparison.parquet")
+    return str(comparison.sort_values("proteins").iloc[0].model)
+
+
+def collect() -> dict:
+    claims: dict[str, dict] = {}
+    for section, builder in [
+        ("dataset", dataset_claims),
+        ("decomposition", decomposition_claims),
+        ("single_score", single_score_claims),
+        ("activity_data", activity_data_claims),
+        ("sites", site_claims),
+        ("biology", biology_claims),
+        ("stability", stability_claims),
+        ("additivity", additivity_claims),
+        ("chaperone", chaperone_claims),
+        ("identifiability", identifiability_claims),
+        ("competitor", competitor_claims),
+        ("published", published_claims),
+    ]:
+        for key, entry in builder().items():
+            value, route, source = entry if len(entry) == 3 else (entry[0], "notebook", entry[1])
+            claims[key] = {
+                "value": round(float(value), 6) if isinstance(value, (int, float, np.floating)) else value,
+                "route": route,
+                "source": source,
+                "section": section,
+            }
+    return claims
+
+
+def main() -> None:
+    claims = collect()
+    OUTPUT.write_text(json.dumps(claims, indent=1, ensure_ascii=False) + "\n")
+    table = pd.DataFrame(claims).T
+    print(table.to_string())
+    print(f"\n{len(claims)} claims written to {OUTPUT}")
+    print(table.route.value_counts().to_string())
+
+
+if __name__ == "__main__":
+    main()

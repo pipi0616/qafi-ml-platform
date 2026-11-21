@@ -292,7 +292,9 @@ def main() -> None:
     print(f"\npublished paired proteins: {len(published)}")
     print(f"newly paired proteins:     {len(added)} -- {', '.join(added)}")
 
-    runs = {"9": published, "14": published + added}
+    # Named by how many proteins the readout may learn from, so a label can never outlive its meaning.
+    everything = sorted(set(published) | set(added))
+    runs = {str(len(published)): published, str(len(everything)): everything}
     kras_results, paired_results, separation = [], [], []
     for name, proteins in runs.items():
         readout = rows[(rows.kind == energy.DDG) | rows.protein.isin(proteins)]
@@ -327,7 +329,7 @@ def main() -> None:
         )
 
     summary = pd.DataFrame(separation)
-    print("\n=== separation and accuracy, 9 paired proteins against 14 ===")
+    print("\n=== separation and accuracy, one row per readout configuration ===")
     print(summary.round(3).to_string(index=False))
     pd.concat(kras_results).to_parquet(OUT / "kras_comparison.parquet", index=False)
     pd.concat(paired_results).to_parquet(OUT / "paired_test_comparison.parquet", index=False)
