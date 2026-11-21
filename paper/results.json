@@ -2,7 +2,7 @@
  "mavedb_score_sets": {
   "value": 2777.0,
   "route": "computed",
-  "source": "score sets in the pinned MaveDB release",
+  "source": "score sets in the pinned MaveDB release, counted from its own manifest",
   "section": "dataset"
  },
  "mavedb_human_current": {
@@ -35,6 +35,12 @@
   "source": "of those, surviving curation on what the assay measured",
   "section": "dataset"
  },
+ "paired_proteins_either_side": {
+  "value": 16.0,
+  "route": "computed",
+  "source": "proteins with at least 500 variants under both readouts, training and held-out together",
+  "section": "dataset"
+ },
  "paired_training_proteins": {
   "value": 13.0,
   "route": "computed",
@@ -44,7 +50,7 @@
  "paired_training_proteins_published": {
   "value": 9.0,
   "route": "computed",
-  "source": "paired proteins the published model used",
+  "source": "proteins measured both ways in the training table the model is fitted on",
   "section": "dataset"
  },
  "test_proteins_in_training": {
@@ -87,6 +93,24 @@
   "value": 1.0,
   "route": "computed",
   "source": "paired Wilcoxon over the same held-out proteins",
+  "section": "configurations"
+ },
+ "cv_mean_gap_fold": {
+  "value": 0.123066,
+  "route": "computed",
+  "source": "mean folding-axis gap on a held-out protein, published readout",
+  "section": "configurations"
+ },
+ "cv_mean_gap_func": {
+  "value": 0.021783,
+  "route": "computed",
+  "source": "the functional-axis gap, which is the smaller half",
+  "section": "configurations"
+ },
+ "cv_both_axes_right": {
+  "value": 8.0,
+  "route": "computed",
+  "source": "held-out proteins where both axes point the right way",
   "section": "configurations"
  },
  "cv_protein_spread": {
@@ -149,6 +173,12 @@
   "source": "measurements of seven where the matching energy wins",
   "section": "decomposition"
  },
+ "kras_significant_bonferroni": {
+  "value": 4.0,
+  "route": "computed",
+  "source": "of seven, still significant after Bonferroni correction over the seven tests",
+  "section": "decomposition"
+ },
  "kras_significant_of_seven": {
   "value": 6.0,
   "route": "computed",
@@ -177,6 +207,12 @@
   "value": -0.0693,
   "route": "computed",
   "source": "our functional energy's preference, which leans the other way",
+  "section": "single_score"
+ },
+ "preference_spread": {
+  "value": 0.235802,
+  "route": "computed",
+  "source": "how far apart our two outputs answer the two questions; any single score answers by zero",
   "section": "single_score"
  },
  "preference_esm2": {
@@ -234,31 +270,49 @@
   "section": "sites"
  },
  "uniprot_annotated_positions": {
-  "value": 36890.0,
+  "value": 58252.0,
   "route": "computed",
   "source": "annotated positions in the pinned release",
   "section": "sites"
  },
  "enrichment_functional": {
-  "value": 2.720186,
+  "value": 3.326701,
   "route": "computed",
   "source": "enrichment of functionally costly positions for annotated sites",
   "section": "sites"
  },
  "enrichment_both": {
-  "value": 9.313107,
+  "value": 7.156434,
   "route": "computed",
   "source": "enrichment, both energies",
   "section": "sites"
  },
  "enrichment_structural": {
-  "value": 0.210953,
+  "value": 0.218188,
   "route": "computed",
   "source": "structurally costly positions are depleted",
   "section": "sites"
  },
+ "positions_both_energies": {
+  "value": 17851.0,
+  "route": "computed",
+  "source": "positions costly on both axes, which is the largest costly class",
+  "section": "sites"
+ },
+ "positions_costly": {
+  "value": 34117.0,
+  "route": "computed",
+  "source": "positions costly on at least one axis",
+  "section": "sites"
+ },
+ "annotated_in_functional_class": {
+  "value": 84.0,
+  "route": "computed",
+  "source": "annotated sites falling in the functional class: the count the enrichment rests on",
+  "section": "sites"
+ },
  "enrichment_tolerant": {
-  "value": 0.077803,
+  "value": 0.097477,
   "route": "computed",
   "source": "tolerant positions",
   "section": "sites"
@@ -320,13 +374,43 @@
  "pockets_allosteric": {
   "value": 8.0,
   "route": "computed",
-  "source": "allosteric pockets",
+  "source": "allosteric pockets examined in total",
   "section": "biology"
  },
  "pockets_allosteric_significant": {
   "value": 4.0,
   "route": "computed",
-  "source": "of those, significant",
+  "source": "of those, significant -- the pre-listed count below is the one to quote",
+  "section": "biology"
+ },
+ "pockets_allosteric_prelisted": {
+  "value": 5.0,
+  "route": "computed",
+  "source": "allosteric pockets named before the analysis was run",
+  "section": "biology"
+ },
+ "pockets_allosteric_prelisted_significant": {
+  "value": 2.0,
+  "route": "computed",
+  "source": "of those pre-listed ones, significant",
+  "section": "biology"
+ },
+ "pockets_exploratory": {
+  "value": 3.0,
+  "route": "computed",
+  "source": "pockets added after the fact, kept apart from the pre-listed count",
+  "section": "biology"
+ },
+ "pockets_beating_esm2": {
+  "value": 19.0,
+  "route": "notebook",
+  "source": "功能代价比 ESM-2 单分数把口袋排得更靠前的：19 / 21，符号检验 p = 0.0001",
+  "section": "biology"
+ },
+ "pockets_compared_with_esm2": {
+  "value": 21.0,
+  "route": "notebook",
+  "source": "功能代价比 ESM-2 单分数把口袋排得更靠前的：19 / 21，符号检验 p = 0.0001",
   "section": "biology"
  },
  "pocket_shp2_percentile": {
@@ -443,10 +527,22 @@
   "source": "predicting held-out abundance double mutants by summing the two predicted energies",
   "section": "additivity"
  },
+ "doubles_r2_abundance_fitness_rescaled": {
+  "value": 0.675832,
+  "route": "computed",
+  "source": "the same sum of measured fitness, after one least-squares scale and offset fitted on these very abundance doubles",
+  "section": "additivity"
+ },
  "doubles_r2_abundance_fitness": {
   "value": -0.040757,
   "route": "computed",
   "source": "the same doubles, summing measured single-mutant fitness instead",
+  "section": "additivity"
+ },
+ "doubles_margin_abundance": {
+  "value": 0.066095,
+  "route": "computed",
+  "source": "how far the summed energies stay ahead of a rescaled fitness sum on abundance doubles",
   "section": "additivity"
  },
  "doubles_n_abundance": {
@@ -461,10 +557,22 @@
   "source": "predicting held-out binding double mutants by summing the two predicted energies",
   "section": "additivity"
  },
+ "doubles_r2_binding_fitness_rescaled": {
+  "value": 0.701023,
+  "route": "computed",
+  "source": "the same sum of measured fitness, after one least-squares scale and offset fitted on these very binding doubles",
+  "section": "additivity"
+ },
  "doubles_r2_binding_fitness": {
   "value": -0.127361,
   "route": "computed",
   "source": "the same doubles, summing measured single-mutant fitness instead",
+  "section": "additivity"
+ },
+ "doubles_margin_binding": {
+  "value": 0.138732,
+  "route": "computed",
+  "source": "how far the summed energies stay ahead of a rescaled fitness sum on binding doubles",
   "section": "additivity"
  },
  "doubles_n_binding": {
@@ -587,6 +695,18 @@
   "source": "the L1 penalty's apparent separation, bought by collapsing one energy",
   "section": "identifiability"
  },
+ "identifiability_paired_fold": {
+  "value": 0.367843,
+  "route": "computed",
+  "source": "what the paired-only readout reaches against KRAS's measured folding energy",
+  "section": "identifiability"
+ },
+ "identifiability_all_fold": {
+  "value": 0.429338,
+  "route": "computed",
+  "source": "what a readout trained on every protein reaches there instead",
+  "section": "identifiability"
+ },
  "identifiability_l1_spread": {
   "value": 0.007368,
   "route": "computed",
@@ -615,6 +735,12 @@
   "value": 0.051419,
   "route": "computed",
   "source": "their dark energy on the same measurements, median",
+  "section": "competitor"
+ },
+ "galpern_their_dark_max": {
+  "value": 0.128566,
+  "route": "computed",
+  "source": "the highest per-protein median their second term reaches on any of the five",
   "section": "competitor"
  },
  "galpern_functional_wins": {

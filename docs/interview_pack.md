@@ -86,7 +86,7 @@ The map comes from averaging the two energies over a position's 19 substitutions
 thresholds set per protein because the question is which positions stand out *within* a target.
 
 Then two checks the model was never trained for. Against UniProt annotations the direction is right and —
-this is the point — it *splits*: functional positions enriched 2.7×, both-energies positions 9.3×,
+this is the point — it *splits*: functional positions enriched 3.3×, both-energies positions 7.2×,
 structural positions depleted to 0.21×. A single score cannot produce that, because it would move all
 classes the same way.
 

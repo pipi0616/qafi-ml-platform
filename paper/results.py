@@ -10,9 +10,9 @@ So each claim here is re-derived, by one of three routes, and the route is recor
   notebook   the value is read out of a named notebook's saved output by matching a literal line
   published  someone else's number, with the citation; never recomputed, always attributed
 
-``main`` writes paper/results.json. ``tests/paper/test_results.py`` re-runs everything and fails if any
-value moves, and ``paper/check_manuscript.py`` fails if the manuscript states a number this file does
-not know.
+``main`` writes paper/results.json. ``paper/render.py`` then fills the manuscript from it and refuses to
+write anything if a cited claim is missing, and ``tests/paper/test_manuscript.py`` fails if the
+manuscript cites a claim this file does not produce.
 """
 
 from __future__ import annotations
@@ -76,7 +76,22 @@ def leaked() -> int:
     return sum(1 for protein in trained if split.get(protein) == "test")
 
 
-def shared_both_ways(minimum: int = 500) -> pd.DataFrame:
+def published_paired() -> list[str]:
+    """The proteins measured both ways in the model's own training table, by the rule the model uses."""
+    from qafi_core.energy import ABUNDANCE, ACTIVITY, readout_kind
+
+    titles = pd.read_parquet("data/models/dataset_titles.parquet").set_index("dataset_id").title.to_dict()
+    labels = pd.read_parquet(
+        "data/models/train_variants.parquet", columns=["dataset_id", "data_kind", "uniprot_id"]
+    ).drop_duplicates()
+    labels["kind"] = [
+        readout_kind(k, titles.get(d)) for k, d in zip(labels.data_kind, labels.dataset_id, strict=True)
+    ]
+    per_protein = labels.groupby("uniprot_id").kind.apply(set)
+    return sorted(per_protein[per_protein.apply(lambda s: {ABUNDANCE, ACTIVITY} <= s)].index)
+
+
+def shared_both_ways(minimum: int = 500, side: str | None = "train") -> pd.DataFrame:
     """Training proteins and how many of their variants carry both readouts.
 
     Counted from the label tables on (position, substitution), which is what identifiability needs. It
@@ -98,6 +113,14 @@ def shared_both_ways(minimum: int = 500) -> pd.DataFrame:
     labels["kind"] = [
         readout_kind(k, titles.get(d)) for k, d in zip(labels.data_kind, labels.dataset_id, strict=True)
     ]
+    if side is None:
+        labels = pd.concat(
+            [labels, pd.read_parquet("data/models/test_variants.parquet", columns=columns)],
+            ignore_index=True,
+        )
+        labels["kind"] = [
+            readout_kind(k, titles.get(d)) for k, d in zip(labels.data_kind, labels.dataset_id, strict=True)
+        ]
     rows = []
     for protein, group in labels.groupby("uniprot_id"):
         keys = {
@@ -119,7 +142,11 @@ def dataset_claims() -> dict:
     curated = readouts[readouts.apply(lambda s: {"abundance", "activity"} <= s)]
     anchored = orientation[orientation.sign.notna() & orientation.skew_sign.notna()]
     return {
-        "mavedb_score_sets": (2777, "computed", "score sets in the pinned MaveDB release"),
+        "mavedb_score_sets": (
+            int(pd.read_parquet(PAIRED / "release_summary.parquet").score_sets.iloc[0]),
+            "computed",
+            "score sets in the pinned MaveDB release, counted from its own manifest",
+        ),
         "mavedb_human_current": (len(sets), "computed", "human, current, protein-coding, UniProt-mapped"),
         "domainome_sets": (
             int((sets.data_kind == "domainome").sum()),
@@ -141,12 +168,21 @@ def dataset_claims() -> dict:
             "computed",
             "of those, surviving curation on what the assay measured",
         ),
+        "paired_proteins_either_side": (
+            len(shared_both_ways(side=None)),
+            "computed",
+            "proteins with at least 500 variants under both readouts, training and held-out together",
+        ),
         "paired_training_proteins": (
             len(shared_both_ways()),
             "computed",
             "training proteins with at least 500 variants under both readouts",
         ),
-        "paired_training_proteins_published": (9, "computed", "paired proteins the published model used"),
+        "paired_training_proteins_published": (
+            len(published_paired()),
+            "computed",
+            "proteins measured both ways in the training table the model is fitted on",
+        ),
         "test_proteins_in_training": (
             leaked(),
             "computed",
@@ -196,6 +232,21 @@ def configuration_claims() -> dict:
             float(st.wilcoxon(difference).pvalue),
             "computed",
             "paired Wilcoxon over the same held-out proteins",
+        ),
+        "cv_mean_gap_fold": (
+            float(summary.set_index("configuration").loc[base, "mean_gap_fold"]),
+            "computed",
+            "mean folding-axis gap on a held-out protein, published readout",
+        ),
+        "cv_mean_gap_func": (
+            float(summary.set_index("configuration").loc[base, "mean_gap_func"]),
+            "computed",
+            "the functional-axis gap, which is the smaller half",
+        ),
+        "cv_both_axes_right": (
+            int(summary.set_index("configuration").loc[base, "folds_both_right"]),
+            "computed",
+            "held-out proteins where both axes point the right way",
         ),
         "cv_protein_spread": (
             float(wide[base].std()),
@@ -251,6 +302,11 @@ def decomposition_claims() -> dict:
             "computed",
             "measurements of seven where the matching energy wins",
         ),
+        "kras_significant_bonferroni": (
+            int((comparison.p_one_sided < 0.05 / len(comparison)).sum()),
+            "computed",
+            "of seven, still significant after Bonferroni correction over the seven tests",
+        ),
         "kras_significant_of_seven": (
             int((comparison.p_one_sided < 0.05).sum()),
             "computed",
@@ -294,6 +350,11 @@ def single_score_claims() -> dict:
             preference(table.predicted_func),
             "computed",
             "our functional energy's preference, which leans the other way",
+        ),
+        "preference_spread": (
+            abs(preference(table.predicted_fold) - preference(table.predicted_func)),
+            "computed",
+            "how far apart our two outputs answer the two questions; any single score answers by zero",
         ),
         "preference_esm2": (
             preference(table.esm_delta),
@@ -379,6 +440,21 @@ def site_claims() -> dict:
             "computed",
             "structurally costly positions are depleted",
         ),
+        "positions_both_energies": (
+            int(table.loc["mixed", "positions"]),
+            "computed",
+            "positions costly on both axes, which is the largest costly class",
+        ),
+        "positions_costly": (
+            int(table.loc[["mixed", "functional", "structural"], "positions"].sum()),
+            "computed",
+            "positions costly on at least one axis",
+        ),
+        "annotated_in_functional_class": (
+            int(table.loc["functional", "annotated"]),
+            "computed",
+            "annotated sites falling in the functional class: the count the enrichment rests on",
+        ),
         "enrichment_tolerant": (float(table.loc["tolerant", "odds ratio"]), "computed", "tolerant positions"),
     }
 
@@ -423,11 +499,33 @@ def biology_claims() -> dict:
             "computed",
             "of those, ranked significantly ahead of the rest of their protein",
         ),
-        "pockets_allosteric": (len(allosteric), "computed", "allosteric pockets"),
+        "pockets_allosteric": (len(allosteric), "computed", "allosteric pockets examined in total"),
         "pockets_allosteric_significant": (
             int((allosteric.p < 0.05).sum()),
             "computed",
-            "of those, significant",
+            "of those, significant -- the pre-listed count below is the one to quote",
+        ),
+        "pockets_allosteric_prelisted": (
+            int(allosteric["listed in advance"].sum()),
+            "computed",
+            "allosteric pockets named before the analysis was run",
+        ),
+        "pockets_allosteric_prelisted_significant": (
+            int(((allosteric.p < 0.05) & allosteric["listed in advance"]).sum()),
+            "computed",
+            "of those pre-listed ones, significant",
+        ),
+        "pockets_exploratory": (
+            int((~pockets["listed in advance"]).sum()),
+            "computed",
+            "pockets added after the fact, kept apart from the pre-listed count",
+        ),
+        # The single-score comparison on the same pockets, as chapter 14d recorded it.
+        "pockets_beating_esm2": from_notebook(
+            "14d_site_map.ipynb", r"功能代价比 ESM-2 单分数把口袋排得更靠前的：(\d+) / \d+"
+        ),
+        "pockets_compared_with_esm2": from_notebook(
+            "14d_site_map.ipynb", r"功能代价比 ESM-2 单分数把口袋排得更靠前的：\d+ / (\d+)"
         ),
         "pocket_shp2_percentile": (
             float(pockets.loc[pockets.pocket.str.startswith("SHP2"), "percentile"].iloc[0]),
@@ -511,10 +609,22 @@ def additivity_claims() -> dict:
             "computed",
             f"predicting held-out {assay} double mutants by summing the two predicted energies",
         )
+        out[f"doubles_r2_{assay}_fitness_rescaled"] = (
+            float(table.loc[(assay, "fitness summed, rescaled"), "r2"]),
+            "computed",
+            f"the same sum of measured fitness, after one least-squares scale and offset fitted on "
+            f"these very {assay} doubles",
+        )
         out[f"doubles_r2_{assay}_fitness"] = (
             float(table.loc[(assay, "fitness summed"), "r2"]),
             "computed",
             "the same doubles, summing measured single-mutant fitness instead",
+        )
+        out[f"doubles_margin_{assay}"] = (
+            float(table.loc[(assay, "energies summed"), "r2"])
+            - float(table.loc[(assay, "fitness summed, rescaled"), "r2"]),
+            "computed",
+            f"how far the summed energies stay ahead of a rescaled fitness sum on {assay} doubles",
         )
         out[f"doubles_n_{assay}"] = (
             int(table.loc[(assay, "energies summed"), "n"]),
@@ -637,6 +747,16 @@ def identifiability_claims() -> dict:
             "computed",
             "the L1 penalty's apparent separation, bought by collapsing one energy",
         ),
+        "identifiability_paired_fold": (
+            float(table.loc["paired proteins only", "folding energy vs measured folding"]),
+            "computed",
+            "what the paired-only readout reaches against KRAS's measured folding energy",
+        ),
+        "identifiability_all_fold": (
+            float(table.loc["all proteins", "folding energy vs measured folding"]),
+            "computed",
+            "what a readout trained on every protein reaches there instead",
+        ),
         "identifiability_l1_spread": (
             float(table.loc["all proteins + L1 on the functional energy", "functional energy's spread"]),
             "computed",
@@ -670,6 +790,11 @@ def competitor_claims() -> dict:
             float(activity.their_dark.median()),
             "computed",
             "their dark energy on the same measurements, median",
+        ),
+        "galpern_their_dark_max": (
+            float(table.groupby("protein").their_dark.median().max()),
+            "computed",
+            "the highest per-protein median their second term reaches on any of the five",
         ),
         "galpern_functional_wins": (
             int((activity.our_func > activity.their_dark).sum()),

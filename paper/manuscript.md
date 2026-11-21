@@ -8,21 +8,22 @@
 
 Variant effect predictors return one number per substitution, and one number cannot say *which* part of
 a protein a mutation broke. We predict two: the free energy cost to folding and the cost to function,
-for a protein with no measurements of its own. The separation is not imposed by the architecture but by
-the experiment — an abundance assay sees the folded fraction alone, an activity assay sees folding and
-function together — and it is identifiable only from proteins measured both ways. On held-out KRAS,
+for a protein with no measurements of its own. The architecture encodes which energy each kind of
+experiment can see — an abundance assay reads the folded fraction alone, an activity assay reads folding
+and function together — so the split is pinned by the measurements rather than fitted freely, and it is
+identifiable only from proteins measured both ways. On held-out KRAS,
 whose folding and six binding free energies have been measured in kcal/mol, the matching energy tracks
 its own measurement in all seven comparisons, {{kras_significant_of_seven}} significantly when whole
 positions are resampled, while a single score answers both questions the same way. Across
 {{held_out_paired_proteins}} held-out proteins measured both ways the folding axis holds in every case
 and the functional axis in {{held_out_functional_significant}}. Positions the model calls functionally
 costly are enriched {{enrichment_functional:.1f}}-fold for annotated active and binding sites while
-structurally costly ones are depleted, and the two energies separate the variants of α-galactosidase A
-that respond to an approved pharmacological chaperone from those that do not. We then measure what
+structurally costly ones are depleted, and the functional energy alone separates the variants of
+α-galactosidase A that respond to an approved pharmacological chaperone from those that do not. We then measure what
 limits the method rather than asserting it: of {{mavedb_score_sets:,}} public score sets, only
-{{paired_training_proteins}} human proteins carry both readouts on the same variants, the model here
-already uses {{paired_training_proteins_published}} of them, and adding the rest changes nothing
-measurable. The limit is the experiments that exist, not the modelling.
+{{paired_proteins_either_side}} human proteins carry both readouts on at least 500 of the same variants,
+{{paired_training_proteins}} of them on the training side, where the model already uses
+{{paired_training_proteins_published}}; adding the others changes nothing measurable. The limit is the experiments that exist, not the modelling.
 
 ---
 
@@ -90,8 +91,12 @@ What works is restricting the readout's training to proteins measured *both* way
 falls to {{identifiability_paired_correlation:.2f}} with the functional energy intact, and it is this
 configuration — not the one with the lowest correlation — that predicts measured binding best
 ({{identifiability_paired_func_binding:.2f}} against {{identifiability_all_func_binding:.2f}} when every
-protein is used). The cost is a smaller training signal, and the consequence is that paired measurements
-become the resource the method depends on.
+protein is used).
+
+It is paid for on the other axis, and the price is not small: against KRAS's measured folding energy
+this configuration reaches {{identifiability_paired_fold:.3f}} where every other one reaches about
+{{identifiability_all_fold:.3f}}. We take that trade because the decomposition is the point, but a
+reader who only wants folding should use the model trained on everything.
 
 ### On held-out proteins, each energy tracks the measurement it should
 
@@ -102,7 +107,9 @@ all seven, the matching predicted energy correlates better with the measurement 
 {{kras_folding_func_energy:.3f}}), and the functional energy with each measured binding free energy
 (median {{kras_binding_func_energy:.3f}} against {{kras_binding_fold_energy:.3f}}). Resampling whole
 positions rather than individual substitutions — the nineteen substitutions at one position are not
-independent — {{kras_significant_of_seven}} of the seven gaps remain significant (Fig. 2a).
+independent — {{kras_significant_of_seven}} of the seven gaps remain significant, and
+{{kras_significant_bonferroni}} survive a Bonferroni correction over the seven tests, which is the
+number a cautious reader should hold on to (Fig. 2a).
 
 Three further held-out proteins are measured both ways without their energies being inferred: CYP2C9,
 G6PD and CRX, each with an abundance assay and an activity assay. Here the test is whether abundance
@@ -117,10 +124,12 @@ The claim is not that these energies are more accurate than a good single predic
 predictor cannot be asked the question at all. On the same KRAS substitutions, ESM-2's log-odds
 correlate {{kras_esm2_folding:.3f}} with measured folding and {{kras_esm2_binding:.3f}} with measured
 binding: the same answer twice, a preference of {{preference_esm2:+.3f}} for one question over the
-other. AlphaMissense, taken from its own public release, leans slightly the other way
-({{preference_alphamissense:+.3f}}). Our two energies lean apart, in opposite directions and by an order
-of magnitude more: {{preference_folding_energy:+.3f}} for the folding energy against
-{{preference_functional_energy:+.3f}} for the functional one (Fig. 2c).
+other. AlphaMissense, taken from its own public release, leans a little the other way
+({{preference_alphamissense:+.3f}}) — a single score *can* have a preference; what it cannot have is two.
+Our two outputs lean in opposite directions, {{preference_folding_energy:+.3f}} for the folding energy
+and {{preference_functional_energy:+.3f}} for the functional one, so the model answers the two questions
+differently by {{preference_spread:.3f}}, where any single score answers them identically by
+construction (Fig. 2c).
 
 Stated plainly, and visible in the same figure: AlphaMissense predicts KRAS's measured binding better
 than our functional energy does ({{alphamissense_binding:.3f}} against {{kras_binding_func_energy:.3f}}).
@@ -128,16 +137,26 @@ Accuracy on a single measurement is not what the decomposition buys.
 
 ### Energies add, which is why the decomposition is worth having for combinations
 
-Free energy is additive; a fitness readout is not, because an assay saturates. On PSD95's PDZ3 domain,
-where one variant library was measured both for abundance and for binding, the two predicted energies of
-each single mutant — fitted without any double-mutant information — predict the held-out doubles at
-R² {{doubles_r2_abundance_energies:.3f}} for abundance ({{doubles_n_abundance:,}} doubles) and
-{{doubles_r2_binding_energies:.3f}} for binding ({{doubles_n_binding:,}}). Summing the *measured* single
-mutant fitnesses instead gives R² {{doubles_r2_abundance_fitness:.3f}} and
-{{doubles_r2_binding_fitness:.3f}} — worse than predicting the mean (Supplementary Fig. S1b).
+Free energy is additive on its own scale; a fitness readout is not, because an assay saturates. On
+PSD95's PDZ3 domain, where one variant library was measured both for abundance and for binding, the two
+predicted energies of each single mutant — fitted without any double-mutant information — predict the
+held-out doubles at R² {{doubles_r2_abundance_energies:.3f}} for abundance
+({{doubles_n_abundance:,}} doubles) and {{doubles_r2_binding_energies:.3f}} for binding
+({{doubles_n_binding:,}}).
+
+Summing the *measured* single-mutant fitnesses instead gives R²
+{{doubles_r2_abundance_fitness:.3f}} and {{doubles_r2_binding_fitness:.3f}}, worse than predicting the
+mean — but most of that is a unit mismatch and we do not rest the claim on it: adding two fitness values
+roughly doubles their magnitude, while the energies pass through a readout anchored on this library's own
+wild-type and dead levels. Given the same courtesy — a single least-squares scale and offset, fitted on
+these very doubles, a handicap in its favour — the fitness sum reaches
+{{doubles_r2_abundance_fitness_rescaled:.3f}} and {{doubles_r2_binding_fitness_rescaled:.3f}}. The
+energies are still ahead, by {{doubles_margin_abundance:.3f}} and {{doubles_margin_binding:.3f}} R², and
+that margin, not the negative numbers, is what additivity buys (Supplementary Fig. S1b).
 
 On the published double-mutant benchmark of 20 held-out domains our summed singles reach
-{{doubles_ours_additive:.3f}} Spearman, fourth of nine entries, behind SPURS' {{spurs_doubles:.2f}}
+{{doubles_ours_additive:.3f}} Spearman pooled over all doubles — the convention that benchmark uses,
+and not the median-per-domain convention of Table 1 — fourth of nine entries, behind SPURS' {{spurs_doubles:.2f}}
 predicting doubles directly and its {{spurs_doubles_additive:.2f}} summed, ahead of ThermoMPNN's
 {{thermompnn_doubles_additive:.2f}} (Supplementary Fig. S1a). One caveat belongs with that table: the
 row usually quoted as the additive ceiling, {{doubles_ceiling:.3f}} from summing measured singles, is
@@ -145,15 +164,25 @@ computed on the {{doubles_ceiling_rows:,}} doubles whose components were both me
 predictor is scored on all {{doubles_total:,}}; on the matched subset ours scores
 {{doubles_ours_matched:.3f}}, so the distance to the ceiling is larger than the column suggests.
 
-### The classes match annotation the model never saw
+### The classes match annotations the model was never trained on
 
 Averaging each position's nineteen substitutions and taking the top quarter of each energy sorts every
 position into structural, functional, both, or tolerant. Against Swiss-Prot's annotated active and
 binding sites — which the model never sees — functionally costly positions are enriched
 {{enrichment_functional:.2f}}-fold and positions costly on both axes {{enrichment_both:.2f}}-fold, while
 structurally costly positions are *depleted* to {{enrichment_structural:.2f}} and tolerant ones to
-{{enrichment_tolerant:.2f}} (Fig. 3a). A single score cannot produce that pattern: it moves every class
-the same way.
+{{enrichment_tolerant:.2f}} (Fig. 3a). A single score cannot produce that pattern for a structural
+reason rather than an empirical one: with one ranking there is only one direction to move in, so two
+classes cannot sit on opposite sides of 1. Where a single score *can* be compared directly — ranking a
+drug's pocket inside its own protein — the functional energy places the pocket ahead of ESM-2's log-odds
+in {{pockets_beating_esm2}} of {{pockets_compared_with_esm2}} pockets.
+
+Two things temper this. The enrichment rests on sparse evidence — of the
+{{uniprot_annotated_positions:,}} annotated positions in the release, only
+{{annotated_in_functional_class}} fall in the functional class — so the denser check below is the one to
+weigh. And the clean single-axis classes are a minority of what the model calls costly:
+{{positions_both_energies:,}} of {{positions_costly:,}} costly positions are costly on *both* axes. The
+decomposition sorts the extremes; it does not claim every position has one mechanism.
 
 The same split holds against a denser and independent truth. Ligand, peptide and nucleic-acid contact
 residues taken from co-crystal structures — {{biolip_contacts:,}} residues across {{biolip_proteins}}
@@ -162,22 +191,30 @@ proteins, metals excluded because a structural zinc is not function — are enri
 ({{biolip_structural:.2f}}) and tolerant ones ({{biolip_tolerant:.2f}}); the direction holds in
 {{biolip_agree}} of the {{biolip_tested}} proteins with enough contacts to test (Fig. 3b).
 
-It also holds for pockets that marketed drugs occupy, each ranked inside its own protein and listed
-before the analysis was run. {{pockets_active_significant}} of {{pockets_active}} active-site pockets sit
-significantly among the positions the model calls functionally costly, and
-{{pockets_allosteric_significant}} of {{pockets_allosteric}} allosteric ones (Fig. 3c). The clearest
-failure is SHP2's allosteric tunnel, which sits at percentile {{pocket_shp2_percentile:.3f}} where
-random is 0.5 (p = {{pocket_shp2_p:.2f}}) — it maintains an autoinhibited conformation rather than
-performing chemistry, and
-a folded-and-functional model has no term for that. We report it as the boundary it is.
+It also holds, less strongly, for pockets that marketed drugs occupy, each ranked inside its own
+protein, four of which — BRAF, HMGCR, BTK and ABL1 — are proteins the model does train on, though
+never on anything that marks a pocket. Taking only the pockets named before the analysis was run:
+{{pockets_active_significant}} of {{pockets_active}} active-site pockets sit significantly among the
+positions the model calls functionally costly, but only
+{{pockets_allosteric_prelisted_significant}} of {{pockets_allosteric_prelisted}} allosteric ones
+(Fig. 3c). A further {{pockets_exploratory}} pockets were examined after the fact, two of them
+significant; including those would raise the allosteric tally to
+{{pockets_allosteric_significant}} of {{pockets_allosteric}}, which is why we keep them separate.
+
+The clearest failure is among those three. SHP2's allosteric tunnel sits at percentile
+{{pocket_shp2_percentile:.3f}} where random is 0.5 (p = {{pocket_shp2_p:.2f}}): it maintains an
+autoinhibited conformation rather than performing chemistry, and a folded-and-functional model has no
+term for that. Allosteric sites are where this method is weakest, and the pre-listed count is the
+honest measure of how weak.
 
 ### The mechanism changes a decision about a drug
 
 Migalastat is an approved pharmacological chaperone for Fabry disease, and the variants of
 α-galactosidase A that respond to it were measured, one at a time, in a cell assay. The protein is
-absent from every split and unrelated to any training protein (smallest alignment E-value to any of them
-far above the threshold). Ranking its {{gla_labelled_substitutions}} labelled substitutions
-({{gla_rescued}} of them rescued) by the functional energy alone, with nothing fitted, separates
+absent from every split and unrelated to any training protein under the alignment rule used throughout.
+Ranking its {{gla_labelled_substitutions}} labelled substitutions ({{gla_rescued}} of them rescued; nine
+further variants appear in both the amenable and the non-amenable table of the source and were dropped)
+by the functional energy alone, with nothing fitted, separates
 responders from non-responders at an AUROC of {{gla_auroc_functional:.3f}}, against
 {{gla_auroc_esm2:.3f}} for a zero-shot language model, {{gla_auroc_baseline:.3f}} for the
 zero-parameter baseline and {{gla_auroc_folding:.3f}} for our own folding energy (Fig. 4).
@@ -185,7 +222,8 @@ zero-parameter baseline and {{gla_auroc_folding:.3f}} for our own folding energy
 The marginal confidence intervals of the first two overlap, which is why the comparison has to be made
 on the same resamples rather than by eye: resampling the variants once and scoring both predictors on
 each draw, the functional energy is ahead by {{gla_gap_over_esm2:.3f}} AUROC with a one-sided p of
-{{gla_gap_p:.3f}}. That is a modest and real difference, and we report it as modest.
+{{gla_gap_p:.3f}}, though the two-sided interval of that gap still touches zero. A modest difference,
+reported as modest.
 
 The direction is the more informative part, and it was the opposite of our prior. Rescued variants are
 *mildly* destabilised (median predicted folding energy {{gla_fold_energy_rescued:.2f}} against
@@ -201,26 +239,32 @@ Since identifiability rests on proteins measured both ways, the obvious improvem
 measured how many there are. Of {{mavedb_score_sets:,}} score sets in the public MaveDB release,
 {{mavedb_human_current}} are human, current and protein-coding; {{proteins_both_readouts}} proteins carry
 both an abundance and an activity assay; {{proteins_after_curation}} survive curation on what the assay
-actually measured; and {{paired_training_proteins}} training proteins carry at least 500 variants under
-*both* readouts, which is what identifiability needs — a protein whose two assays cover different
-domains contributes nothing, and one of them, SRC, shares no variant at all between its two assays
-(Fig. 5a, b).
+actually measured; and {{paired_proteins_either_side}} proteins carry at least 500 variants under *both*
+readouts, which is what identifiability needs — a protein whose two assays cover different domains
+contributes nothing, and one of them, SRC, shares no variant at all between its two assays (Fig. 5a, b).
+{{paired_training_proteins}} of those are on the training side; the rest are the held-out proteins the
+previous sections tested on, and so are unavailable for training by construction.
 
 The model here already uses {{paired_training_proteins_published}} of them, and adding the rest changes
 nothing we can measure. {{cv_configurations}} readout configurations were compared by leaving one paired
 protein out at a time — on training proteins only, so that the locked test set is never used to choose a
-configuration. The one the model uses separates best ({{cv_published_separation:.3f}}), the closest
-alternative differs by {{cv_best_alternative_difference:+.3f}} at a paired-test p of
-{{cv_best_alternative_p:.2f}}, and the whole spread between configurations
+configuration. The one the model uses separates best ({{cv_published_separation:.3f}}), but the lead
+is not a result: the closest alternative differs by {{cv_best_alternative_difference:+.3f}} at a
+paired-test p of {{cv_best_alternative_p:.2f}}, and the whole spread between configurations
 ({{cv_configuration_spread:.3f}}) is smaller than the standard deviation between *proteins* under any
-one of them ({{cv_protein_spread:.3f}}) (Fig. 5c). Adding ProteinGym's activity-only proteins does not
+one of them ({{cv_protein_spread:.3f}}) (Fig. 5c). The aggregate also hides which axis is doing the
+work: averaged over held-out proteins the folding gap is {{cv_mean_gap_fold:.3f}} and the functional gap
+only {{cv_mean_gap_func:.3f}}, and both axes point the right way on {{cv_both_axes_right}} of the
+{{cv_folds}} proteins. Adding ProteinGym's activity-only proteins does not
 improve the separation either, though it does lift the functional energy's accuracy on KRAS binding
 (from {{binding_accuracy_baseline:.3f}} to {{binding_accuracy_with_activity:.3f}}, still short of a
 single ESM-2 score's {{kras_esm2_binding:.3f}}).
 
-We take this as the useful negative result of the paper. The constraint on this method is not model
-capacity or data engineering; it is that the experiment which makes the decomposition identifiable —
-one library measured for both abundance and activity — has been done for about a dozen human proteins.
+We take this as the useful negative result of the paper. What we tested is the readout's training
+set, not the network — architecture, width and depth were held fixed throughout — so the claim is the
+narrow one: within this model, adding the paired proteins that exist does not help, because the
+experiment that makes the decomposition identifiable, one library measured for both abundance and
+activity, has been done for about a dozen human proteins.
 
 ### How it compares with the other published decomposition
 
@@ -233,8 +277,8 @@ On the {{galpern_folding_measurements}} measurements that see folding alone the 
 comparable — we are closer on {{galpern_folding_wins}} of them, they on the rest. On the activity and
 binding measurements our functional energy is closer in **{{galpern_functional_wins}} of
 {{galpern_functional_measurements}}**, with a median correlation of {{galpern_functional_ours:.3f}} against
-{{galpern_functional_theirs:.3f}} for their second term, which sits at or below zero on all five
-proteins. The likely reason is supervision: their decomposition subtracts a physical folding term from
+{{galpern_functional_theirs:.3f}} for their second term, whose per-protein medians never exceed
+{{galpern_their_dark_max:.2f}} and are negative on two of the five. The likely reason is supervision: their decomposition subtracts a physical folding term from
 an evolutionary score with nothing pinning the remainder, while the functional energy here is pinned by
 activity assays. Their paper does not run this test, so this is a new comparison rather than a failure
 to reproduce them.
@@ -286,9 +330,11 @@ Swiss-Prot active and binding sites. (b) The same classes against ligand, peptid
 contacts from co-crystal structures. (c) Where each marketed drug's pocket ranks within its own protein
 by functional cost.
 
-**Figure 4 · Which variants a pharmacological chaperone rescues.** Ranking α-galactosidase A's labelled
-substitutions by each score, with bootstrap intervals, and the measured energies of responders against
-non-responders.
+**Figure 4 · Which variants a pharmacological chaperone rescues.** (a) Ranking α-galactosidase A's
+labelled substitutions by each score, nothing fitted, with 95% bootstrap intervals. The intervals
+overlap, so the comparison is made on the same resampled variants for both scores; that paired
+difference is printed under the axis. (b) The two predicted energies of the variants the drug rescues
+against those it does not, with each group's median marked.
 
 **Figure 5 · How much paired data exists.** (a) What survives from the public corpus, step by step.
 (b) Variants carrying both readouts, per candidate protein, against the threshold identifiability
@@ -465,8 +511,10 @@ measurement better than the other energy, the gap between the two correlations i
 **positions**, not mutations: the nineteen substitutions at one position share most of their effect, and
 resampling mutations overstates significance. Two thousand resamples; the reported p is one-sided.
 
-Comparisons across proteins use sign tests whose unit is the protein. Enrichment of annotated sites uses
-Fisher's exact test with one row per position. Whether a drug's pocket ranks ahead of the rest of its
+Comparisons across proteins use sign tests whose unit is the protein. Enrichment of annotated sites uses Fisher's exact test with one row per position, over the pinned
+Swiss-Prot release. A feature that annotates a range of residues contributes every residue in it;
+keeping only the first position of each range, as a naive parse does, discards a third of the human
+annotation and does so unevenly across site types. Whether a drug's pocket ranks ahead of the rest of its
 protein uses a one-sided Mann–Whitney test within that protein. Agreement between predicted and measured
 position classes is tested by permuting the predicted labels 10,000 times.
 
@@ -503,7 +551,8 @@ pipeline pins. Page or table numbers are given where a specific value was taken 
    design. *Nature* (2023). Data: Zenodo 7992926. — the kcal/mol training and benchmark set.
 2. **Dieckhaus, H. et al.** Transfer learning to leverage larger datasets for improved prediction of
    protein stability changes. *PNAS* **121**(6):e2314853121 (2024). — ThermoMPNN; its published split is
-   reused here, and its Table 1 supplies the comparison row.
+   reused here. The median-per-domain figure quoted in Table 1 is the value reported when SPURS re-ran
+   it, not one taken from this paper's own table.
 3. **Li, Y. & Luo, Y.** SPURS. *Nature Communications* **17**:891 (2025), Supplementary Tables 1 and 4.
    — the stronger stability predictor, and the double-mutant benchmark.
 4. **Faure, A. J. et al.** Mapping the energetic and allosteric landscapes of protein binding domains.

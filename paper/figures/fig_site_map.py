@@ -342,7 +342,7 @@ def main() -> None:
     panel_enrichment(
         ax_b,
         biolip,
-        "BioLiP structural contacts",
+        "BioLiP ligand, peptide and nucleic-acid contacts",
         "contact residues",
         "odds ratio, log scale, as in a",
         f"{biolip.attrs['proteins']} proteins · {biolip.attrs['contacts']:,} ligand, peptide and"

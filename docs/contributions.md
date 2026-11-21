@@ -17,7 +17,7 @@ page says so in the same breath — that is the point of having the numbers.
 | **3b** | Measured the ceiling on the fix, instead of promising it | MaveDB's entire public corpus holds **11** proteins with ≥500 variants measured both ways; the model already used 9, and adding the other two changes nothing measurable (5 configurations, leave-one-protein-out, best p = 0.12) | [14g](../notebooks/F_science/14g_paired_data_ceiling.ipynb) |
 | **4** | Energies add, so single mutants predict combinations | ~5,000 held-out double mutants at R² 0.742 / 0.840; adding measured fitness instead gives a **negative** R² | [14c](../notebooks/F_science/14c_two_energies.ipynb) |
 | **5** | Output in kcal/mol, comparable with experiment | Median per-domain Spearman 0.76 and RMSE 0.74 kcal/mol on the published mega-scale split | [14a](../notebooks/F_science/14a_stability_kcal.ipynb) |
-| **6** | The decomposition splits the proteome the way biology does | Functional positions 2.7× enriched for UniProt active/binding sites (p 3e-09); structural ones *depleted* to 0.21× (p 7e-06) | [14d](../notebooks/F_science/14d_site_map.ipynb) |
+| **6** | The decomposition splits the proteome the way biology does | Functional positions 3.3× enriched for UniProt active/binding sites; structural ones *depleted* to 0.21× (p 7e-06) | [14d](../notebooks/F_science/14d_site_map.ipynb) |
 | **7** | It points at pockets real drugs bind, prospectively | KRAS switch-II (sotorasib) and ABL1 myristoyl (asciminib) in the top quarter of their own protein, p ≈ 0.001, no drug ever shown to the model | [14d](../notebooks/F_science/14d_site_map.ipynb) |
 | **8** | The mechanism it reports is useful for a real drug decision | On migalastat's published amenability list: AUROC 0.769 against 0.725 for a zero-shot language model | [14e](../notebooks/F_science/14e_chaperone_rescue.ipynb) |
 | **9** | Answers "what is this model worth before I measure anything" with a number | 0.58 Spearman on 128 held-out assays with nothing measured, against 0.42 for a free zero-shot model (better in 97% of them); the standard few-shot pipeline needs ~288 measured variants to match it | [14x](../notebooks/F_science/14x_low_n_and_design.ipynb) |
@@ -174,7 +174,7 @@ loop.
 | "Is this variant bad?" | Use AlphaMissense. This is not the right tool, and says so |
 | "**Why** is it bad — can a chaperone or corrector rescue it?" | Two energies; validated on an approved drug's own response list (AUROC 0.769 vs 0.725) |
 | "If I stack these two mutations, what do I get?" | Add the energies: R² 0.74 / 0.84 on held-out doubles |
-| "Which residues of my target can I change, and which are the machinery?" | A site map, served through SQL, an API route and an agent tool; 2.7× enriched for annotated functional sites |
+| "Which residues of my target can I change, and which are the machinery?" | A site map, served through SQL, an API route and an agent tool; 3.3× enriched for annotated functional sites |
 | "Where might an allosteric pocket be?" | A prior, not an answer: two of three drugged pockets rank in the top quarter |
 | "How many variants must I measure before a model helps?" | About 96. Below 50, do not bother — the free zero-shot score is better |
 | "Which 96 should I measure next?" | A design loop that finds 7 of the top 1% against random's 4 |

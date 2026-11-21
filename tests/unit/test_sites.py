@@ -186,6 +186,10 @@ def test_the_pinned_swissprot_release_gives_the_same_sites_as_the_api_format(tmp
 
     key = ["uniprot_id", "position"]
     assert sorted(map(tuple, from_flat[key].values)) == sorted(map(tuple, from_api[key].values))
+    # A range annotates every residue in it. Keeping only its first position dropped a third of the
+    # human annotation, and not at random: a multi-residue binding site is not a catalytic residue.
+    assert {10, 11, 12, 13, 14} <= set(from_flat.loc[from_flat.uniprot_id == "P00001", "position"])
+    assert {236, 237} <= set(from_flat.loc[from_flat.uniprot_id == "P00001", "position"])
     # the first accession of a multi-accession line is the one used, and a non-site feature is ignored
     assert set(from_flat.uniprot_id) == {"P00001", "P00002"}
     assert 5 not in set(from_flat.position)

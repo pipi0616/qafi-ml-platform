@@ -158,13 +158,15 @@ The two energies averaged over a position's 19 substitutions: structural, functi
 
 | Position is | Positions | Odds ratio | p (enrichment) | p (depletion) |
 |---|---|---|---|---|
-| Both | 17,851 | **9.31** | 2e-73 | — |
-| Functional | 8,133 | **2.72** | 3e-09 | — |
-| Structural | 8,133 | 0.21 | 1.0 | 7e-06 |
-| Tolerant | 69,627 | 0.08 | 1.0 | 2e-77 |
+| Both | 17,851 | **7.16** | 4e-77 | — |
+| Functional | 8,133 | **3.33** | 6e-18 | — |
+| Structural | 8,133 | 0.22 | 1.0 | 2e-07 |
+| Tolerant | 69,627 | 0.10 | 1.0 | 2e-92 |
 
-Fisher's exact test, one position per row, against the 36,890 positions Swiss-Prot annotates as active
-or binding sites across 6,379 human proteins. The last two rows are *depletions*, so their enrichment
+Fisher's exact test, one position per row, against the 58,252 positions Swiss-Prot annotates as active
+or binding sites across 6,379 human proteins. A feature covering a range of residues contributes every
+residue in it; an earlier parse kept only each range's first position, which discarded 21,997 annotated
+residues and gave 9.31 / 2.72 / 0.21 / 0.08 instead. The last two rows are *depletions*, so their enrichment
 p of 1.0 is not a null result — read the depletion column.
 
 **Against pockets that marketed drugs bind** — where their residues rank inside their own protein by

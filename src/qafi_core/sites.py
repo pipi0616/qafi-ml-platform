@@ -23,8 +23,19 @@ import pandas as pd
 
 STRUCTURAL, FUNCTIONAL, TOLERANT, MIXED = "structural", "functional", "tolerant", "mixed"
 
-# UniProt writes its feature columns as "ACT_SITE 123; /note=..."; the number is the position.
-FEATURE = re.compile(r"(?:ACT_SITE|BINDING|SITE)\s+(\d+)")
+# UniProt writes its feature columns as "ACT_SITE 123; /note=..." or "BINDING 10..14; /ligand=...".
+# Both forms are matched, and a range yields every residue in it: keeping only the first position of a
+# range silently dropped 21,997 annotated residues, a third of the annotation, and the loss is not
+# random -- a multi-residue binding site is a different kind of site from a single catalytic residue.
+FEATURE = re.compile(r"(?:ACT_SITE|BINDING|SITE)\s+(\d+)(?:\.\.(\d+))?")
+
+
+def _positions(text: str):
+    """Every residue a feature column annotates, ranges expanded."""
+    for part in FEATURE.finditer(text):
+        start = int(part.group(1))
+        end = int(part.group(2)) if part.group(2) else start
+        yield from range(start, end + 1)
 
 
 def known_sites(table: pd.DataFrame) -> pd.DataFrame:
@@ -38,8 +49,8 @@ def known_sites(table: pd.DataFrame) -> pd.DataFrame:
         for kind, text in zip(("active", "binding", "site"), columns, strict=True):
             if not isinstance(text, str):
                 continue
-            for part in FEATURE.finditer(text):
-                rows.append({"uniprot_id": entry, "position": int(part.group(1)), "annotation": kind})
+            for position in _positions(text):
+                rows.append({"uniprot_id": entry, "position": position, "annotation": kind})
     return pd.DataFrame(rows).drop_duplicates(["uniprot_id", "position"])
 
 
@@ -68,10 +79,9 @@ def known_sites_from_flatfile(path) -> pd.DataFrame:
                 if keyword not in ("ACT_SITE", "BINDING", "SITE"):
                     continue
                 kind = {"ACT_SITE": "active", "BINDING": "binding", "SITE": "site"}[keyword]
-                # The same regex the TSV path uses, so a range such as ``236..237`` yields its first
-                # position in both, and the two readers cannot disagree about what counts.
-                for part in FEATURE.finditer(line[5:]):
-                    rows.append({"uniprot_id": accession, "position": int(part.group(1)), "annotation": kind})
+                # The same expansion the TSV path uses, so the two readers cannot disagree.
+                for position in _positions(line[5:]):
+                    rows.append({"uniprot_id": accession, "position": position, "annotation": kind})
     return pd.DataFrame(rows).drop_duplicates(["uniprot_id", "position"])
 
 

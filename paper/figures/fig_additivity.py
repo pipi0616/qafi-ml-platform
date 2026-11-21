@@ -37,7 +37,7 @@ DOUBLES = Path("data/stability/doubles_benchmark.parquet")
 DMS = Path("data/dms/results")
 OURS = "Ours, additive"
 ASSAYS = (("abundance", "Abundance", style.FOLDING), ("binding", "Binding", style.FUNCTIONAL))
-METHODS = ("energies summed", "fitness summed")
+METHODS = ("energies summed", "fitness summed, rescaled", "fitness summed")
 # The wild-type energies 14c used. Its scan shows the panel's R2 is flat for a folding energy anywhere
 # between 0.4 and 1.2 kcal/mol, so the comparison does not rest on this choice.
 G_FOLD_WT, G_FUNC_WT = 0.8, 1.0
@@ -209,7 +209,21 @@ def additivity_rows() -> pd.DataFrame:
         fit_first = data[kind]["singles"].loc[use["first"], "fitness"].to_numpy()
         fit_second = data[kind]["singles"].loc[use["second"], "fitness"].to_numpy()
         spread = ((measured - measured.mean()) ** 2).sum()
-        for how, guess in [("energies summed", from_energies), ("fitness summed", fit_first + fit_second)]:
+        # Summing two fitness values roughly doubles their magnitude, so an R2 below zero is partly a
+        # unit mismatch rather than a statement about additivity: the energy column goes through a
+        # readout anchored on this library's own wild-type and dead levels, and the fitness column
+        # through nothing. The fair comparison gives the fitness sum the same courtesy -- one
+        # least-squares scale and offset, fitted on these very doubles, which is a handicap in its
+        # favour -- and asks whether the energies still win.
+        raw_sum = fit_first + fit_second
+        design = np.vstack([raw_sum, np.ones_like(raw_sum)]).T
+        coefficients, *_ = np.linalg.lstsq(design, measured, rcond=None)
+        rescaled = design @ coefficients
+        for how, guess in [
+            ("energies summed", from_energies),
+            ("fitness summed", raw_sum),
+            ("fitness summed, rescaled", rescaled),
+        ]:
             rows.append(
                 {
                     "assay": kind,
@@ -224,7 +238,7 @@ def additivity_rows() -> pd.DataFrame:
 
 def panel_additivity(ax, rows: pd.DataFrame) -> None:
     x = np.arange(len(METHODS))
-    width = 0.36
+    width = 0.34
     for i, (assay, label, colour) in enumerate(ASSAYS):
         mine = rows[rows.assay == assay].set_index("how")
         values = [mine.loc[m, "r2"] for m in METHODS]
@@ -248,7 +262,13 @@ def panel_additivity(ax, rows: pd.DataFrame) -> None:
             )
     ax.axhline(0, color=style.MUTED, linewidth=0.8, zorder=3)
     ax.set_xticks(x)
-    ax.set_xticklabels(["Predicted\nenergies\nsummed", "Measured\nfitness\nsummed"])
+    ax.set_xticklabels(
+        [
+            "Predicted\nenergies\nsummed",
+            "Measured fitness\nsummed, then\nrescaled to fit",
+            "Measured\nfitness\nsummed",
+        ]
+    )
     ax.tick_params(axis="x", labelsize=7)
     ax.set_xlim(-0.6, len(METHODS) - 0.4)
     ax.set_ylim(-0.34, 1.3)
