@@ -67,6 +67,15 @@ def spearman(a, b) -> float:
 # --- the claims ------------------------------------------------------------------------------------
 
 
+def leaked() -> int:
+    """How many locked test proteins appear in the rows the model trains on. The answer has to be zero."""
+    split = pd.read_csv("dbt/seeds/protein_split.csv").set_index("uniprot_id").split.to_dict()
+    trained = set(pd.read_parquet("data/models/train_variants.parquet", columns=["uniprot_id"]).uniprot_id)
+    added = pd.read_parquet(PAIRED / "new_features.parquet", columns=["uniprot_id"])
+    trained |= {p for p in added.uniprot_id.unique() if split.get(p) == "train"}
+    return sum(1 for protein in trained if split.get(protein) == "test")
+
+
 def shared_both_ways(minimum: int = 500) -> pd.DataFrame:
     """Training proteins and how many of their variants carry both readouts.
 
@@ -112,6 +121,16 @@ def dataset_claims() -> dict:
     return {
         "mavedb_score_sets": (2777, "computed", "score sets in the pinned MaveDB release"),
         "mavedb_human_current": (len(sets), "computed", "human, current, protein-coding, UniProt-mapped"),
+        "domainome_sets": (
+            int((sets.data_kind == "domainome").sum()),
+            "computed",
+            "AbundancePCA score sets from the domainome experiment, human and current",
+        ),
+        "domainome_proteins": (
+            sets.loc[sets.data_kind == "domainome", "uniprot_id"].nunique(),
+            "computed",
+            "proteins they cover",
+        ),
         "proteins_both_readouts": (
             candidates.uniprot_id.nunique(),
             "computed",
@@ -128,10 +147,65 @@ def dataset_claims() -> dict:
             "training proteins with at least 500 variants under both readouts",
         ),
         "paired_training_proteins_published": (9, "computed", "paired proteins the published model used"),
+        "test_proteins_in_training": (
+            leaked(),
+            "computed",
+            "locked test proteins appearing anywhere in the training rows: the split's own check",
+        ),
         "skew_rule_agreement": (
             float((anchored.sign == anchored.skew_sign).mean()),
             "computed",
             "how often orienting a set by its skew agrees with its anchors",
+        ),
+    }
+
+
+def configuration_claims() -> dict:
+    """What changing the readout's training proteins does, chosen on training proteins only."""
+    summary_path = PAIRED / "cv_configurations.parquet"
+    if not summary_path.exists():
+        return {}
+    from scipy import stats as st
+
+    summary = pd.read_parquet(summary_path)
+    folds = pd.read_parquet(PAIRED / "cv_folds.parquet")
+    wide = folds.pivot(index="protein", columns="configuration", values="separation")
+    base = next(c for c in wide.columns if c.startswith("published"))
+    others = [c for c in wide.columns if c != base]
+    best = max(others, key=lambda c: (wide[c] - wide[base]).mean())
+    difference = (wide[best] - wide[base]).dropna()
+    means = summary.set_index("configuration").mean_separation
+    return {
+        "cv_configurations": (len(summary), "computed", "readout configurations compared"),
+        "cv_folds": (
+            int(summary.folds.iloc[0]),
+            "computed",
+            "paired training proteins held out one at a time",
+        ),
+        "cv_published_separation": (
+            float(means[base]),
+            "computed",
+            "mean separation on a held-out protein, published readout",
+        ),
+        "cv_best_alternative_difference": (
+            float(difference.mean()),
+            "computed",
+            "how much the closest alternative configuration differs from it",
+        ),
+        "cv_best_alternative_p": (
+            float(st.wilcoxon(difference).pvalue),
+            "computed",
+            "paired Wilcoxon over the same held-out proteins",
+        ),
+        "cv_protein_spread": (
+            float(wide[base].std()),
+            "computed",
+            "standard deviation of separation between proteins, one configuration",
+        ),
+        "cv_configuration_spread": (
+            float(means.max() - means.min()),
+            "computed",
+            "spread between the configurations' means, for comparison",
         ),
     }
 
@@ -539,6 +613,30 @@ def identifiability_claims() -> dict:
             "computed",
             "the same, with the readout restricted to proteins measured both ways",
         ),
+        "identifiability_all_func_binding": (
+            float(table.loc["all proteins", "functional energy vs measured binding"]),
+            "computed",
+            "the functional energy against measured binding when the readout learns from every protein",
+        ),
+        "identifiability_paired_func_binding": (
+            float(table.loc["paired proteins only", "functional energy vs measured binding"]),
+            "computed",
+            "the same, with the readout restricted to proteins measured both ways",
+        ),
+        "identifiability_l1_func_binding": (
+            float(
+                table.loc[
+                    "all proteins + L1 on the functional energy", "functional energy vs measured binding"
+                ]
+            ),
+            "computed",
+            "and under the L1 penalty, where the functional energy has been collapsed",
+        ),
+        "identifiability_l1_correlation": (
+            float(table.loc["all proteins + L1 on the functional energy", column]),
+            "computed",
+            "the L1 penalty's apparent separation, bought by collapsing one energy",
+        ),
         "identifiability_l1_spread": (
             float(table.loc["all proteins + L1 on the functional energy", "functional energy's spread"]),
             "computed",
@@ -621,6 +719,7 @@ def collect() -> dict:
     claims: dict[str, dict] = {}
     for section, builder in [
         ("dataset", dataset_claims),
+        ("configurations", configuration_claims),
         ("decomposition", decomposition_claims),
         ("single_score", single_score_claims),
         ("activity_data", activity_data_claims),

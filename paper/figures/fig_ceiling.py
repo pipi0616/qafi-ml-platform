@@ -48,7 +48,7 @@ def funnel_counts() -> list[tuple[str, int]]:
         ("proteins with both readouts", candidates.uniprot_id.nunique()),
         ("after curating on what was measured", len(curated)),
         (f"≥{MIN_SHARED} variants under both", folds.protein.nunique()),
-        ("used by the published model", 9),
+        ("used by the model here", 9),
     ]
 
 
@@ -123,7 +123,8 @@ def panel_shared(ax) -> None:
     ax.axvline(MIN_SHARED, color=style.INK, linewidth=1, linestyle="--")
     ax.text(MIN_SHARED * 1.1, len(table) - 0.3, f"{MIN_SHARED} variants", fontsize=7, color=style.MUTED)
     ax.set_yticks(y)
-    ax.set_yticklabels(table.protein)
+    genes = pd.read_parquet("data/models/gene_names.parquet").set_index("uniprot_id").gene
+    ax.set_yticklabels([genes.get(p, p) for p in table.protein])
     ax.set_xscale("log")
     ax.set_xlim(15, 60000)
     ax.set_xlabel("variants measured by both an abundance and an activity assay")
@@ -155,9 +156,10 @@ def panel_configurations(ax) -> None:
     ax.set_yticklabels([c.replace(" + ", "\n+ ") for c in order])
     ax.set_xlim(-0.09, 0.68)
     ax.set_xlabel(
-        "separation on a held-out protein (folding gap + functional gap);\nbar: mean over 11 proteins"
+        "separation on a held-out protein (folding gap + functional gap);"
+        f"\nbar: mean over {folds.protein.nunique()} proteins"
     )
-    ax.set_title("No configuration beats the published nine", loc="left")
+    ax.set_title("No configuration separates better than the one used here", loc="left")
     style.frame(ax)
 
 

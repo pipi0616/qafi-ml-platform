@@ -19,9 +19,9 @@ and the functional axis in {{held_out_functional_significant}}. Positions the mo
 costly are enriched {{enrichment_functional:.1f}}-fold for annotated active and binding sites while
 structurally costly ones are depleted, and the two energies separate the variants of α-galactosidase A
 that respond to an approved pharmacological chaperone from those that do not. We then measure what
-limits the method rather than asserting it: of 2,777 public deep mutational scans, only
-{{paired_training_proteins}} human proteins carry both readouts on the same variants, the published
-model already used {{paired_training_proteins_published}}, and adding the rest changes nothing
+limits the method rather than asserting it: of {{mavedb_score_sets:,}} public score sets, only
+{{paired_training_proteins}} human proteins carry both readouts on the same variants, the model here
+already uses {{paired_training_proteins_published}} of them, and adding the rest changes nothing
 measurable. The limit is the experiments that exist, not the modelling.
 
 ---
@@ -74,17 +74,24 @@ energy has to explain. Activity measurements are not allowed to move the folding
 
 ### The decomposition is identifiable only from proteins measured both ways
 
-Trained on every protein, the two predicted energies are not separated: on held-out KRAS they correlate
-{{identifiability_all_correlation:.2f}} with each other, and the folding energy tracks measured binding
-about as well as the functional energy does (Fig. 1b). Two standard remedies fail. An L1 penalty on the
-functional energy collapses it rather than sparsifying it, leaving the folding energy to absorb
-everything. Letting activity rows move the folding energy — undoing the two-step fit — leaves the two
-energies correlated at {{identifiability_unpinned_correlation:.2f}}.
+Trained on every protein, the two predicted energies are not two: on held-out KRAS they correlate
+{{identifiability_all_correlation:.2f}} with each other, which is close enough that calling them
+separate quantities would be a presentation choice rather than a result (Fig. 1b). Two standard remedies
+fail, and one of them fails in a way worth recognising. An L1 penalty on the
+functional energy appears to work — the correlation between the two energies falls to
+{{identifiability_l1_correlation:.2f}} — but it has bought that by deleting one of them: the functional
+energy's standard deviation falls to {{identifiability_l1_spread:.3f}} kcal/mol, effectively zero, and
+its correlation with measured binding to {{identifiability_l1_func_binding:.2f}}. A separation statistic
+alone would have called this the best configuration. Letting activity rows move the folding energy —
+undoing the two-step fit — simply makes things worse, leaving the two energies correlated at
+{{identifiability_unpinned_correlation:.2f}}.
 
-What works is restricting the readout's training to proteins measured *both* ways, which brings the
-correlation down to {{identifiability_paired_correlation:.2f}} and, as the next section shows, makes
-each energy track its own measurement on proteins never seen. The cost is a smaller training signal, and
-the consequence is that paired measurements become the resource the method depends on.
+What works is restricting the readout's training to proteins measured *both* ways. The correlation
+falls to {{identifiability_paired_correlation:.2f}} with the functional energy intact, and it is this
+configuration — not the one with the lowest correlation — that predicts measured binding best
+({{identifiability_paired_func_binding:.2f}} against {{identifiability_all_func_binding:.2f}} when every
+protein is used). The cost is a smaller training signal, and the consequence is that paired measurements
+become the resource the method depends on.
 
 ### On held-out proteins, each energy tracks the measurement it should
 
@@ -101,19 +108,23 @@ Three further held-out proteins are measured both ways without their energies be
 G6PD and CRX, each with an abundance assay and an activity assay. Here the test is whether abundance
 follows the folding energy, and whether what activity shows beyond abundance follows the functional one.
 The folding axis holds in all three; the functional axis holds in CRX and G6PD and fails in CYP2C9
-(Fig. 2b). CRX, found by the survey described below, is a protein the published model had never been
-scored on.
+(Fig. 2b). CRX is there because the survey described below found it; it is a third protein measured
+both ways, and nothing about it entered training.
 
 ### One score answers both questions the same way
 
 The claim is not that these energies are more accurate than a good single predictor; it is that a single
 predictor cannot be asked the question at all. On the same KRAS substitutions, ESM-2's log-odds
 correlate {{kras_esm2_folding:.3f}} with measured folding and {{kras_esm2_binding:.3f}} with measured
-binding: the same answer twice. AlphaMissense leans slightly towards binding. Our two energies lean
-apart, in opposite directions, by construction and in measurement (Fig. 2c).
+binding: the same answer twice, a preference of {{preference_esm2:+.3f}} for one question over the
+other. AlphaMissense, taken from its own public release, leans slightly the other way
+({{preference_alphamissense:+.3f}}). Our two energies lean apart, in opposite directions and by an order
+of magnitude more: {{preference_folding_energy:+.3f}} for the folding energy against
+{{preference_functional_energy:+.3f}} for the functional one (Fig. 2c).
 
 Stated plainly, and visible in the same figure: AlphaMissense predicts KRAS's measured binding better
-than our functional energy does. Accuracy on a single measurement is not what the decomposition buys.
+than our functional energy does ({{alphamissense_binding:.3f}} against {{kras_binding_func_energy:.3f}}).
+Accuracy on a single measurement is not what the decomposition buys.
 
 ### Energies add, which is why the decomposition is worth having for combinations
 
@@ -195,12 +206,17 @@ actually measured; and {{paired_training_proteins}} training proteins carry at l
 domains contributes nothing, and one of them, SRC, shares no variant at all between its two assays
 (Fig. 5a, b).
 
-The published model already used {{paired_training_proteins_published}}. Adding the rest changes nothing
-we can measure: five readout configurations, compared by leaving one paired protein out at a time so
-that the locked test set is never used to choose, differ by less than the spread between proteins, and
-none beats the published set significantly (Fig. 5c). Adding ProteinGym's activity-only proteins does
-not improve the separation either, though it does improve the functional energy's accuracy on KRAS
-binding.
+The model here already uses {{paired_training_proteins_published}} of them, and adding the rest changes
+nothing we can measure. {{cv_configurations}} readout configurations were compared by leaving one paired
+protein out at a time — on training proteins only, so that the locked test set is never used to choose a
+configuration. The one the model uses separates best ({{cv_published_separation:.3f}}), the closest
+alternative differs by {{cv_best_alternative_difference:+.3f}} at a paired-test p of
+{{cv_best_alternative_p:.2f}}, and the whole spread between configurations
+({{cv_configuration_spread:.3f}}) is smaller than the standard deviation between *proteins* under any
+one of them ({{cv_protein_spread:.3f}}) (Fig. 5c). Adding ProteinGym's activity-only proteins does not
+improve the separation either, though it does lift the functional energy's accuracy on KRAS binding
+(from {{binding_accuracy_baseline:.3f}} to {{binding_accuracy_with_activity:.3f}}, still short of a
+single ESM-2 score's {{kras_esm2_binding:.3f}}).
 
 We take this as the useful negative result of the paper. The constraint on this method is not model
 capacity or data engineering; it is that the experiment which makes the decomposition identifiable —
@@ -313,8 +329,10 @@ true number of usable paired proteins is therefore a little higher than the figu
 small.
 
 Two incidental findings may be useful to others working with the same data. First, orienting an assay
-whose scores have no anchors by the skew of its distribution — an appealing shortcut — is wrong about
-one set in eight, and wrong exactly where most variants are damaging. Second, a non-trivial number of
+whose scores have no anchors by the skew of its distribution — an appealing shortcut — agrees with the
+anchors on only {{skew_rule_agreement:.1%}} of the sets that have them, and fails exactly where most
+variants are damaging, because then the bulk of the distribution sits at the damaged end and the tail
+points the other way. Second, a non-trivial number of
 public score sets are not what a title suggests: a predictor's output deposited beside real
 measurements, columns that merge two readouts, gain-of-function screens filed among loss-of-function
 ones. We list the ones we excluded and why.
@@ -329,12 +347,12 @@ Training uses four sources, each pinned to a release in `config/sources.toml` an
 publisher into object storage before use.
 
 **Deep mutational scans.** The MaveDB bulk release of 25 June 2026 (Zenodo 20840937, CC0), which holds
-2,777 score sets. Of these, 748 are human, current (not superseded by a later version) and
+{{mavedb_score_sets:,}} score sets. Of these, {{mavedb_human_current}} are human, current (not superseded) and
 protein-coding with a UniProt mapping.
 
 **Abundance scans of human domains.** The Domainome AbundancePCA experiment (Beltran et al. 2025), which
-MaveDB distributes as 503 score sets covering 388 proteins, is used as ordinary training data split by
-protein rather than held aside as a benchmark.
+MaveDB distributes as {{domainome_sets}} current score sets covering {{domainome_proteins}} proteins,
+is used as ordinary training data split by protein rather than held aside as a benchmark.
 
 **Stability in kcal/mol.** The mega-scale folding stability dataset of Tsuboyama et al. (2023, Zenodo
 7992926), using the train/validation/test split published with ThermoMPNN so that results sit beside
@@ -359,8 +377,8 @@ without them are oriented against an anchored assay of the same protein over the
 requiring at least 50 shared variants and a Spearman correlation of at least 0.2 in absolute value, and
 are dropped if no anchored sibling exists. A tempting alternative — orienting a set by the skew of its
 missense distribution, on the argument that a loss-of-function assay is a bulk of tolerated variants
-with a tail of damaged ones — was tested against every anchored set and is wrong about one set in eight,
-failing exactly where most variants are damaging; it is not used.
+with a tail of damaged ones — was tested against every anchored set, agrees with the anchors on only
+{{skew_rule_agreement:.1%}} of them, and fails exactly where most variants are damaging; it is not used.
 
 Which energies an assay can see is decided by what it measured, from the title: assays whose titles name
 abundance, VAMP-seq, protein stability, cell-surface expression, surface localisation, trafficking or
@@ -383,6 +401,9 @@ protein related to *it*, rather than by single linkage, which chains multi-domai
 unusable 200-member groups. Each group is assigned to the training or the test side by a hash of its
 representative's accession, giving a 20% test share. The assignment is written to a seed file, is
 append-only, and was opened once.
+
+Nothing on the test side reaches training: counted directly over the rows the model is fitted on,
+{{test_proteins_in_training}} locked test proteins appear in them.
 
 For the mega-scale stability data the published split is kept. Domains homologous to a locked test
 protein are removed from its training and validation sides (52 of the 56 found; the other four are on
@@ -420,10 +441,10 @@ that. This is MoCHI's two-step fit expressed as one network.
 
 From an assay that sees only the product of the two energies, a low reading can mean "did not fold" or
 "folded but inactive", and any split giving the same product fits equally well. Trained on every
-protein, the two predicted energies come out 0.82 correlated — not separated at all. Two standard
-remedies were measured and both failed: an L1 penalty on the functional energy collapses it to zero
-while the folding energy absorbs everything, and pinning the folding energy changes the correlation only
-from 0.82 to 0.79.
+protein the two predicted energies come out nearly the same number, and two standard remedies — an L1
+penalty on the functional energy, and letting activity rows move the folding term — do not fix it. Those
+comparisons are in Results, each fitted under the settings above and scored on the same held-out
+protein.
 
 The decomposition is identifiable only for a protein measured **both** ways, so the readout's label rows
 are restricted to such proteins, alongside all kcal/mol rows. Identifiability comes from a *variant*
@@ -455,9 +476,10 @@ position classes is tested by permuting the predicted labels 10,000 times.
 
 Every number in this paper is produced by a script in the repository from files pinned in
 `config/sources.toml`, and re-derived by a test. Two sources of drift were found and removed during this
-work: a live UniProt REST query, which returns whatever is annotated on the day it runs and moved one
-reported enrichment from 2.72 to 2.67 over five weeks, now replaced by a pinned Swiss-Prot release; and
-figures drawn from numbers typed by hand, now computed from the artefacts they describe.
+work: a live UniProt REST query, which returns whatever is annotated on the day it runs — re-running it
+five weeks after the original analysis gave the same position counts and a different enrichment — now
+replaced by the pinned Swiss-Prot release listed above; and figures drawn from numbers typed by hand,
+now computed from the artefacts they describe.
 
 ---
 

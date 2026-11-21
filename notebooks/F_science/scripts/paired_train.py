@@ -213,7 +213,11 @@ def evaluate_paired_test(name: str, models, titles: dict) -> pd.DataFrame:
             "CYP2C9 abundance scores as measured by VAMP-seq",
             "CYP2C9 activity scores as measured by Click-seq",
         ),
-        "G6PD": ("G6PD VAMP-seq Scores", "G6PD Combined Functional Scores"),
+        # G6PD's activity arm is its turbidostat growth assay, not the set titled "Combined Functional
+        # Scores": that set's own description says it combines "growth and abundance assays", so it
+        # carries the very VAMP-seq measurement used here as the abundance arm. It is the same defect
+        # that excluded NUDT15's and TSC2's combined columns from the survey.
+        "G6PD": ("G6PD VAMP-seq Scores", "G6PD Yeast Growth Scores"),
     }
     out = []
     for gene, (abundance_title, activity_title) in pairs.items():

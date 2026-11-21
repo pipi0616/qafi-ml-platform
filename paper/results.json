@@ -11,6 +11,18 @@
   "source": "human, current, protein-coding, UniProt-mapped",
   "section": "dataset"
  },
+ "domainome_sets": {
+  "value": 468.0,
+  "route": "computed",
+  "source": "AbundancePCA score sets from the domainome experiment, human and current",
+  "section": "dataset"
+ },
+ "domainome_proteins": {
+  "value": 388.0,
+  "route": "computed",
+  "source": "proteins they cover",
+  "section": "dataset"
+ },
  "proteins_both_readouts": {
   "value": 24.0,
   "route": "computed",
@@ -35,11 +47,59 @@
   "source": "paired proteins the published model used",
   "section": "dataset"
  },
+ "test_proteins_in_training": {
+  "value": 0.0,
+  "route": "computed",
+  "source": "locked test proteins appearing anywhere in the training rows: the split's own check",
+  "section": "dataset"
+ },
  "skew_rule_agreement": {
   "value": 0.830769,
   "route": "computed",
   "source": "how often orienting a set by its skew agrees with its anchors",
   "section": "dataset"
+ },
+ "cv_configurations": {
+  "value": 5.0,
+  "route": "computed",
+  "source": "readout configurations compared",
+  "section": "configurations"
+ },
+ "cv_folds": {
+  "value": 13.0,
+  "route": "computed",
+  "source": "paired training proteins held out one at a time",
+  "section": "configurations"
+ },
+ "cv_published_separation": {
+  "value": 0.144849,
+  "route": "computed",
+  "source": "mean separation on a held-out protein, published readout",
+  "section": "configurations"
+ },
+ "cv_best_alternative_difference": {
+  "value": -0.002127,
+  "route": "computed",
+  "source": "how much the closest alternative configuration differs from it",
+  "section": "configurations"
+ },
+ "cv_best_alternative_p": {
+  "value": 1.0,
+  "route": "computed",
+  "source": "paired Wilcoxon over the same held-out proteins",
+  "section": "configurations"
+ },
+ "cv_protein_spread": {
+  "value": 0.112824,
+  "route": "computed",
+  "source": "standard deviation of separation between proteins, one configuration",
+  "section": "configurations"
+ },
+ "cv_configuration_spread": {
+  "value": 0.035921,
+  "route": "computed",
+  "source": "spread between the configurations' means, for comparison",
+  "section": "configurations"
  },
  "kras_substitutions": {
   "value": 3076.0,
@@ -48,25 +108,25 @@
   "section": "decomposition"
  },
  "kras_folding_fold_energy": {
-  "value": 0.368701,
+  "value": 0.367982,
   "route": "computed",
   "source": "folding energy vs measured folding",
   "section": "decomposition"
  },
  "kras_folding_func_energy": {
-  "value": 0.243249,
+  "value": 0.244319,
   "route": "computed",
   "source": "functional energy vs measured folding",
   "section": "decomposition"
  },
  "kras_binding_func_energy": {
-  "value": 0.311171,
+  "value": 0.313619,
   "route": "computed",
   "source": "functional energy vs measured binding, median of six partners",
   "section": "decomposition"
  },
  "kras_binding_fold_energy": {
-  "value": 0.200184,
+  "value": 0.20148,
   "route": "computed",
   "source": "folding energy vs measured binding, median of six partners",
   "section": "decomposition"
@@ -108,13 +168,13 @@
   "section": "decomposition"
  },
  "preference_folding_energy": {
-  "value": 0.168517,
+  "value": 0.166502,
   "route": "computed",
   "source": "our folding energy's preference for folding over binding",
   "section": "single_score"
  },
  "preference_functional_energy": {
-  "value": -0.067922,
+  "value": -0.0693,
   "route": "computed",
   "source": "our functional energy's preference, which leans the other way",
   "section": "single_score"
@@ -138,25 +198,25 @@
   "section": "single_score"
  },
  "binding_accuracy_baseline": {
-  "value": 0.311171,
+  "value": 0.313619,
   "route": "computed",
   "source": "functional energy against measured KRAS binding, published readout",
   "section": "activity_data"
  },
  "binding_accuracy_with_activity": {
-  "value": 0.330733,
+  "value": 0.329892,
   "route": "computed",
   "source": "the same, after adding ProteinGym's activity-only proteins",
   "section": "activity_data"
  },
  "energies_correlation_baseline": {
-  "value": 0.654525,
+  "value": 0.654633,
   "route": "computed",
   "source": "how correlated the two energies are on KRAS, published readout",
   "section": "activity_data"
  },
  "energies_correlation_with_activity": {
-  "value": 0.682917,
+  "value": 0.681321,
   "route": "computed",
   "source": "the same, after adding activity-only proteins",
   "section": "activity_data"
@@ -485,6 +545,54 @@
   "source": "the same for variants it does not rescue",
   "section": "chaperone"
  },
+ "identifiability_all_correlation": {
+  "value": 0.848269,
+  "route": "computed",
+  "source": "the two energies' correlation when the readout learns from every protein",
+  "section": "identifiability"
+ },
+ "identifiability_unpinned_correlation": {
+  "value": 0.880026,
+  "route": "computed",
+  "source": "the same, with activity rows allowed to move the folding energy",
+  "section": "identifiability"
+ },
+ "identifiability_paired_correlation": {
+  "value": 0.65657,
+  "route": "computed",
+  "source": "the same, with the readout restricted to proteins measured both ways",
+  "section": "identifiability"
+ },
+ "identifiability_all_func_binding": {
+  "value": 0.356435,
+  "route": "computed",
+  "source": "the functional energy against measured binding when the readout learns from every protein",
+  "section": "identifiability"
+ },
+ "identifiability_paired_func_binding": {
+  "value": 0.413139,
+  "route": "computed",
+  "source": "the same, with the readout restricted to proteins measured both ways",
+  "section": "identifiability"
+ },
+ "identifiability_l1_func_binding": {
+  "value": 0.106543,
+  "route": "computed",
+  "source": "and under the L1 penalty, where the functional energy has been collapsed",
+  "section": "identifiability"
+ },
+ "identifiability_l1_correlation": {
+  "value": 0.13852,
+  "route": "computed",
+  "source": "the L1 penalty's apparent separation, bought by collapsing one energy",
+  "section": "identifiability"
+ },
+ "identifiability_l1_spread": {
+  "value": 0.007368,
+  "route": "computed",
+  "source": "the functional energy's spread under an L1 penalty, which collapses it",
+  "section": "identifiability"
+ },
  "galpern_proteins": {
   "value": 5.0,
   "route": "computed",
@@ -498,7 +606,7 @@
   "section": "competitor"
  },
  "galpern_functional_ours": {
-  "value": 0.350249,
+  "value": 0.350033,
   "route": "computed",
   "source": "our functional energy against activity and binding measurements, median",
   "section": "competitor"

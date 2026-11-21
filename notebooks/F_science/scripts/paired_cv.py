@@ -107,16 +107,41 @@ def main() -> None:
     pg_rows, pg_vectors, pg_proteins = with_proteingym(rows, vectors, titles)
     truly_paired = sorted(pairs)
 
+    # Labels carry their own counts, so a name can never disagree with the set it stands for.
+    both_readouts = sorted(set(published) | set(added))
     configurations = {
-        "published 9": (published, rows, vectors, {}),
-        "every protein with both readouts (14)": (published + added, rows, vectors, {}),
-        "paired on shared variants (11)": (truly_paired, rows, vectors, {}),
-        "paired 11 + ProteinGym activity": (truly_paired + pg_proteins, pg_rows, pg_vectors, {}),
-        "paired 11, equal weight per protein": (truly_paired, rows, vectors, {"per_protein": True}),
+        f"published readout ({len(published)} proteins)": (published, rows, vectors, {}),
+        f"every protein with both readouts ({len(both_readouts)})": (both_readouts, rows, vectors, {}),
+        f"paired on shared variants ({len(truly_paired)})": (truly_paired, rows, vectors, {}),
+        f"shared variants ({len(truly_paired)}) + ProteinGym activity": (
+            truly_paired + pg_proteins,
+            pg_rows,
+            pg_vectors,
+            {},
+        ),
+        f"shared variants ({len(truly_paired)}), equal weight per protein": (
+            truly_paired,
+            rows,
+            vectors,
+            {"per_protein": True},
+        ),
     }
+
+    # One configuration per invocation when a name is given, appending to what is already on disk. A
+    # single process that ran all five was killed twice part-way; this way a kill costs one of them.
+    wanted = sys.argv[1] if len(sys.argv) > 1 else None
+    fold_path, summary_path = OUT / "cv_folds.parquet", OUT / "cv_configurations.parquet"
+    done_folds = pd.read_parquet(fold_path) if fold_path.exists() else pd.DataFrame()
+    done_summary = pd.read_parquet(summary_path) if summary_path.exists() else pd.DataFrame()
+    finished = set(done_summary.configuration) if not done_summary.empty else set()
 
     folds, summary = [], []
     for name, (proteins, frame, matrix, settings) in configurations.items():
+        if wanted and wanted not in name:
+            continue
+        if name in finished:
+            print(f"already done: {name}")
+            continue
         started = time.time()
         for held_out in truly_paired:
             allowed = [p for p in proteins if p != held_out]
@@ -140,11 +165,13 @@ def main() -> None:
         print(f"\n--- {name}")
         print(table.round(3).to_string(index=False))
 
-    result = pd.DataFrame(summary).sort_values("mean_separation", ascending=False)
+    all_folds = pd.concat([done_folds, pd.DataFrame(folds)], ignore_index=True) if folds else done_folds
+    result = pd.concat([done_summary, pd.DataFrame(summary)], ignore_index=True) if summary else done_summary
+    result = result.sort_values("mean_separation", ascending=False)
     print("\n=== leave-one-protein-out separation, training proteins only ===")
     print(result.round(3).to_string(index=False))
-    pd.DataFrame(folds).to_parquet(OUT / "cv_folds.parquet", index=False)
-    result.to_parquet(OUT / "cv_configurations.parquet", index=False)
+    all_folds.to_parquet(fold_path, index=False)
+    result.to_parquet(summary_path, index=False)
     print(f"\nchosen by mean separation: {result.iloc[0].configuration}")
 
 

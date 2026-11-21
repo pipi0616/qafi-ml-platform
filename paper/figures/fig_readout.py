@@ -118,11 +118,25 @@ def panel_identifiability(ax) -> None:
     y = np.arange(len(table))[::-1]
     colours = [style.FOLDING if c == "paired proteins only" else style.NEUTRAL for c in table.configuration]
     ax.barh(y, table["the two energies' correlation"], color=colours, height=0.58)
-    for yi, value in zip(y, table["the two energies' correlation"], strict=True):
+    spreads = dict(zip(table.configuration, table["functional energy's spread"], strict=True))
+    for yi, (configuration, value) in zip(
+        y, zip(table.configuration, table["the two energies' correlation"], strict=True), strict=True
+    ):
         ax.text(value + 0.02, yi, f"{value:.2f}", fontsize=7.5, color=style.INK, va="center")
+        # The L1 row has the lowest correlation and is the worst configuration: it got there by
+        # deleting one of the two energies. A reader scanning the bars has to be told that here.
+        if spreads[configuration] < 0.05:
+            ax.text(
+                value + 0.14,
+                yi,
+                f"functional energy collapsed\n(s.d. {spreads[configuration]:.3f} kcal/mol)",
+                fontsize=6.5,
+                color=style.FUNCTIONAL,
+                va="center",
+            )
     ax.set_yticks(y)
     ax.set_yticklabels([labels[c] for c in table.configuration])
-    ax.set_xlim(0, 1.0)
+    ax.set_xlim(0, 1.15)
     ax.set_xlabel(
         "how correlated the two predicted energies are\nwith each other on held-out KRAS (lower is better)"
     )
@@ -133,7 +147,7 @@ def panel_identifiability(ax) -> None:
 def main() -> None:
     style.use()
     fig = plt.figure(figsize=(style.DOUBLE_COLUMN, 2.9))
-    grid = fig.add_gridspec(1, 2, width_ratios=[1.25, 1.0], wspace=0.5)
+    grid = fig.add_gridspec(1, 2, width_ratios=[1.2, 1.0], wspace=0.95)
     ax_a = fig.add_subplot(grid[0, 0])
     ax_b = fig.add_subplot(grid[0, 1])
     panel_readout(ax_a)

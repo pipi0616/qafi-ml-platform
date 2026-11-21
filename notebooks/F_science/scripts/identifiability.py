@@ -38,7 +38,16 @@ def rho(a, b) -> float:
     return float(stats.spearmanr(a, b).statistic)
 
 
+def existing() -> pd.DataFrame:
+    path = OUT / "identifiability.parquet"
+    return pd.read_parquet(path) if path.exists() else pd.DataFrame()
+
+
 def main() -> None:
+    # One configuration per invocation when a name is given. Each fit is minutes long and the setup
+    # dominates nothing, but a single process that runs them all has been killed twice mid-way; doing
+    # them one at a time means a kill costs one configuration rather than the lot.
+    wanted = sys.argv[1] if len(sys.argv) > 1 else None
     rows, vectors, titles, published, added = training_frame()
     # The paper reports the readout trained on the proteins the published model had, so that is the
     # configuration compared here; adding the survey's extra paired proteins is a separate question.
@@ -56,8 +65,14 @@ def main() -> None:
     kras_vectors = np.load("data/kras/kras_vectors.npy").astype(np.float32)
     binding = [c for c in kras.columns if c.startswith("binding_")]
 
+    done = existing()
     out = []
     for name, (proteins, settings) in configurations.items():
+        if wanted and wanted not in name:
+            continue
+        if not done.empty and name in set(done.configuration):
+            print(f"already done: {name}")
+            continue
         readout = rows[(rows.kind == energy.DDG) | rows.protein.isin(proteins)]
         started = time.time()
         models = [energy.fit(readout, vectors, energy.FEATURES, settings=settings, seed=s) for s in SEEDS]
@@ -86,7 +101,7 @@ def main() -> None:
         )
         print(pd.DataFrame(out[-1:]).round(3).to_string(index=False))
 
-    table = pd.DataFrame(out)
+    table = pd.concat([done, pd.DataFrame(out)], ignore_index=True) if out else done
     print("\n=== identifiability, all scored on held-out KRAS ===")
     print(table.round(3).to_string(index=False))
     table.to_parquet(OUT / "identifiability.parquet", index=False)

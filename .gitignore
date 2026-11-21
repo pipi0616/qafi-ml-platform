@@ -53,3 +53,7 @@ work/
 /results/
 pipelines/*/work/
 pipelines/*/.nextflow*
+
+# Scratch space for one-off helpers and their logs; the watchdog script is kept, its log is not.
+/scratchpad/*
+!/scratchpad/memory_watchdog.sh

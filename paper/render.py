@@ -29,6 +29,10 @@ def render(text: str, claims: dict) -> tuple[str, list[str]]:
             missing.append(key)
             return match.group(0)
         value = claims[key]["value"]
+        # A count stored as a float must not render as "2,777.0" just because a thousands separator
+        # was asked for; only a value with a real fractional part keeps its decimals.
+        if isinstance(value, float) and value.is_integer():
+            value = int(value)
         if spec:
             return format(value, spec)
         if isinstance(value, float) and value.is_integer():
