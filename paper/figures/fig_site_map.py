@@ -365,7 +365,7 @@ def main() -> None:
         f"Allosteric pockets · {int((allosteric.p < 0.05).sum())} of {len(allosteric)} significant",
         legend=True,
     )
-    for ax, letter, dx in [(ax_a, "a", -0.26), (ax_b, "b", -0.26), (ax_c, "c", -0.52)]:
+    for ax, letter, dx in [(ax_a, "a", -0.26), (ax_b, "b", -0.26), (ax_c, "c", -0.52), (ax_d, "d", -0.52)]:
         style.panel_label(ax, letter, dx=dx)
     path = style.save(fig, "fig_site_map")
     # The manuscript's registry reads these instead of a number typed into prose.

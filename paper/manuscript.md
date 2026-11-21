@@ -287,7 +287,7 @@ comparable — we are closer on {{galpern_folding_wins}} of them, they on the re
 binding measurements our functional energy is closer in **{{galpern_functional_wins}} of
 {{galpern_functional_measurements}}**, with a median correlation of {{galpern_functional_ours:.3f}} against
 {{galpern_functional_theirs:.3f}} for their second term, whose per-protein medians never exceed
-{{galpern_their_dark_max:.2f}} and are negative on two of the five. The likely reason is supervision: their decomposition subtracts a physical folding term from
+{{galpern_their_dark_max:.2f}} and are negative on two of the five (Supplementary Fig. S2). The likely reason is supervision: their decomposition subtracts a physical folding term from
 an evolutionary score with nothing pinning the remainder, while the functional energy here is pinned by
 activity assays. Their paper does not run this test, so this is a new comparison rather than a failure
 to reproduce them.
@@ -334,10 +334,11 @@ energies against both predicted energies, with the gap between them and its posi
 broken". (d) Predicted against measured folding energy on KRAS, in kcal/mol, with the diagonal dashed:
 the ordering transfers, the absolute scale does not.
 
-**Figure 3 · The position classes against annotation the model never saw.** (a) Enrichment for
-Swiss-Prot active and binding sites. (b) The same classes against ligand, peptide and nucleic-acid
-contacts from co-crystal structures. (c) Where each marketed drug's pocket ranks within its own protein
-by functional cost.
+**Figure 3 · The position classes against annotations the model was not trained on.** (a) Enrichment
+for Swiss-Prot active and binding sites; above 1 is enrichment, below 1 depletion. (b) The same classes
+against ligand, peptide and nucleic-acid contacts from co-crystal structures, which are denser and
+independently derived. (c) Active-site and (d) allosteric pockets of marketed drugs, each ranked within
+its own protein by functional cost, where 0.5 is random; open marks are not significant.
 
 **Figure 4 · Which variants a pharmacological chaperone rescues.** (a) Ranking α-galactosidase A's
 labelled substitutions by each score, nothing fitted, with 95% bootstrap intervals. The intervals
@@ -348,6 +349,10 @@ against those it does not, with each group's median marked.
 **Figure 5 · How much paired data exists.** (a) What survives from the public corpus, step by step.
 (b) Variants carrying both readouts, per candidate protein, against the threshold identifiability
 requires. (c) Leave-one-protein-out separation for five readout configurations.
+
+**Supplementary Figure S2 · Both decompositions on every measurement they share.** Thirteen
+measurements on five proteins. Folding rows compare the two methods' folding terms; activity and
+binding rows compare their second terms, which is where they diverge.
 
 **Supplementary Figure S1 · Additivity.** (a) The published double-mutant benchmark, with the ceiling's
 row support marked. (b) Predicted energies summed against measured fitness summed, on one library
@@ -548,6 +553,7 @@ now computed from the artefacts they describe.
 | Table S4 | The held-out proteins measured both ways, both axes |
 | Table S5 | Both decompositions on every protein and measurement they share |
 | Figure S1 | Additivity: the published double-mutant benchmark, and energies against fitness |
+| Figure S2 | Both decompositions on all thirteen measurements they share |
 
 ---
 
