@@ -222,6 +222,27 @@ We take this as the useful negative result of the paper. The constraint on this 
 capacity or data engineering; it is that the experiment which makes the decomposition identifiable —
 one library measured for both abundance and activity — has been done for about a dozen human proteins.
 
+### How it compares with the other published decomposition
+
+One other method decomposes a variant's cost into a folding energy and a second term meant to carry
+everything else, and publishes precomputed values for a set of cancer genes. Five of its proteins are
+locked test proteins here with measurements attached, giving {{galpern_measurements}} measurements on
+{{galpern_proteins}} proteins.
+
+On the {{galpern_folding_measurements}} measurements that see folding alone the two methods are
+comparable — we are closer on {{galpern_folding_wins}} of them, they on the rest. On the activity and
+binding measurements our functional energy is closer in **{{galpern_functional_wins}} of
+{{galpern_functional_measurements}}**, with a median correlation of {{galpern_functional_ours:.3f}} against
+{{galpern_functional_theirs:.3f}} for their second term, which sits at or below zero on all five
+proteins. The likely reason is supervision: their decomposition subtracts a physical folding term from
+an evolutionary score with nothing pinning the remainder, while the functional energy here is pinned by
+activity assays. Their paper does not run this test, so this is a new comparison rather than a failure
+to reproduce them.
+
+Two proteins in that set, TP53 and SPOP, have no abundance assay of their own, so those rows compare
+accuracy rather than separation; on p53 our own folding energy outperforms our functional one, which is
+what an activity assay that also sees folding looks like.
+
 ---
 
 ## Table 1 · Folding stability in kcal/mol, on the published mega-scale split
@@ -276,29 +297,6 @@ requires. (c) Leave-one-protein-out separation for five readout configurations.
 **Supplementary Figure S1 · Additivity.** (a) The published double-mutant benchmark, with the ceiling's
 row support marked. (b) Predicted energies summed against measured fitness summed, on one library
 measured both ways.
-
----
-
-## Comparison with the other published decomposition
-
-One other method decomposes a variant's cost into a folding energy and a second term meant to carry
-everything else, and publishes precomputed values for a set of cancer genes. Five of its proteins are
-locked test proteins here with measurements attached, giving {{galpern_measurements}} measurements on
-{{galpern_proteins}} proteins.
-
-On the {{galpern_folding_measurements}} measurements that see folding alone the two methods are
-comparable — we are closer on {{galpern_folding_wins}} of them, they on the rest. On the activity and
-binding measurements our functional energy is closer in **{{galpern_functional_wins}} of
-{{galpern_functional_measurements}}**, with a median correlation of {{galpern_functional_ours:.3f}} against
-{{galpern_functional_theirs:.3f}} for their second term, which sits at or below zero on all five
-proteins. The likely reason is supervision: their decomposition subtracts a physical folding term from
-an evolutionary score with nothing pinning the remainder, while the functional energy here is pinned by
-activity assays. Their paper does not run this test, so this is a new comparison rather than a failure
-to reproduce them.
-
-Two proteins in that set, TP53 and SPOP, have no abundance assay of their own, so those rows compare
-accuracy rather than separation; on p53 our own folding energy outperforms our functional one, which is
-what an activity assay that also sees folding looks like.
 
 ---
 
@@ -493,6 +491,54 @@ now computed from the artefacts they describe.
 | Table S4 | The held-out proteins measured both ways, both axes |
 | Table S5 | Both decompositions on every protein and measurement they share |
 | Figure S1 | Additivity: the published double-mutant benchmark, and energies against fitness |
+
+---
+
+## References
+
+Each entry below is the source this work actually used, recorded with the release or identifier the
+pipeline pins. Page or table numbers are given where a specific value was taken from a specific place.
+
+1. **Tsuboyama, K. et al.** Mega-scale experimental analysis of protein folding stability in biology and
+   design. *Nature* (2023). Data: Zenodo 7992926. — the kcal/mol training and benchmark set.
+2. **Dieckhaus, H. et al.** Transfer learning to leverage larger datasets for improved prediction of
+   protein stability changes. *PNAS* **121**(6):e2314853121 (2024). — ThermoMPNN; its published split is
+   reused here, and its Table 1 supplies the comparison row.
+3. **Li, Y. & Luo, Y.** SPURS. *Nature Communications* **17**:891 (2025), Supplementary Tables 1 and 4.
+   — the stronger stability predictor, and the double-mutant benchmark.
+4. **Faure, A. J. et al.** Mapping the energetic and allosteric landscapes of protein binding domains.
+   *Nature* **604**:175 (2022). GEO GSE184042, SRA PRJNA762874. — ddPCA, and the PSD95 PDZ3 library
+   measured both ways.
+5. **Faure, A. J. & Lehner, B.** MoCHI: neural networks to fit interpretable models and quantify
+   energies, energetic couplings, epistasis and allostery from deep mutational scanning data.
+   *Genome Biology* (2024). doi:10.1186/s13059-024-03444-y. — the within-protein version of this
+   thermodynamic model.
+6. **Weng, C. et al.** The energetic and allosteric landscape for KRAS inhibition. *Nature* (2024).
+   MaveDB urn:mavedb:00000115. — the measured folding and binding free energies this paper is tested on.
+7. **Beltran, A. et al.** Site-saturation mutagenesis of 500 human protein domains. *Nature* **637**:885
+   (2025). — the domainome abundance data.
+8. **Cheng, J. et al.** Accurate proteome-wide missense variant effect prediction with AlphaMissense.
+   *Science* **381**:eadg7492 (2023). Scores: Zenodo 8360242, CC BY-NC-SA 4.0. — the single-score
+   comparison.
+9. **Galpern, E. A. et al.** (2026). bioRxiv 2026.07.30.741764; energies on Zenodo
+   10.5281/zenodo.21241135. — the other published decomposition.
+10. **Benjamin, E. R. et al.** The validation of pharmacogenetics for the identification of Fabry
+    patients to be treated with migalastat. *Genetics in Medicine* (2017; published online 2016).
+    — the amenability list and the GLP HEK assay behind it.
+11. **Tsishyn, M. et al.** Residue conservation and solvent accessibility are (almost) all you need for
+    predicting mutational effects in proteins. bioRxiv 2025.02.03.636212. — the zero-parameter baseline
+    whose form is reused with a language model in place of the alignment.
+12. **Lin, Z. et al.** Evolutionary-scale prediction of atomic-level protein structure with a language
+    model. *Science* (2023). — ESM-2; the 650M model at a pinned revision supplies the residue
+    representation.
+13. **MaveDB.** Bulk release of 25 June 2026, Zenodo 20840937, CC0. — the corpus surveyed here.
+14. **ProteinGym.** v1.3 reference tables and assays. — the activity assays added in one configuration.
+15. **AlphaFold Protein Structure Database**, human proteome v4. — the structures behind the geometric
+    features.
+16. **BioLiP.** Ligand–protein binding database. — the contact residues used as independent annotation.
+
+*(Volume, page and year fields marked incomplete above should be completed against the publisher record
+before submission; each entry is pinned in `config/sources.toml` by release, DOI or accession.)*
 
 ---
 
