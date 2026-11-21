@@ -60,6 +60,7 @@ EXCLUDED = {
     "urn:mavedb:00001200-0-1": "a predictor trained on the assays, not a measurement",
     "urn:mavedb:00000055-0-1": "combines the stability and the cytotoxicity readout into one column",
     "urn:mavedb:00001267-0-1": "combines two domains and two readouts into one column",
+    "urn:mavedb:00001266-0-1": "combines the growth and the abundance readout into one column",
     "urn:mavedb:00000060-a-1": "TDP-43 toxicity is a gain-of-function phenotype, not loss of function",
     "urn:mavedb:00000060-a-2": "TDP-43 toxicity is a gain-of-function phenotype, not loss of function",
     "urn:mavedb:00001266-c-1": "the control arm of the growth assay, grown without selection",

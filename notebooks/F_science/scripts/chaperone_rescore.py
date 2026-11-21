@@ -135,19 +135,30 @@ def ranking(table: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out).sort_values("auroc", ascending=False, ignore_index=True)
 
 
-def paired_test(table: pd.DataFrame, better: str, worse: str) -> dict:
+def paired_test(table: pd.DataFrame, better: str, worse: str, by_position: bool = True) -> dict:
     """The gap between two scores, resampled together rather than apart.
 
     Two intervals that overlap do not mean two scores are indistinguishable; the question is whether the
-    difference crosses zero when both are computed on the same resampled variants.
+    difference crosses zero when both are computed on the same resampled data.
+
+    Whole positions are resampled, not variants, for the reason the rest of the paper gives: the
+    substitutions at one residue are not independent. Here they are barely independent at all -- 204 of
+    this protein's 266 labelled positions carry the same amenability call at every substitution -- so
+    resampling variants treats one measurement as nineteen and the difference it reports is not the one
+    being claimed.
     """
     y = table.responds.to_numpy()
     a, b = np.asarray(table[better]), np.asarray(table[worse])
     observed = roc_auc_score(y, a) - roc_auc_score(y, b)
     rng = np.random.default_rng(0)
+    groups = [g.index.to_numpy() for _, g in table.groupby("uniprot_position")] if by_position else None
     gaps = []
     for _ in range(DRAWS):
-        draw = rng.integers(0, len(y), len(y))
+        if by_position:
+            picked = rng.integers(0, len(groups), len(groups))
+            draw = np.concatenate([groups[i] for i in picked])
+        else:
+            draw = rng.integers(0, len(y), len(y))
         if len(set(y[draw])) < 2:
             continue
         gaps.append(roc_auc_score(y[draw], a[draw]) - roc_auc_score(y[draw], b[draw]))
@@ -155,6 +166,7 @@ def paired_test(table: pd.DataFrame, better: str, worse: str) -> dict:
     return {
         "better": better,
         "worse": worse,
+        "resampled": "positions" if by_position else "variants",
         "gap": observed,
         "wins": float((gaps > 0).mean()),
         "p_one_sided": float((gaps <= 0).mean()),

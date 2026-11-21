@@ -14,6 +14,7 @@
 | urn:mavedb:00000061-h-1 | P04049       | RAF variant selected after 48h     | an earlier time point of the same continuous selection (72 h is kept)    |
 | urn:mavedb:00001239-a-2 | P06213       | mAb 83-07 Binding Assay            | antibody-epitope binding, used in its paper as a surface-display readout |
 | urn:mavedb:00001239-a-3 | P06213       | mAb 83-14 Binding Assay            | antibody-epitope binding, used in its paper as a surface-display readout |
+| urn:mavedb:00001266-0-1 | P11413       | G6PD Combined Functional Scores    | combines the growth and the abundance readout into one column            |
 | urn:mavedb:00000055-0-1 | Q9NV35       | NUDT15 combined scores             | combines the stability and the cytotoxicity readout into one column      |
 | urn:mavedb:00001244-a-1 | P60484       | PTEN Variant Imaging in Neurons    | imaging of GFP-tagged PTEN: an abundance readout under an activity title |
 | urn:mavedb:00001244-b-1 | P60484       | PTEN VIS-seq in hiPSCs             | imaging of GFP-tagged PTEN: an abundance readout under an activity title |

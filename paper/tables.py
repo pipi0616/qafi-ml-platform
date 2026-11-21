@@ -9,6 +9,7 @@ Writes paper/tables/*.md.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -137,11 +138,45 @@ def competitor() -> None:
     )
 
 
+def soft_numbers() -> None:
+    """The numbers the test suite does not re-derive, so a reader can see exactly which they are.
+
+    The Methods claims the paper is rendered from one registry; it also admits that a minority of the
+    registry's entries are parsed out of a notebook's recorded output rather than recomputed. A claim
+    like that is only worth making if the minority is listed, so this table lists it, built from the
+    registry itself rather than from a hand-kept note.
+    """
+    claims = json.loads(Path("paper/results.json").read_text())
+    rows = []
+    for key, entry in claims.items():
+        if entry["route"] != "notebook":
+            continue
+        notebook, what, printed = (entry["source"].split(" · ", 2) + ["", ""])[:3]
+        rows.append(
+            {
+                "Number": key,
+                "What it is": what,
+                "Notebook": notebook,
+                "Value": entry["value"],
+                "Line of output it is read from": printed.removeprefix("printed as: "),
+            }
+        )
+    write(
+        "s6_soft_numbers",
+        "Table S6 · The numbers parsed from a notebook's output rather than re-derived by the tests",
+        pd.DataFrame(rows),
+        "Every other number in the paper is recomputed from a stored artefact whenever the registry is "
+        "rebuilt, or quoted from a named published table. These are reproducible by re-running the "
+        "notebook named, which takes hours, and are the softest numbers in the paper.",
+    )
+
+
 def main() -> None:
     excluded_sets()
     configurations()
     held_out()
     competitor()
+    soft_numbers()
     print(f"wrote the tables to {TABLES}")
 
 

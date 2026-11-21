@@ -25,6 +25,7 @@ import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 from scipy import stats
 
@@ -196,12 +197,25 @@ def panel_enrichment(ax, rows: pd.DataFrame, title: str, truth: str, scale: str,
         )
 
 
-def panel_pockets(ax, rows: pd.DataFrame, kind: str, note: str, legend: bool) -> None:
-    """One drug pocket per row: where its residues sit in the ranking of that protein's own positions."""
+def _benjamini_hochberg_cutoff(values, alpha: float = 0.05) -> float:
+    """The largest p the Benjamini-Hochberg procedure accepts in a family of this size."""
+    ordered = np.sort(np.asarray(values))
+    passed = ordered <= (np.arange(1, len(ordered) + 1) / len(ordered)) * alpha
+    return float(ordered[np.max(np.flatnonzero(passed))]) if passed.any() else -1.0
+
+
+def panel_pockets(ax, rows: pd.DataFrame, kind: str, note: str, legend: bool, cut: float) -> None:
+    """One drug pocket per row: where its residues sit in the ranking of that protein's own positions.
+
+    A filled dot means the pocket survives the false-discovery correction over the pre-listed family, so
+    ``cut`` is that family's accepted p and not 0.05. Pockets added after the analysis was run are drawn
+    in italics and never filled, because they were not part of the family the correction covers.
+    """
     group = rows[rows.kind == kind].reset_index(drop=True)
     for i, row in enumerate(group.itertuples()):
         y = ROWS - 1 - i
-        significant = row.p < 0.05
+        prelisted = bool(getattr(row, "_asdict", lambda: {})().get("listed in advance", True))
+        significant = prelisted and row.p <= cut
         ax.plot([0.5, row.percentile], [y, y], color=style.GRID, linewidth=1.5, zorder=2)
         ax.scatter(
             row.percentile,
@@ -214,7 +228,7 @@ def panel_pockets(ax, rows: pd.DataFrame, kind: str, note: str, legend: bool) ->
         )
         if row.pocket in NAMED:
             # The three the manuscript names, in one column clear of the dots and of the random line.
-            tail = "" if significant else " · no signal"
+            tail = "" if significant else (" · no signal" if prelisted else " · added afterwards")
             ax.text(
                 0.54,
                 y,
@@ -244,7 +258,14 @@ def panel_pockets(ax, rows: pd.DataFrame, kind: str, note: str, legend: bool) ->
     ax.tick_params(axis="y", length=0)
     if legend:
         handles = [
-            plt.Line2D([], [], marker="o", linestyle="", color=style.FUNCTIONAL, label="p < 0.05"),
+            plt.Line2D(
+                [],
+                [],
+                marker="o",
+                linestyle="",
+                color=style.FUNCTIONAL,
+                label="survives the correction",
+            ),
             plt.Line2D(
                 [],
                 [],
@@ -253,7 +274,7 @@ def panel_pockets(ax, rows: pd.DataFrame, kind: str, note: str, legend: bool) ->
                 markerfacecolor="none",
                 markeredgecolor=style.NEUTRAL,
                 color="none",
-                label="not significant",
+                label="not significant, or added afterwards",
             ),
         ]
         ax.legend(
@@ -349,22 +370,25 @@ def main() -> None:
         f"\nnucleic-acid contacts, metals excluded\n{biolip.attrs['agree']} of {biolip.attrs['tested']} "
         f"proteins agree (sign test p = {biolip.attrs['p']:.0e})",
     )
-    active = pockets[pockets.kind == "active site"]
-    allosteric = pockets[pockets.kind == "allosteric"]
-    panel_pockets(
-        ax_c,
-        pockets,
-        "active site",
-        f"Active-site pockets · {int((active.p < 0.05).sum())} of {len(active)} significant",
-        legend=False,
-    )
-    panel_pockets(
-        ax_d,
-        pockets,
-        "allosteric",
-        f"Allosteric pockets · {int((allosteric.p < 0.05).sum())} of {len(allosteric)} significant",
-        legend=True,
-    )
+    # Twenty-one pre-listed pockets are twenty-one tests of one hypothesis, so the panel titles report
+    # the count that survives a false-discovery correction over that family rather than the raw count,
+    # and they count only the pre-listed pockets: the ones added afterwards are drawn but not tallied.
+    prelisted = pockets[pockets["listed in advance"]]
+    cut = _benjamini_hochberg_cutoff(prelisted.p.to_numpy())
+    for ax, kind, label, legend in [
+        (ax_c, "active site", "Active-site", False),
+        (ax_d, "allosteric", "Allosteric", True),
+    ]:
+        group = prelisted[prelisted.kind == kind]
+        panel_pockets(
+            ax,
+            pockets,
+            kind,
+            f"{label} pockets · {int((group.p <= cut).sum())} of {len(group)} pre-listed significant"
+            f"\nafter false-discovery correction over all {len(prelisted)}",
+            legend=legend,
+            cut=cut,
+        )
     for ax, letter, dx in [(ax_a, "a", -0.26), (ax_b, "b", -0.26), (ax_c, "c", -0.52), (ax_d, "d", -0.52)]:
         style.panel_label(ax, letter, dx=dx)
     path = style.save(fig, "fig_site_map")

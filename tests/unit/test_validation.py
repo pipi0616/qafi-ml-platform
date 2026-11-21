@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -138,3 +140,27 @@ def test_the_gap_between_two_predictors_is_bootstrapped_by_group():
     assert by_position["high"] - by_position["low"] > by_row["high"] - by_row["low"]
     useless = v.bootstrap_gap(df.assign(right=rng.normal(size=len(df))), "measured", "right", "wrong", n=200)
     assert 0.05 < useless["wins"] < 0.95
+
+
+def test_committed_split_matches_the_methods_description():
+    """The seed must bear the fingerprints of greedy set cover, not of single linkage.
+
+    A reviewer read the Methods and suspected the committed seed had actually been built by single
+    linkage, which would make the stated split a different split from the one used. Three properties
+    separate the two and the seed has all three, so the sentence in the Methods stands. The test exists
+    so that it keeps standing.
+    """
+    seed = pd.read_csv(Path("dbt/seeds/protein_split.csv"))
+    groups = seed.groupby("similarity_group").uniprot_id.apply(list)
+
+    # Single linkage chains multi-domain proteins into groups of hundreds; set cover closes each group.
+    assert groups.map(len).max() < 50
+
+    # Set cover names a group after a representative chosen by length, so the name is often not the
+    # alphabetically first member -- which is the only name single linkage gives.
+    alphabetical = sum(sorted(members)[0] != rep for rep, members in groups.items())
+    assert alphabetical > 0
+
+    # Every representative is a member of its own group, and every protein is in exactly one group.
+    assert set(groups.index) <= set(seed.uniprot_id)
+    assert seed.uniprot_id.is_unique

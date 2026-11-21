@@ -192,7 +192,8 @@ def enrichment(positions: pd.DataFrame, annotated: pd.DataFrame) -> pd.DataFrame
             [group.annotated.sum(), (~group.annotated).sum()],
             [other.annotated.sum(), (~other.annotated).sum()],
         ]
-        odds, p = stats.fisher_exact(table, alternative="greater")
+        odds, enriched = stats.fisher_exact(table, alternative="greater")
+        depleted = stats.fisher_exact(table, alternative="less")[1]
         rows.append(
             {
                 "position_is": name,
@@ -200,7 +201,11 @@ def enrichment(positions: pd.DataFrame, annotated: pd.DataFrame) -> pd.DataFrame
                 "annotated": int(group.annotated.sum()),
                 "share annotated": group.annotated.mean(),
                 "odds ratio": odds,
-                "p": p,
+                # Both tails. Reporting only the enrichment tail makes every depleted class read p = 1,
+                # which looks like a null result when it is the opposite: the class a decomposition is
+                # supposed to deplete has to be shown to be depleted, not merely not enriched.
+                "p": enriched,
+                "p depleted": depleted,
             }
         )
     return pd.DataFrame(rows).sort_values("share annotated", ascending=False, ignore_index=True)

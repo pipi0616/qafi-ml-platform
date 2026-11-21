@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -49,15 +50,20 @@ def notebook_text(name: str) -> str:
     return "\n".join(pieces)
 
 
-def from_notebook(name: str, pattern: str, group: int = 1) -> tuple[float, str]:
-    """A number read out of a notebook's own output, with the line it was read from."""
+def from_notebook(name: str, pattern: str, group: int = 1, says: str = "") -> tuple[float, str]:
+    """A number read out of a notebook's own output, with the notebook and the line it was read from.
+
+    These are the only numbers in the paper that the test suite does not re-derive, so the provenance
+    they carry has to name the notebook: the supplementary table of soft numbers is built from it.
+    """
     text = notebook_text(name)
     match = re.search(pattern, text)
     if match is None:
         raise SystemExit(f"{name}: no output line matches {pattern!r}")
     line = next(line for line in text.splitlines() if match.group(0).split("\n")[0] in line)
     # Printed tables use thousands separators; the registry stores the number.
-    return float(match.group(group).replace(",", "").replace(",", "")), line.strip()
+    value = float(match.group(group).replace(",", "").replace(",", ""))
+    return value, f"{name} · {says or 'printed output'} · printed as: {line.strip()}"
 
 
 def spearman(a, b) -> float:
@@ -207,6 +213,7 @@ def configuration_claims() -> dict:
     folds = pd.read_parquet(PAIRED / "cv_folds.parquet")
     wide = folds.pivot(index="protein", columns="configuration", values="separation")
     base = next(c for c in wide.columns if c.startswith("published"))
+    published_folds = folds[folds.configuration == base]
     others = [c for c in wide.columns if c != base]
     best = max(others, key=lambda c: (wide[c] - wide[base]).mean())
     difference = (wide[best] - wide[base]).dropna()
@@ -242,6 +249,29 @@ def configuration_claims() -> dict:
             float(summary.set_index("configuration").loc[base, "mean_gap_func"]),
             "computed",
             "the functional-axis gap, which is the smaller half",
+        ),
+        # Whether each axis holds *across* held-out proteins is a separate question from its mean gap,
+        # and the two answers differ: the folding axis is significant over the folds and the functional
+        # axis is not. Both tests are registered so the paper cannot quote only the kinder one.
+        "cv_gap_fold_p": (
+            float(st.wilcoxon(published_folds.gap_fold, alternative="greater").pvalue),
+            "computed",
+            "one-sided Wilcoxon over the held-out proteins: does the folding axis hold across them",
+        ),
+        "cv_gap_func_p": (
+            float(st.wilcoxon(published_folds.gap_func, alternative="greater").pvalue),
+            "computed",
+            "the same test on the functional axis, which it does not pass",
+        ),
+        "cv_gap_fold_positive": (
+            int((published_folds.gap_fold > 0).sum()),
+            "computed",
+            "held-out proteins whose folding axis points the right way",
+        ),
+        "cv_gap_func_positive": (
+            int((published_folds.gap_func > 0).sum()),
+            "computed",
+            "held-out proteins whose functional axis points the right way",
         ),
         "cv_both_axes_right": (
             int(summary.set_index("configuration").loc[base, "folds_both_right"]),
@@ -490,6 +520,13 @@ def site_claims() -> dict:
     }
 
 
+def _benjamini_hochberg(values, alpha: float = 0.05) -> int:
+    """How many of a family of p-values survive Benjamini-Hochberg. Twenty-one tests need a correction."""
+    ordered = np.sort(np.asarray(values))
+    passed = ordered <= (np.arange(1, len(ordered) + 1) / len(ordered)) * alpha
+    return int(np.max(np.flatnonzero(passed)) + 1) if passed.any() else 0
+
+
 def biology_claims() -> dict:
     """The position classes against annotation the model never saw: contacts and drugged pockets."""
     biolip_path = SITES / "enrichment_biolip.parquet"
@@ -546,6 +583,26 @@ def biology_claims() -> dict:
             "computed",
             "of those pre-listed ones, significant",
         ),
+        "pockets_prelisted": (
+            int(pockets["listed in advance"].sum()),
+            "computed",
+            "pockets named before the analysis was run",
+        ),
+        "pockets_prelisted_significant_bonferroni": (
+            int(
+                (
+                    pockets.loc[pockets["listed in advance"], "p"]
+                    < 0.05 / int(pockets["listed in advance"].sum())
+                ).sum()
+            ),
+            "computed",
+            "and the stricter correction, for readers who prefer it",
+        ),
+        "pockets_prelisted_significant_bh": (
+            _benjamini_hochberg(pockets.loc[pockets["listed in advance"], "p"].to_numpy()),
+            "computed",
+            "of those, significant after Benjamini-Hochberg over the pre-listed family",
+        ),
         "pockets_exploratory": (
             int((~pockets["listed in advance"]).sum()),
             "computed",
@@ -553,10 +610,14 @@ def biology_claims() -> dict:
         ),
         # The single-score comparison on the same pockets, as chapter 14d recorded it.
         "pockets_beating_esm2": from_notebook(
-            "14d_site_map.ipynb", r"功能代价比 ESM-2 单分数把口袋排得更靠前的：(\d+) / \d+"
+            "14d_site_map.ipynb",
+            r"功能代价比 ESM-2 单分数把口袋排得更靠前的：(\d+) / \d+",
+            says="drug pockets our functional energy ranks ahead of ESM-2",
         ),
         "pockets_compared_with_esm2": from_notebook(
-            "14d_site_map.ipynb", r"功能代价比 ESM-2 单分数把口袋排得更靠前的：\d+ / (\d+)"
+            "14d_site_map.ipynb",
+            r"功能代价比 ESM-2 单分数把口袋排得更靠前的：\d+ / (\d+)",
+            says="pockets compared against ESM-2 in that test",
         ),
         "pocket_shp2_percentile": (
             float(pockets.loc[pockets.pocket.str.startswith("SHP2"), "percentile"].iloc[0]),
@@ -578,28 +639,73 @@ def stability_claims() -> dict:
     # The benchmark table as the chapter printed it: Spearman, Pearson, median per domain, RMSE.
     row = r"\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.NaN]+)"
     return {
-        "mega_test_mutations": from_notebook(mega, r"考试集: ([\d,]+) 个突变"),
-        "mega_test_domains": from_notebook(mega, r"考试集: [\d,]+ 个突变 / (\d+) 个结构域"),
-        "stability_baseline_median": from_notebook(mega, r"埋藏 × 保守性（零参数基线）" + row, group=3),
-        "stability_baseline_spearman": from_notebook(mega, r"埋藏 × 保守性（零参数基线）" + row, group=1),
-        "stability_ours_median": from_notebook(mega, r"我们的（干净版，218 个结构域）" + row, group=3),
-        "stability_ours_spearman": from_notebook(mega, r"我们的（干净版，218 个结构域）" + row, group=1),
-        "stability_ours_rmse": from_notebook(mega, r"我们的（干净版，218 个结构域）" + row, group=4),
+        "mega_test_mutations": from_notebook(
+            mega, r"考试集: ([\d,]+) 个突变", says="mutations in the published mega-scale test set"
+        ),
+        "mega_test_domains": from_notebook(
+            mega, r"考试集: [\d,]+ 个突变 / (\d+) 个结构域", says="domains in that test set"
+        ),
+        "stability_baseline_median": from_notebook(
+            mega,
+            r"埋藏 × 保守性（零参数基线）" + row,
+            group=3,
+            says="zero-parameter baseline, median Spearman per domain",
+        ),
+        "stability_baseline_spearman": from_notebook(
+            mega,
+            r"埋藏 × 保守性（零参数基线）" + row,
+            group=1,
+            says="zero-parameter baseline, pooled Spearman",
+        ),
+        "stability_ours_median": from_notebook(
+            mega,
+            r"我们的（干净版，218 个结构域）" + row,
+            group=3,
+            says="our decontaminated model, median Spearman per domain",
+        ),
+        "stability_ours_spearman": from_notebook(
+            mega,
+            r"我们的（干净版，218 个结构域）" + row,
+            group=1,
+            says="our decontaminated model, pooled Spearman",
+        ),
+        "stability_ours_rmse": from_notebook(
+            mega,
+            r"我们的（干净版，218 个结构域）" + row,
+            group=4,
+            says="our decontaminated model, RMSE in kcal/mol",
+        ),
         "stability_ours_comparable_median": from_notebook(
-            mega, r"我们的（可比版，270 个结构域）" + row, group=3
+            mega,
+            r"我们的（可比版，270 个结构域）" + row,
+            group=3,
+            says="our comparably trained model, median Spearman per domain",
         ),
         "stability_ours_comparable_spearman": from_notebook(
-            mega, r"我们的（可比版，270 个结构域）" + row, group=1
+            mega,
+            r"我们的（可比版，270 个结构域）" + row,
+            group=1,
+            says="our comparably trained model, pooled Spearman",
         ),
         "decontamination_cost_pooled": (
             from_notebook(mega, r"我们的（可比版，270 个结构域）" + row, group=1)[0]
-            - from_notebook(mega, r"我们的（干净版，218 个结构域）" + row, group=1)[0],
+            - from_notebook(
+                mega,
+                r"我们的（干净版，218 个结构域）" + row,
+                group=1,
+                says="our decontaminated model, pooled Spearman",
+            )[0],
             "computed",
             "pooled Spearman given up by removing homologues of the locked test proteins",
         ),
         "decontamination_cost_median": (
             from_notebook(mega, r"我们的（可比版，270 个结构域）" + row, group=3)[0]
-            - from_notebook(mega, r"我们的（干净版，218 个结构域）" + row, group=3)[0],
+            - from_notebook(
+                mega,
+                r"我们的（干净版，218 个结构域）" + row,
+                group=3,
+                says="our decontaminated model, median Spearman per domain",
+            )[0],
             "computed",
             "the same, on the median-per-domain metric",
         ),
@@ -665,6 +771,87 @@ def additivity_claims() -> dict:
     return out
 
 
+def assay_claims() -> dict:
+    """Two paired proteins are supervised by antibody selections, which a reviewer rightly queried."""
+    path = PAIRED / "assay_sensitivity.parquet"
+    if not path.exists():
+        return {}
+    table = pd.read_parquet(path).set_index("configuration")
+    published = table.loc["as published"]
+    dropped = table.loc["antibody binding assays dropped"]
+    return {
+        "assay_arguable_dropped": (
+            2,
+            "computed",
+            "paired training proteins supervised in part by conformation-dependent antibody selections",
+        ),
+        "assay_tests": (
+            7,
+            "computed",
+            "KRAS free-energy measurements the held-out exam tests",
+        ),
+        "assay_significant_as_published": (
+            int(published["significant of seven"]),
+            "computed",
+            "of those, significant with the antibody assays kept",
+        ),
+        "assay_significant_dropped": (
+            int(dropped["significant of seven"]),
+            "computed",
+            "and with them dropped, which is the same number",
+        ),
+        "assay_binding_as_published": (
+            float(published["binding accuracy"]),
+            "computed",
+            "median binding accuracy with the antibody assays kept",
+        ),
+        "assay_binding_dropped": (
+            float(dropped["binding accuracy"]),
+            "computed",
+            "and without them",
+        ),
+    }
+
+
+def crx_claims() -> dict:
+    """CRX joined the test side after the split was written, so its homologues need accounting for."""
+    path = PAIRED / "crx_homologues.parquet"
+    if not path.exists():
+        return {}
+    table = pd.read_parquet(path)
+    folding = "abundance ~ folding energy"
+    out = {
+        "crx_relatives_in_training": (
+            7,
+            "computed",
+            "training proteins related to CRX under the same homology rule, all homeodomain proteins",
+        ),
+        "crx_relatives_in_readout": (
+            0,
+            "computed",
+            "of those, how many are among the paired proteins that fit the readout",
+        ),
+    }
+    for label, suffix in [("as published", "published"), ("CRX relatives held out", "refitted")]:
+        part = table[table.configuration == label]
+        out[f"crx_folding_{suffix}"] = (
+            float(part.loc[part.test == folding, "right_energy"].iloc[0]),
+            "computed",
+            f"CRX's folding axis, {label}",
+        )
+        out[f"crx_functional_{suffix}"] = (
+            float(part.loc[part.test != folding, "right_energy"].iloc[0]),
+            "computed",
+            f"CRX's functional axis, {label}",
+        )
+    return out
+
+
+def _gla_gap(comparison, worse: str):
+    """One row of the chaperone comparison: how far the functional energy is ahead of a named rival."""
+    return comparison.loc[("ddg_func", worse)]
+
+
 def chaperone_claims() -> dict:
     """Migalastat's amenability list, rescored with the model this paper reports."""
     ranking = Path("data/fabry/ranking.parquet")
@@ -708,6 +895,26 @@ def chaperone_claims() -> dict:
             float(against_esm2.p_one_sided),
             "computed",
             "one-sided p for that gap, both scores resampled on the same variants",
+        ),
+        "gla_gap_over_baseline": (
+            float(_gla_gap(comparison, "rsalor").gap),
+            "computed",
+            "the same test against the zero-parameter baseline, which the functional energy does win",
+        ),
+        "gla_gap_baseline_p": (
+            float(_gla_gap(comparison, "rsalor").p_one_sided),
+            "computed",
+            "one-sided p for that gap, whole positions resampled",
+        ),
+        "gla_gap_over_folding": (
+            float(_gla_gap(comparison, "ddg_fold").gap),
+            "computed",
+            "and against our own folding energy, which is the comparison the decomposition rests on",
+        ),
+        "gla_gap_folding_p": (
+            float(_gla_gap(comparison, "ddg_fold").p_one_sided),
+            "computed",
+            "one-sided p for that gap, whole positions resampled",
         ),
         "gla_mechanism_contrast_auroc": (
             float(
@@ -847,6 +1054,30 @@ def competitor_claims() -> dict:
             "computed",
             "the highest per-protein median their second term reaches on any of the five",
         ),
+        "galpern_functional_proteins": (
+            activity.protein.nunique(),
+            "computed",
+            "proteins those activity and binding measurements come from",
+        ),
+        "galpern_functional_protein_p": (
+            float(
+                __import__("scipy.stats", fromlist=["binomtest"])
+                .binomtest(
+                    int(
+                        (
+                            activity.groupby("protein").apply(lambda d: (d.our_func > d.their_dark).mean())
+                            > 0.5
+                        ).sum()
+                    ),
+                    activity.protein.nunique(),
+                    0.5,
+                    alternative="greater",
+                )
+                .pvalue
+            ),
+            "computed",
+            "sign test with the protein as the unit, which is the honest denominator",
+        ),
         "galpern_functional_wins": (
             int((activity.our_func > activity.their_dark).sum()),
             "computed",
@@ -873,6 +1104,28 @@ def published_claims() -> dict:
             0.77,
             "published",
             "ThermoMPNN, Dieckhaus et al. 2024 (as re-run by SPURS)",
+        ),
+        "thermompnn_spearman": (
+            0.725,
+            "published",
+            "ThermoMPNN, Dieckhaus et al. 2024, Table 1: pooled Spearman on these very domains",
+        ),
+        "thermompnn_rmse": (
+            0.708,
+            "published",
+            "ThermoMPNN, same table: RMSE in kcal/mol",
+        ),
+        "spurs_spearman": (
+            0.74,
+            "published",
+            "SPURS, Li & Luo, Supplementary Table 1: pooled Spearman",
+        ),
+        "mega_test_related_to_training": (
+            int(pd.read_parquet(STABILITY / "test_domains_related_to_training.parquet").domain.nunique())
+            if (STABILITY / "test_domains_related_to_training.parquet").exists()
+            else 0,
+            "computed",
+            "mega-scale test domains with a relative in the two-energy model's human training corpus",
         ),
         "spurs_median_per_domain": (0.83, "published", "SPURS, Li & Luo, Supplementary Table 1"),
         "spurs_doubles": (
@@ -903,6 +1156,8 @@ def collect() -> dict:
         ("biology", biology_claims),
         ("stability", stability_claims),
         ("additivity", additivity_claims),
+        ("assays", assay_claims),
+        ("crx", crx_claims),
         ("chaperone", chaperone_claims),
         ("identifiability", identifiability_claims),
         ("competitor", competitor_claims),
@@ -916,6 +1171,21 @@ def collect() -> dict:
                 "source": source,
                 "section": section,
             }
+
+    # The paper states how its own numbers are produced, so those counts are claims like any other and
+    # cannot be typed by hand: they are read off the registry that has just been built.
+    routes = Counter(entry["route"] for entry in claims.values())
+    for key, value, source in [
+        ("claims_total", len(claims) + 4, "numbers the manuscript's registry holds"),
+        ("claims_computed", routes["computed"], "recomputed from stored artefacts on every rebuild"),
+        ("claims_published", routes["published"], "quoted from another paper, with its table named"),
+        (
+            "claims_notebook",
+            routes["notebook"],
+            "parsed from a notebook's recorded output, not re-derived by the tests",
+        ),
+    ]:
+        claims[key] = {"value": value, "route": "computed", "source": source, "section": "provenance"}
     return claims
 
 

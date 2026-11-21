@@ -27,6 +27,8 @@ sys.path.insert(0, "src")
 
 import style  # noqa: E402
 
+import results  # noqa: E402
+
 OUT = Path("data/mavedb_paired")
 MIN_SHARED = 500
 BASELINE = "published 9"
@@ -42,13 +44,18 @@ def funnel_counts() -> list[tuple[str, int]]:
     kept = orientation[orientation.excluded_because.isna() & orientation.final_sign.notna()]
     readouts = kept.groupby("uniprot_id").kind_readout.apply(set)
     curated = sorted(readouts[readouts.apply(lambda s: {"abundance", "activity"} <= s)].index)
+    # The last three steps are three different numbers and were once labelled as if two of them were
+    # the same: how many proteins clear the threshold anywhere, how many of those are on the training
+    # side, and how many the model uses. Each is read from the same registry the prose reads.
+    everywhere = len(results.shared_both_ways(MIN_SHARED, side=None))
     return [
         ("score sets in the release", 2777),
         ("human, current, protein-coding", len(sets)),
         ("proteins with both readouts", candidates.uniprot_id.nunique()),
         ("after curating on what was measured", len(curated)),
-        (f"≥{MIN_SHARED} variants under both", folds.protein.nunique()),
-        ("used by the model here", 9),
+        (f"≥{MIN_SHARED} variants under both, anywhere", everywhere),
+        (f"≥{MIN_SHARED} and on the training side", folds.protein.nunique()),
+        ("used by the model here", len(results.published_paired())),
     ]
 
 

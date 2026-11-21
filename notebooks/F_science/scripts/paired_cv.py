@@ -109,6 +109,25 @@ def main() -> None:
 
     # Labels carry their own counts, so a name can never disagree with the set it stands for.
     both_readouts = sorted(set(published) | set(added))
+    # Two arms a reviewer asked for, and both are the right question to ask.
+    #
+    # The first is the configuration this paper argues against: let the readout learn from every protein
+    # in the training table, including the great majority measured one way only. Figure 1 shows that this
+    # fails on KRAS and leaves the two energies nearly collinear, but KRAS is a locked test protein, so
+    # until now the argument rested on a number from the exam. Running the arm here moves it onto the
+    # training side, where a design choice belongs.
+    #
+    # The second is narrower and the reviewer was right to separate it. An abundance assay reads the
+    # folded fraction on its own, so an abundance-only protein is not unidentifiable the way an
+    # activity-only protein is: it pins the folding energy and says nothing about the second. If those
+    # proteins can be added without collapsing the decomposition, the readout need not throw away as
+    # much of the corpus as it currently does.
+    everything = sorted(set(rows.protein))
+    abundance_only = sorted(
+        set(rows[rows.kind == energy.ABUNDANCE].protein) - set(rows[rows.kind == energy.ACTIVITY].protein)
+    )
+    with_abundance_only = sorted(set(truly_paired) | set(abundance_only))
+    print(f"\nproteins measured by an abundance assay and nothing else: {len(abundance_only)}")
     configurations = {
         f"published readout ({len(published)} proteins)": (published, rows, vectors, {}),
         f"every protein with both readouts ({len(both_readouts)})": (both_readouts, rows, vectors, {}),
@@ -124,6 +143,13 @@ def main() -> None:
             rows,
             vectors,
             {"per_protein": True},
+        ),
+        f"every protein the model trains on ({len(everything)})": (everything, rows, vectors, {}),
+        f"shared variants ({len(truly_paired)}) + abundance-only ({len(abundance_only)})": (
+            with_abundance_only,
+            rows,
+            vectors,
+            {},
         ),
     }
 

@@ -107,6 +107,30 @@
   "source": "the functional-axis gap, which is the smaller half",
   "section": "configurations"
  },
+ "cv_gap_fold_p": {
+  "value": 0.000244,
+  "route": "computed",
+  "source": "one-sided Wilcoxon over the held-out proteins: does the folding axis hold across them",
+  "section": "configurations"
+ },
+ "cv_gap_func_p": {
+  "value": 0.136719,
+  "route": "computed",
+  "source": "the same test on the functional axis, which it does not pass",
+  "section": "configurations"
+ },
+ "cv_gap_fold_positive": {
+  "value": 12.0,
+  "route": "computed",
+  "source": "held-out proteins whose folding axis points the right way",
+  "section": "configurations"
+ },
+ "cv_gap_func_positive": {
+  "value": 9.0,
+  "route": "computed",
+  "source": "held-out proteins whose functional axis points the right way",
+  "section": "configurations"
+ },
  "cv_both_axes_right": {
   "value": 8.0,
   "route": "computed",
@@ -413,6 +437,24 @@
   "source": "of those pre-listed ones, significant",
   "section": "biology"
  },
+ "pockets_prelisted": {
+  "value": 21.0,
+  "route": "computed",
+  "source": "pockets named before the analysis was run",
+  "section": "biology"
+ },
+ "pockets_prelisted_significant_bonferroni": {
+  "value": 12.0,
+  "route": "computed",
+  "source": "and the stricter correction, for readers who prefer it",
+  "section": "biology"
+ },
+ "pockets_prelisted_significant_bh": {
+  "value": 16.0,
+  "route": "computed",
+  "source": "of those, significant after Benjamini-Hochberg over the pre-listed family",
+  "section": "biology"
+ },
  "pockets_exploratory": {
   "value": 3.0,
   "route": "computed",
@@ -422,13 +464,13 @@
  "pockets_beating_esm2": {
   "value": 19.0,
   "route": "notebook",
-  "source": "功能代价比 ESM-2 单分数把口袋排得更靠前的：19 / 21，符号检验 p = 0.0001",
+  "source": "14d_site_map.ipynb · drug pockets our functional energy ranks ahead of ESM-2 · printed as: 功能代价比 ESM-2 单分数把口袋排得更靠前的：19 / 21，符号检验 p = 0.0001",
   "section": "biology"
  },
  "pockets_compared_with_esm2": {
   "value": 21.0,
   "route": "notebook",
-  "source": "功能代价比 ESM-2 单分数把口袋排得更靠前的：19 / 21，符号检验 p = 0.0001",
+  "source": "14d_site_map.ipynb · pockets compared against ESM-2 in that test · printed as: 功能代价比 ESM-2 单分数把口袋排得更靠前的：19 / 21，符号检验 p = 0.0001",
   "section": "biology"
  },
  "pocket_shp2_percentile": {
@@ -446,55 +488,55 @@
  "mega_test_mutations": {
   "value": 28172.0,
   "route": "notebook",
-  "source": "考试集: 28,172 个突变 / 28 个结构域 · 符号用 Tsuboyama 约定",
+  "source": "14a_stability_kcal.ipynb · mutations in the published mega-scale test set · printed as: 考试集: 28,172 个突变 / 28 个结构域 · 符号用 Tsuboyama 约定",
   "section": "stability"
  },
  "mega_test_domains": {
   "value": 28.0,
   "route": "notebook",
-  "source": "考试集: 28,172 个突变 / 28 个结构域 · 符号用 Tsuboyama 约定",
+  "source": "14a_stability_kcal.ipynb · domains in that test set · printed as: 考试集: 28,172 个突变 / 28 个结构域 · 符号用 Tsuboyama 约定",
   "section": "stability"
  },
  "stability_baseline_median": {
   "value": 0.582,
   "route": "notebook",
-  "source": "0    埋藏 × 保守性（零参数基线）     0.442    0.515            0.582    NaN",
+  "source": "14a_stability_kcal.ipynb · zero-parameter baseline, median Spearman per domain · printed as: 0    埋藏 × 保守性（零参数基线）     0.442    0.515            0.582    NaN",
   "section": "stability"
  },
  "stability_baseline_spearman": {
   "value": 0.442,
   "route": "notebook",
-  "source": "0    埋藏 × 保守性（零参数基线）     0.442    0.515            0.582    NaN",
+  "source": "14a_stability_kcal.ipynb · zero-parameter baseline, pooled Spearman · printed as: 0    埋藏 × 保守性（零参数基线）     0.442    0.515            0.582    NaN",
   "section": "stability"
  },
  "stability_ours_median": {
   "value": 0.759,
   "route": "notebook",
-  "source": "2  我们的（干净版，218 个结构域）     0.681    0.711            0.759  0.744",
+  "source": "14a_stability_kcal.ipynb · our decontaminated model, median Spearman per domain · printed as: 2  我们的（干净版，218 个结构域）     0.681    0.711            0.759  0.744",
   "section": "stability"
  },
  "stability_ours_spearman": {
   "value": 0.681,
   "route": "notebook",
-  "source": "2  我们的（干净版，218 个结构域）     0.681    0.711            0.759  0.744",
+  "source": "14a_stability_kcal.ipynb · our decontaminated model, pooled Spearman · printed as: 2  我们的（干净版，218 个结构域）     0.681    0.711            0.759  0.744",
   "section": "stability"
  },
  "stability_ours_rmse": {
   "value": 0.744,
   "route": "notebook",
-  "source": "2  我们的（干净版，218 个结构域）     0.681    0.711            0.759  0.744",
+  "source": "14a_stability_kcal.ipynb · our decontaminated model, RMSE in kcal/mol · printed as: 2  我们的（干净版，218 个结构域）     0.681    0.711            0.759  0.744",
   "section": "stability"
  },
  "stability_ours_comparable_median": {
   "value": 0.764,
   "route": "notebook",
-  "source": "1  我们的（可比版，270 个结构域）     0.691    0.723            0.764  0.736",
+  "source": "14a_stability_kcal.ipynb · our comparably trained model, median Spearman per domain · printed as: 1  我们的（可比版，270 个结构域）     0.691    0.723            0.764  0.736",
   "section": "stability"
  },
  "stability_ours_comparable_spearman": {
   "value": 0.691,
   "route": "notebook",
-  "source": "1  我们的（可比版，270 个结构域）     0.691    0.723            0.764  0.736",
+  "source": "14a_stability_kcal.ipynb · our comparably trained model, pooled Spearman · printed as: 1  我们的（可比版，270 个结构域）     0.691    0.723            0.764  0.736",
   "section": "stability"
  },
  "decontamination_cost_pooled": {
@@ -599,6 +641,78 @@
   "source": "held-out binding double mutants",
   "section": "additivity"
  },
+ "assay_arguable_dropped": {
+  "value": 2.0,
+  "route": "computed",
+  "source": "paired training proteins supervised in part by conformation-dependent antibody selections",
+  "section": "assays"
+ },
+ "assay_tests": {
+  "value": 7.0,
+  "route": "computed",
+  "source": "KRAS free-energy measurements the held-out exam tests",
+  "section": "assays"
+ },
+ "assay_significant_as_published": {
+  "value": 6.0,
+  "route": "computed",
+  "source": "of those, significant with the antibody assays kept",
+  "section": "assays"
+ },
+ "assay_significant_dropped": {
+  "value": 6.0,
+  "route": "computed",
+  "source": "and with them dropped, which is the same number",
+  "section": "assays"
+ },
+ "assay_binding_as_published": {
+  "value": 0.311132,
+  "route": "computed",
+  "source": "median binding accuracy with the antibody assays kept",
+  "section": "assays"
+ },
+ "assay_binding_dropped": {
+  "value": 0.306126,
+  "route": "computed",
+  "source": "and without them",
+  "section": "assays"
+ },
+ "crx_relatives_in_training": {
+  "value": 7.0,
+  "route": "computed",
+  "source": "training proteins related to CRX under the same homology rule, all homeodomain proteins",
+  "section": "crx"
+ },
+ "crx_relatives_in_readout": {
+  "value": 0.0,
+  "route": "computed",
+  "source": "of those, how many are among the paired proteins that fit the readout",
+  "section": "crx"
+ },
+ "crx_folding_published": {
+  "value": 0.612898,
+  "route": "computed",
+  "source": "CRX's folding axis, as published",
+  "section": "crx"
+ },
+ "crx_functional_published": {
+  "value": 0.437482,
+  "route": "computed",
+  "source": "CRX's functional axis, as published",
+  "section": "crx"
+ },
+ "crx_folding_refitted": {
+  "value": 0.613548,
+  "route": "computed",
+  "source": "CRX's folding axis, CRX relatives held out",
+  "section": "crx"
+ },
+ "crx_functional_refitted": {
+  "value": 0.436254,
+  "route": "computed",
+  "source": "CRX's functional axis, CRX relatives held out",
+  "section": "crx"
+ },
  "gla_labelled_substitutions": {
   "value": 555.0,
   "route": "computed",
@@ -612,7 +726,7 @@
   "section": "chaperone"
  },
  "gla_auroc_functional": {
-  "value": 0.759672,
+  "value": 0.759359,
   "route": "computed",
   "source": "ranking the list by the functional energy alone",
   "section": "chaperone"
@@ -630,25 +744,49 @@
   "section": "chaperone"
  },
  "gla_auroc_folding": {
-  "value": 0.693332,
+  "value": 0.692573,
   "route": "computed",
   "source": "the folding energy alone, which is the weaker half here",
   "section": "chaperone"
  },
  "gla_gap_over_esm2": {
-  "value": 0.03041,
+  "value": 0.030097,
   "route": "computed",
   "source": "how much better the functional energy ranks the list than ESM-2 does",
   "section": "chaperone"
  },
  "gla_gap_p": {
-  "value": 0.0345,
+  "value": 0.0995,
   "route": "computed",
   "source": "one-sided p for that gap, both scores resampled on the same variants",
   "section": "chaperone"
  },
+ "gla_gap_over_baseline": {
+  "value": 0.044314,
+  "route": "computed",
+  "source": "the same test against the zero-parameter baseline, which the functional energy does win",
+  "section": "chaperone"
+ },
+ "gla_gap_baseline_p": {
+  "value": 0.0085,
+  "route": "computed",
+  "source": "one-sided p for that gap, whole positions resampled",
+  "section": "chaperone"
+ },
+ "gla_gap_over_folding": {
+  "value": 0.066785,
+  "route": "computed",
+  "source": "and against our own folding energy, which is the comparison the decomposition rests on",
+  "section": "chaperone"
+ },
+ "gla_gap_folding_p": {
+  "value": 0.007,
+  "route": "computed",
+  "source": "one-sided p for that gap, whole positions resampled",
+  "section": "chaperone"
+ },
  "gla_mechanism_contrast_auroc": {
-  "value": 0.466908,
+  "value": 0.46751,
   "route": "computed",
   "source": "the functional-minus-folding contrast, the only quantity that isolates mechanism",
   "section": "chaperone"
@@ -666,25 +804,25 @@
   "section": "chaperone"
  },
  "gla_fold_energy_rescued": {
-  "value": -0.793839,
+  "value": -0.792705,
   "route": "computed",
   "source": "median predicted folding energy of variants the drug rescues",
   "section": "chaperone"
  },
  "gla_fold_energy_not_rescued": {
-  "value": -1.365738,
+  "value": -1.360682,
   "route": "computed",
   "source": "the same for variants it does not rescue: they are more destabilised",
   "section": "chaperone"
  },
  "gla_func_energy_rescued": {
-  "value": -0.14163,
+  "value": -0.152048,
   "route": "computed",
   "source": "median predicted functional energy of rescued variants",
   "section": "chaperone"
  },
  "gla_func_energy_not_rescued": {
-  "value": -0.582852,
+  "value": -0.584528,
   "route": "computed",
   "source": "the same for variants it does not rescue",
   "section": "chaperone"
@@ -779,6 +917,18 @@
   "source": "the highest per-protein median their second term reaches on any of the five",
   "section": "competitor"
  },
+ "galpern_functional_proteins": {
+  "value": 3.0,
+  "route": "computed",
+  "source": "proteins those activity and binding measurements come from",
+  "section": "competitor"
+ },
+ "galpern_functional_protein_p": {
+  "value": 0.125,
+  "route": "computed",
+  "source": "sign test with the protein as the unit, which is the honest denominator",
+  "section": "competitor"
+ },
  "galpern_functional_wins": {
   "value": 10.0,
   "route": "computed",
@@ -809,6 +959,30 @@
   "source": "ThermoMPNN, Dieckhaus et al. 2024 (as re-run by SPURS)",
   "section": "published"
  },
+ "thermompnn_spearman": {
+  "value": 0.725,
+  "route": "published",
+  "source": "ThermoMPNN, Dieckhaus et al. 2024, Table 1: pooled Spearman on these very domains",
+  "section": "published"
+ },
+ "thermompnn_rmse": {
+  "value": 0.708,
+  "route": "published",
+  "source": "ThermoMPNN, same table: RMSE in kcal/mol",
+  "section": "published"
+ },
+ "spurs_spearman": {
+  "value": 0.74,
+  "route": "published",
+  "source": "SPURS, Li & Luo, Supplementary Table 1: pooled Spearman",
+  "section": "published"
+ },
+ "mega_test_related_to_training": {
+  "value": 10.0,
+  "route": "computed",
+  "source": "mega-scale test domains with a relative in the two-energy model's human training corpus",
+  "section": "published"
+ },
  "spurs_median_per_domain": {
   "value": 0.83,
   "route": "published",
@@ -832,5 +1006,29 @@
   "route": "published",
   "source": "ThermoMPNN summed over components, same table",
   "section": "published"
+ },
+ "claims_total": {
+  "value": 172,
+  "route": "computed",
+  "source": "numbers the manuscript's registry holds",
+  "section": "provenance"
+ },
+ "claims_computed": {
+  "value": 149,
+  "route": "computed",
+  "source": "recomputed from stored artefacts on every rebuild",
+  "section": "provenance"
+ },
+ "claims_published": {
+  "value": 8,
+  "route": "computed",
+  "source": "quoted from another paper, with its table named",
+  "section": "provenance"
+ },
+ "claims_notebook": {
+  "value": 11,
+  "route": "computed",
+  "source": "parsed from a notebook's recorded output, not re-derived by the tests",
+  "section": "provenance"
  }
 }
