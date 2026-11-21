@@ -15,14 +15,26 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 sys.path.insert(0, "src")
 
-from qafi_core import sites  # noqa: E402
+from qafi_core import energy, sites  # noqa: E402
 
 OUT = Path("data/sites")
 SWISSPROT = Path("data/knowledge/uniprot_sprot_human.dat.gz")
+
+
+def non_metal_sites() -> pd.DataFrame:
+    """The annotations the site map is judged against: metal-binding positions are not among them.
+
+    A residue holding a structural zinc is annotated as a binding site and is not evidence about
+    function, which is why the BioLiP panel excludes metals; everything that reads these annotations
+    has to use the same rule or the panels cannot be compared.
+    """
+    every = sites.known_sites_from_flatfile(SWISSPROT)
+    return every[~every.metal]
 
 
 def leave_one_protein_out() -> None:
@@ -32,7 +44,7 @@ def leave_one_protein_out() -> None:
     moves when any one protein is removed. Writes data/sites/enrichment_robustness.parquet.
     """
     positions = pd.read_parquet(OUT / "positions.parquet")
-    annotated = sites.known_sites_from_flatfile(SWISSPROT)
+    annotated = non_metal_sites()
     rows = []
     for dropped in [None, *sorted(positions.uniprot_id.unique())]:
         kept = positions if dropped is None else positions[positions.uniprot_id != dropped]
@@ -58,21 +70,29 @@ def leave_one_protein_out() -> None:
 
 
 def main() -> None:
-    benchmark = pd.read_parquet(OUT / "ranking_benchmark.parquet").rename(
-        columns={"uniprot_position": "position"}
-    )
-    annotated = sites.known_sites_from_flatfile(SWISSPROT)
+    ours = pd.read_parquet(OUT / "positions.parquet")
+    annotated = non_metal_sites()
 
-    # Burial stands in for "structural" and the language model's log-odds for "functional". Both are
-    # already signed the way the energies are -- lower is costlier, since a buried position has a low
-    # relative accessibility and a conserved one a low log-odds -- so neither is negated.
-    trivial = benchmark.assign(fake_fold=benchmark.rsa, fake_func=benchmark.esm_delta)
-    classes = sites.classify(
-        trivial.assign(uniprot_id=trivial.uniprot_id, position=trivial.position),
-        fold="fake_fold",
-        func="fake_func",
-    )
-    ours = benchmark.drop_duplicates(["uniprot_id", "position"])[["uniprot_id", "position", "position_is"]]
+    # The control has to run on the same positions as the result it controls -- all of them, not only
+    # the ones that happen to carry a DMS measurement. Both features exist for every residue of every
+    # mapped protein, so restricting it has no justification, and a first version of this control that
+    # did restrict it reached the opposite conclusion about the structural class.
+    residues = pd.read_parquet(
+        "data/models/proteome_residues.parquet",
+        columns=["uniprot_id", "position", "aa", "logprobs", "rsa"],
+    ).merge(ours[["uniprot_id", "position"]], on=["uniprot_id", "position"])
+    order = {a: i for i, a in enumerate(energy.AMINO_ACIDS)}
+    logprobs = np.stack(residues.logprobs.to_numpy())
+    wild_type = logprobs[np.arange(len(residues)), [order[a] for a in residues.aa]]
+    # The position's mean log-odds over its nineteen substitutions: the single conservation score a
+    # reader would reach for, signed as the energies are, so that lower means costlier.
+    mean_odds = (logprobs.sum(axis=1) - wild_type) / (logprobs.shape[1] - 1) - wild_type
+
+    # Burial stands in for "structural" and that score for "functional"; neither is negated, since a
+    # buried position already has a low relative accessibility and a conserved one low log-odds.
+    trivial = residues.assign(fake_fold=residues.rsa, fake_func=mean_odds)
+    classes = sites.classify(trivial, fold="fake_fold", func="fake_func")
+    print(f"control built on {len(classes):,} positions of {classes.uniprot_id.nunique()} proteins")
 
     rows = []
     for label, frame in [("ours", ours), ("burial and language model", classes)]:
@@ -85,10 +105,6 @@ def main() -> None:
     result.to_parquet(OUT / "trivial_classes.parquet", index=False)
     print(f"\nwrote {OUT}/trivial_classes.parquet")
     leave_one_protein_out()
-
-
-if __name__ == "__main__":
-    main()
 
 
 if __name__ == "__main__":

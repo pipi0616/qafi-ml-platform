@@ -67,22 +67,42 @@ def known_sites_from_flatfile(path) -> pd.DataFrame:
 
     rows: list[dict] = []
     accession = None
+    pending = 0
     with gzip.open(path, "rt") as handle:
         for line in handle:
             if line.startswith("AC   "):
                 if accession is None:
                     accession = line[5:].split(";")[0].strip()
             elif line.startswith("//"):
-                accession = None
+                accession, pending = None, 0
             elif line.startswith("FT   ") and accession:
-                keyword = line[5:].split(maxsplit=1)[0] if line[5:].strip() else ""
-                if keyword not in ("ACT_SITE", "BINDING", "SITE"):
-                    continue
-                kind = {"ACT_SITE": "active", "BINDING": "binding", "SITE": "site"}[keyword]
-                # The same expansion the TSV path uses, so the two readers cannot disagree.
-                for position in _positions(line[5:]):
-                    rows.append({"uniprot_id": accession, "position": position, "annotation": kind})
-    return pd.DataFrame(rows).drop_duplicates(["uniprot_id", "position"])
+                body = line[5:]
+                keyword = body.split(maxsplit=1)[0] if body.strip() else ""
+                if keyword in ("ACT_SITE", "BINDING", "SITE"):
+                    kind = {"ACT_SITE": "active", "BINDING": "binding", "SITE": "site"}[keyword]
+                    # The same expansion the TSV path uses, so the two readers cannot disagree.
+                    found = list(_positions(body))
+                    pending = len(found)
+                    for position in found:
+                        rows.append(
+                            {
+                                "uniprot_id": accession,
+                                "position": position,
+                                "annotation": kind,
+                                "ligand": None,
+                            }
+                        )
+                elif pending and "/ligand=" in body and "/ligand_id=" not in body:
+                    # What a BINDING site binds decides whether it is evidence about *function*. The
+                    # companion panel already excludes metals on the grounds that a structural zinc is
+                    # not function, and this reader has to carry the same information or the two panels
+                    # cannot be curated the same way.
+                    ligand = body.split("/ligand=", 1)[1].strip().strip('"')
+                    for row in rows[-pending:]:
+                        row["ligand"] = ligand
+    table = pd.DataFrame(rows).drop_duplicates(["uniprot_id", "position"])
+    first_word = table.ligand.fillna("").str.split(r"[ (]", regex=True).str[0].str.upper()
+    return table.assign(metal=first_word.isin(METALS) & table.ligand.notna())
 
 
 def classify(

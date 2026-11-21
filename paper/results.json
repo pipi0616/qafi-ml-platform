@@ -191,6 +191,24 @@
   "source": "paired over the held-out proteins, where the drop is significant",
   "section": "configurations"
  },
+ "cv_separation_qualifying_equal": {
+  "value": 0.126619,
+  "route": "computed",
+  "source": "the same four proteins added, weighting each protein equally instead of each row",
+  "section": "configurations"
+ },
+ "cv_separation_qualifying_equal_p": {
+  "value": 0.273438,
+  "route": "computed",
+  "source": "paired over the held-out proteins, where the difference disappears",
+  "section": "configurations"
+ },
+ "cv_functional_gap_min_p": {
+  "value": 0.3396,
+  "route": "computed",
+  "source": "the smallest p any configuration reaches against the published one on the functional axis",
+  "section": "configurations"
+ },
  "cv_collinearity_abundance_only": {
   "value": 0.828775,
   "route": "computed",
@@ -234,25 +252,25 @@
   "section": "decomposition"
  },
  "kras_folding_fold_energy": {
-  "value": 0.36791,
+  "value": 0.368415,
   "route": "computed",
   "source": "folding energy vs measured folding",
   "section": "decomposition"
  },
  "kras_folding_func_energy": {
-  "value": 0.243428,
+  "value": 0.244227,
   "route": "computed",
   "source": "functional energy vs measured folding",
   "section": "decomposition"
  },
  "kras_binding_func_energy": {
-  "value": 0.311104,
+  "value": 0.310951,
   "route": "computed",
   "source": "functional energy vs measured binding, median of six partners",
   "section": "decomposition"
  },
  "kras_binding_fold_energy": {
-  "value": 0.202256,
+  "value": 0.201707,
   "route": "computed",
   "source": "folding energy vs measured binding, median of six partners",
   "section": "decomposition"
@@ -281,6 +299,24 @@
   "source": "and the high end, so its near-zero value on KRAS is a coincidence of that protein",
   "section": "decomposition"
  },
+ "kras_folding_vs_esm2_gap": {
+  "value": 0.002566,
+  "route": "computed",
+  "source": "how far the folding energy is ahead of ESM-2 on KRAS's measured folding, which is barely",
+  "section": "decomposition"
+ },
+ "kras_folding_vs_esm2_p": {
+  "value": 0.474263,
+  "route": "computed",
+  "source": "and the position-level p for that gap, which is a coin flip",
+  "section": "decomposition"
+ },
+ "paired_folding_beats_esm2_significantly": {
+  "value": 2.0,
+  "route": "computed",
+  "source": "held-out paired proteins where the folding energy's lead over ESM-2 is significant",
+  "section": "decomposition"
+ },
  "paired_folding_beats_esm2": {
   "value": 3.0,
   "route": "computed",
@@ -306,19 +342,19 @@
   "section": "decomposition"
  },
  "paired_functional_median": {
-  "value": 0.437622,
+  "value": 0.437696,
   "route": "computed",
   "source": "and our functional energy's, which is lower",
   "section": "decomposition"
  },
  "kras_calibration_slope": {
-  "value": 0.724068,
+  "value": 0.727588,
   "route": "computed",
   "source": "slope of predicted against measured folding energy on KRAS, where 1 would be calibrated",
   "section": "decomposition"
  },
  "kras_calibration_rmse": {
-  "value": 0.890488,
+  "value": 0.89,
   "route": "computed",
   "source": "root mean squared distance from the diagonal, kcal/mol",
   "section": "decomposition"
@@ -372,19 +408,19 @@
   "section": "decomposition"
  },
  "preference_folding_energy": {
-  "value": 0.165654,
+  "value": 0.166708,
   "route": "computed",
   "source": "our folding energy's preference for folding over binding",
   "section": "single_score"
  },
  "preference_functional_energy": {
-  "value": -0.067676,
+  "value": -0.066724,
   "route": "computed",
   "source": "our functional energy's preference, which leans the other way",
   "section": "single_score"
  },
  "preference_spread": {
-  "value": 0.23333,
+  "value": 0.233432,
   "route": "computed",
   "source": "how far apart our two outputs answer the two questions; any single score answers by zero",
   "section": "single_score"
@@ -408,7 +444,7 @@
   "section": "single_score"
  },
  "binding_accuracy_baseline": {
-  "value": 0.311104,
+  "value": 0.310951,
   "route": "computed",
   "source": "functional energy against measured KRAS binding, published readout",
   "section": "activity_data"
@@ -420,7 +456,7 @@
   "section": "activity_data"
  },
  "energies_correlation_baseline": {
-  "value": 0.654085,
+  "value": 0.653542,
   "route": "computed",
   "source": "how correlated the two energies are on KRAS, published readout",
   "section": "activity_data"
@@ -430,6 +466,48 @@
   "route": "computed",
   "source": "the same, after adding activity-only proteins",
   "section": "activity_data"
+ },
+ "uniprot_annotated_active": {
+  "value": 8.0,
+  "route": "computed",
+  "source": "catalytic residues among the annotations inside the map",
+  "section": "sites"
+ },
+ "uniprot_annotated_binding": {
+  "value": 159.0,
+  "route": "computed",
+  "source": "non-metal binding residues among them",
+  "section": "sites"
+ },
+ "uniprot_annotated_site": {
+  "value": 34.0,
+  "route": "computed",
+  "source": "and generic SITE features, which are neither catalytic nor binding and are counted apart",
+  "section": "sites"
+ },
+ "uniprot_metal_in_map": {
+  "value": 182.0,
+  "route": "computed",
+  "source": "annotated positions inside the map that bind a metal, which this analysis excludes",
+  "section": "sites"
+ },
+ "uniprot_zinc_in_map": {
+  "value": 142.0,
+  "route": "computed",
+  "source": "of those, how many bind zinc, which is most of them",
+  "section": "sites"
+ },
+ "enrichment_functional_with_metals": {
+  "value": 3.326701,
+  "route": "computed",
+  "source": "what the functional class would show if metal sites were kept",
+  "section": "sites"
+ },
+ "enrichment_both_with_metals": {
+  "value": 7.156434,
+  "route": "computed",
+  "source": "and the mixed class, which keeping them makes the strongest",
+  "section": "sites"
  },
  "site_map_proteins": {
   "value": 118.0,
@@ -444,91 +522,103 @@
   "section": "sites"
  },
  "uniprot_annotated_positions": {
-  "value": 58252.0,
+  "value": 45021.0,
   "route": "computed",
   "source": "annotated positions in the pinned release",
   "section": "sites"
  },
  "control_ours_functional": {
-  "value": 2.283285,
+  "value": 6.327651,
   "route": "computed",
   "source": "functional class enrichment for annotated sites, classes from ours",
   "section": "sites"
  },
  "control_ours_structural": {
-  "value": 0.10585,
+  "value": 0.36125,
   "route": "computed",
   "source": "structural class enrichment for annotated sites, classes from ours",
   "section": "sites"
  },
  "control_trivial_functional": {
-  "value": 3.034567,
+  "value": 3.485639,
   "route": "computed",
   "source": "functional class enrichment for annotated sites, classes from burial and language model",
   "section": "sites"
  },
  "control_trivial_structural": {
-  "value": 1.142004,
+  "value": 0.831324,
   "route": "computed",
   "source": "structural class enrichment for annotated sites, classes from burial and language model",
   "section": "sites"
  },
+ "control_functional_margin": {
+  "value": 1.815349,
+  "route": "computed",
+  "source": "how much more enriched our functional class is than the trivial baseline's",
+  "section": "sites"
+ },
+ "control_structural_margin": {
+  "value": 2.301245,
+  "route": "computed",
+  "source": "and how much more depleted our structural class is",
+  "section": "sites"
+ },
  "control_trivial_structural_p": {
-  "value": 0.740085,
+  "value": 0.261836,
   "route": "computed",
   "source": "whether the trivial structural class is depleted at all, which is the part that fails",
   "section": "sites"
  },
  "control_ours_structural_p": {
-  "value": 0.00118,
+  "value": 0.003579,
   "route": "computed",
   "source": "and ours, on the same rows",
   "section": "sites"
  },
  "enrichment_functional_low": {
-  "value": 2.93474,
+  "value": 5.879942,
   "route": "computed",
   "source": "lowest functional enrichment with any one protein left out, of the proteins in the map",
   "section": "sites"
  },
  "enrichment_functional_high": {
-  "value": 3.61593,
+  "value": 6.950986,
   "route": "computed",
   "source": "and the highest, so the effect does not rest on one protein",
   "section": "sites"
  },
  "enrichment_structural_low": {
-  "value": 0.156029,
+  "value": 0.241712,
   "route": "computed",
   "source": "the same range for the structural class, which stays depleted throughout, low end",
   "section": "sites"
  },
  "enrichment_structural_high": {
-  "value": 0.238713,
+  "value": 0.400905,
   "route": "computed",
   "source": "and high end",
   "section": "sites"
  },
  "uniprot_annotated_in_map": {
-  "value": 383.0,
+  "value": 201.0,
   "route": "computed",
   "source": "annotated positions that fall inside the mapped proteins, which is the denominator that the classes are drawn from",
   "section": "sites"
  },
  "enrichment_functional": {
-  "value": 3.326701,
+  "value": 6.327651,
   "route": "computed",
   "source": "enrichment of functionally costly positions for annotated sites",
   "section": "sites"
  },
  "enrichment_both": {
-  "value": 7.156434,
+  "value": 2.751314,
   "route": "computed",
   "source": "enrichment, both energies",
   "section": "sites"
  },
  "enrichment_structural": {
-  "value": 0.218188,
+  "value": 0.36125,
   "route": "computed",
   "source": "structurally costly positions are depleted",
   "section": "sites"
@@ -546,13 +636,13 @@
   "section": "sites"
  },
  "annotated_in_functional_class": {
-  "value": 84.0,
+  "value": 70.0,
   "route": "computed",
   "source": "annotated sites falling in the functional class: the count the enrichment rests on",
   "section": "sites"
  },
  "enrichment_tolerant": {
-  "value": 0.097477,
+  "value": 0.170386,
   "route": "computed",
   "source": "tolerant positions",
   "section": "sites"
@@ -1350,13 +1440,13 @@
   "section": "published"
  },
  "claims_total": {
-  "value": 229,
+  "value": 244,
   "route": "computed",
   "source": "numbers the manuscript's registry holds",
   "section": "provenance"
  },
  "claims_computed": {
-  "value": 204,
+  "value": 223,
   "route": "computed",
   "source": "recomputed from stored artefacts on every rebuild",
   "section": "provenance"

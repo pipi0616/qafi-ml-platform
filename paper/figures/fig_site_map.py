@@ -101,13 +101,29 @@ ROWS = 16  # the taller of the two pocket groups; both share this row pitch
 
 
 def uniprot_rows() -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Each class against UniProt's curated functional sites, and the position map itself."""
+    """Each class against UniProt's curated functional sites, and the position map itself.
+
+    Metal-binding positions are excluded, which is the rule the companion panel already applied to the
+    structural evidence and for the same reason: a residue that holds a structural zinc is annotated
+    as a binding site and is not a statement about function. It matters here because the annotation
+    these proteins carry is dominated by zinc -- the panel's note gives the counts -- and keeping the
+    metals moves the strongest class from the functional one to the mixed one, which is an artefact of
+    what UniProt annotates rather than a property of the decomposition.
+    """
     positions = pd.read_parquet(MAP / "positions.parquet")
-    annotated = sites.known_sites_from_flatfile(SWISSPROT)
+    every = sites.known_sites_from_flatfile(SWISSPROT)
+    annotated = every[~every.metal]
     rows = sites.enrichment(positions, annotated).set_index("position_is")
+    inside = every[every.uniprot_id.isin(set(positions.uniprot_id))]
     rows.attrs["proteins"] = int(positions.uniprot_id.nunique())
     rows.attrs["sites"] = len(annotated)
     rows.attrs["site_proteins"] = int(annotated.uniprot_id.nunique())
+    rows.attrs["in_map"] = int((~inside.metal).sum())
+    rows.attrs["metal_in_map"] = int(inside.metal.sum())
+    # The same table with the metals kept, so the paper can state what the choice is worth.
+    with_metals = sites.enrichment(positions, every).set_index("position_is")
+    rows.attrs["functional_with_metals"] = float(with_metals.loc["functional", "odds ratio"])
+    rows.attrs["mixed_with_metals"] = float(with_metals.loc["mixed", "odds ratio"])
     return rows, positions
 
 
@@ -366,7 +382,9 @@ def main() -> None:
         "annotated sites",
         "odds ratio, log scale; >1 enriched, <1 depleted",
         f"{uniprot.attrs['proteins']} proteins · {int(uniprot.positions.sum()):,} positions ·"
-        f" {int(uniprot.annotated.sum())} annotated\nFisher's exact test, pinned Swiss-Prot release",
+        f" {uniprot.attrs['in_map']} non-metal annotated positions"
+        f"\n{uniprot.attrs['metal_in_map']} metal-binding ones excluded, as in b"
+        f"\nFisher's exact test, pinned Swiss-Prot release",
     )
     panel_enrichment(
         ax_b,
@@ -402,7 +420,15 @@ def main() -> None:
     path = style.save(fig, "fig_site_map")
     # The manuscript's registry reads these instead of a number typed into prose.
     artefacts = Path("data/sites")
-    uniprot.assign(source="uniprot").to_parquet(artefacts / "enrichment_uniprot.parquet")
+    # Parquet does not carry a frame's attrs, and the registry reads this file rather than rerunning
+    # the figure, so the curation counts become columns.
+    uniprot.assign(
+        source="uniprot",
+        non_metal_in_map=uniprot.attrs["in_map"],
+        metal_in_map=uniprot.attrs["metal_in_map"],
+        functional_with_metals=uniprot.attrs["functional_with_metals"],
+        mixed_with_metals=uniprot.attrs["mixed_with_metals"],
+    ).to_parquet(artefacts / "enrichment_uniprot.parquet")
     biolip.assign(source="biolip").to_parquet(artefacts / "enrichment_biolip.parquet")
     pockets.to_parquet(artefacts / "drug_pockets.parquet", index=False)
     pd.Series(dict(biolip.attrs)).to_frame("value").to_parquet(artefacts / "biolip_summary.parquet")

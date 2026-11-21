@@ -275,6 +275,7 @@ def paired_rows(
         print(f"  {gene}: the two assays share no variant")
         return []
     both["function"] = sites.beyond_abundance(both.label_abundance, both.label_activity)
+    esm = "esm_delta_abundance" if "esm_delta_abundance" in both else "esm_delta"
     out = []
     for what, measured, right, wrong in [
         ("abundance ~ folding energy", "label_abundance", "predicted_fold", "predicted_func"),
@@ -291,9 +292,10 @@ def paired_rows(
                 "right_energy": rho(both[measured], both[right]),
                 "wrong_energy": rho(both[measured], both[wrong]),
                 # ESM-2 is signed so that higher means more tolerated, like the measurements here.
-                "esm2": rho(both[measured], both.esm_delta_abundance)
-                if "esm_delta_abundance" in both
-                else rho(both[measured], both.esm_delta),
+                "esm2": rho(both[measured], both[esm]),
+                # Being ahead of a free single score is the claim a reader will want tested, and a
+                # margin of a few thousandths is not a win. Same unit as every other gap here.
+                "esm2_p": validation.bootstrap_gap(both, measured, right, esm, group="uniprot_position")["p"],
                 "right_energy_wins": result["wins"],
                 "p_one_sided": result["p"],
             }

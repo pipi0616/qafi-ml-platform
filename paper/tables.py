@@ -108,6 +108,7 @@ def held_out() -> None:
                 "fold_energy": "Folding energy",
                 "func_energy": "Functional energy",
                 "esm2": "ESM-2 log-odds",
+                "esm2_p": "p, matching energy vs ESM-2",
                 "right_energy_wins": "Resamples won",
                 "p_one_sided": "p",
             }
@@ -129,13 +130,15 @@ def held_out() -> None:
                 "right_energy": "Matching energy",
                 "wrong_energy": "The other energy",
                 "esm2": "ESM-2 log-odds",
+                "esm2_p": "p, matching energy vs ESM-2",
                 "right_energy_wins": "Resamples won",
                 "p_one_sided": "p",
             }
         ).round(3),
-        "The p column tests the matching energy against the other energy, which is a question about "
-        "coherence. The ESM-2 column answers the separate question of accuracy, and on the functional "
-        "axis it is ahead on every protein.",
+        "The last column tests the matching energy against the other energy, which is a question about "
+        "coherence. The ESM-2 columns answer the separate question of accuracy: on the folding axis our "
+        "energy is ahead on all three but significantly on two, and on the functional axis ESM-2 is "
+        "ahead on all three. Both p-values resample whole positions.",
     )
 
 

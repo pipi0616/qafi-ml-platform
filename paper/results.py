@@ -351,6 +351,28 @@ def configuration_claims() -> dict:
             "computed",
             "paired over the held-out proteins, where the drop is significant",
         ),
+        # The same four proteins added under equal protein weighting instead of row weighting, which is
+        # the other arm of the pair and gives the opposite answer. Quoting one of the two would be a
+        # choice, so both are registered and the text reports both.
+        "cv_separation_qualifying_equal": (
+            float(_arm(folds, "equal weight per protein").separation.mean()),
+            "computed",
+            "the same four proteins added, weighting each protein equally instead of each row",
+        ),
+        "cv_separation_qualifying_equal_p": (
+            float(_paired_p(folds, base, "equal weight per protein", "separation")),
+            "computed",
+            "paired over the held-out proteins, where the difference disappears",
+        ),
+        "cv_functional_gap_min_p": (
+            min(
+                float(_paired_p(folds, base, name, "gap_func"))
+                for name in folds.configuration.unique()
+                if name != base
+            ),
+            "computed",
+            "the smallest p any configuration reaches against the published one on the functional axis",
+        ),
         "cv_collinearity_abundance_only": (
             float(_arm(folds, "abundance-only").energies_correlation.mean()),
             "computed",
@@ -458,6 +480,41 @@ def decomposition_claims() -> dict:
             ),
             "computed",
             "and the high end, so its near-zero value on KRAS is a coincidence of that protein",
+        ),
+        "kras_folding_vs_esm2_gap": (
+            float(
+                __import__("qafi_core.validation", fromlist=["bootstrap_gap"]).bootstrap_gap(
+                    table.dropna(subset=["folding"]).assign(
+                        measured=-table.dropna(subset=["folding"]).folding
+                    ),
+                    "measured",
+                    "predicted_fold",
+                    "esm_delta",
+                    group="position",
+                )["gap"]
+            ),
+            "computed",
+            "how far the folding energy is ahead of ESM-2 on KRAS's measured folding, which is barely",
+        ),
+        "kras_folding_vs_esm2_p": (
+            float(
+                __import__("qafi_core.validation", fromlist=["bootstrap_gap"]).bootstrap_gap(
+                    table.dropna(subset=["folding"]).assign(
+                        measured=-table.dropna(subset=["folding"]).folding
+                    ),
+                    "measured",
+                    "predicted_fold",
+                    "esm_delta",
+                    group="position",
+                )["p"]
+            ),
+            "computed",
+            "and the position-level p for that gap, which is a coin flip",
+        ),
+        "paired_folding_beats_esm2_significantly": (
+            int((paired_test[paired_test.test.str.startswith("abundance")].esm2_p < 0.05).sum()),
+            "computed",
+            "held-out paired proteins where the folding energy's lead over ESM-2 is significant",
         ),
         "paired_folding_beats_esm2": (
             int(
@@ -690,6 +747,16 @@ def _trivial_class_claims() -> dict:
                 "computed",
                 f"{cls} class enrichment for annotated sites, classes from {source}",
             )
+    out["control_functional_margin"] = (
+        out["control_ours_functional"][0] / out["control_trivial_functional"][0],
+        "computed",
+        "how much more enriched our functional class is than the trivial baseline's",
+    )
+    out["control_structural_margin"] = (
+        out["control_trivial_structural"][0] / out["control_ours_structural"][0],
+        "computed",
+        "and how much more depleted our structural class is",
+    )
     out["control_trivial_structural_p"] = (
         float(table.loc[("burial and language model", "structural"), "p depleted"]),
         "computed",
@@ -707,9 +774,50 @@ def site_claims() -> dict:
     from qafi_core import sites
 
     positions = pd.read_parquet(SITES / "positions.parquet")
-    annotated = sites.known_sites_from_flatfile("data/knowledge/uniprot_sprot_human.dat.gz")
+    every = sites.known_sites_from_flatfile("data/knowledge/uniprot_sprot_human.dat.gz")
+    # Metal-binding positions are excluded here exactly as the figure and the BioLiP panel exclude
+    # them: a residue holding a structural zinc is annotated as a binding site and is not evidence
+    # about function. The contrast with keeping them is registered below rather than hidden.
+    annotated = every[~every.metal]
     table = sites.enrichment(positions, annotated).set_index("position_is")
+    with_metals = sites.enrichment(positions, every).set_index("position_is")
+    inside = every[every.uniprot_id.isin(set(positions.uniprot_id))]
     return {
+        "uniprot_annotated_active": (
+            int((inside[~inside.metal].annotation == "active").sum()),
+            "computed",
+            "catalytic residues among the annotations inside the map",
+        ),
+        "uniprot_annotated_binding": (
+            int((inside[~inside.metal].annotation == "binding").sum()),
+            "computed",
+            "non-metal binding residues among them",
+        ),
+        "uniprot_annotated_site": (
+            int((inside[~inside.metal].annotation == "site").sum()),
+            "computed",
+            "and generic SITE features, which are neither catalytic nor binding and are counted apart",
+        ),
+        "uniprot_metal_in_map": (
+            int(inside.metal.sum()),
+            "computed",
+            "annotated positions inside the map that bind a metal, which this analysis excludes",
+        ),
+        "uniprot_zinc_in_map": (
+            int((inside.ligand.fillna("").str.startswith("Zn")).sum()),
+            "computed",
+            "of those, how many bind zinc, which is most of them",
+        ),
+        "enrichment_functional_with_metals": (
+            float(with_metals.loc["functional", "odds ratio"]),
+            "computed",
+            "what the functional class would show if metal sites were kept",
+        ),
+        "enrichment_both_with_metals": (
+            float(with_metals.loc["mixed", "odds ratio"]),
+            "computed",
+            "and the mixed class, which keeping them makes the strongest",
+        ),
         "site_map_proteins": (positions.uniprot_id.nunique(), "computed", "proteins in the position map"),
         "site_map_positions": (len(positions), "computed", "positions in the map"),
         "uniprot_annotated_positions": (
@@ -1535,7 +1643,11 @@ def collect() -> dict:
 
     # The paper states how its own numbers are produced, so those counts are claims like any other and
     # cannot be typed by hand: they are read off the registry that has just been built.
+    # These four are themselves claims with route "computed", so they have to be counted too; an
+    # earlier version ran the Counter first and then added them, which under-reported by exactly four
+    # in the one paragraph of the paper that is about its own bookkeeping.
     routes = Counter(entry["route"] for entry in claims.values())
+    routes["computed"] += 4
     for key, value, source in [
         ("claims_total", len(claims) + 4, "numbers the manuscript's registry holds"),
         ("claims_computed", routes["computed"], "recomputed from stored artefacts on every rebuild"),
