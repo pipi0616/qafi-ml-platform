@@ -316,6 +316,11 @@ def decomposition_claims() -> dict:
             "computed",
             "root mean squared distance from the diagonal, kcal/mol",
         ),
+        "kras_calibration_rmse_zero": (
+            float(np.sqrt((table.dropna(subset=["folding"]).folding ** 2).mean())),
+            "computed",
+            "what predicting zero would score on the same rows, which the model does not beat",
+        ),
         "kras_esm2_folding": (folding.esm2, "computed", "ESM-2 log-odds vs measured folding"),
         "kras_esm2_binding": (
             float(binding.esm2.median()),
@@ -669,6 +674,7 @@ def chaperone_claims() -> dict:
     comparison = pd.read_parquet("data/fabry/comparison.parquet").set_index(["better", "worse"])
     rescored = pd.read_parquet("data/fabry/rescored.parquet")
     medians = rescored.groupby("responds")[["ddg_fold", "ddg_func"]].median()
+    medians_rsa = rescored.groupby("responds").rsa.median()
     against_esm2 = comparison.loc[("ddg_func", "esm_delta")]
     return {
         "gla_labelled_substitutions": (len(rescored), "computed", "labelled GLA substitutions scored"),
@@ -702,6 +708,25 @@ def chaperone_claims() -> dict:
             float(against_esm2.p_one_sided),
             "computed",
             "one-sided p for that gap, both scores resampled on the same variants",
+        ),
+        "gla_mechanism_contrast_auroc": (
+            float(
+                __import__("sklearn.metrics", fromlist=["roc_auc_score"]).roc_auc_score(
+                    rescored.responds, rescored.ddg_func - rescored.ddg_fold
+                )
+            ),
+            "computed",
+            "the functional-minus-folding contrast, the only quantity that isolates mechanism",
+        ),
+        "gla_rsa_rescued": (
+            float(medians_rsa.loc[True]),
+            "computed",
+            "median relative solvent accessibility of rescued variants",
+        ),
+        "gla_rsa_not_rescued": (
+            float(medians_rsa.loc[False]),
+            "computed",
+            "and of the rest: rescued variants are also the more exposed ones",
         ),
         "gla_fold_energy_rescued": (
             float(medians.loc[True, "ddg_fold"]),

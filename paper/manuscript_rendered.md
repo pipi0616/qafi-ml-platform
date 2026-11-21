@@ -1,6 +1,20 @@
 # Two free energies instead of one score: predicting what a mutation costs a protein's fold and its function
 
-**Authors.** *(to fill in: names, affiliations, corresponding author, ORCIDs)*
+Shaopei Ye^1,†^, Lan Wang^2,†^, Peng Chen^3,\*^
+
+^1^ Universitat de Barcelona, Barcelona, Spain
+
+^2^ Department of Otorhinolaryngology Head and Neck Surgery, Chengdu Fifth People's Hospital, Chengdu,
+Sichuan, China
+
+^3^ Department of Otorhinolaryngology, The Second People's Hospital of Meishan, No. 288 Dongpo Avenue
+South Section 4, Dongpo District, Meishan 620020, Sichuan Province, China
+
+† These authors contributed equally to this work.
+
+\* Corresponding author: Peng Chen, cpeng960@gmail.com
+
+ORCID: Shaopei Ye 0009-0006-3598-0469; Peng Chen 0009-0001-1105-6638
 
 ---
 
@@ -12,14 +26,18 @@ for a protein with no measurements of its own. The architecture encodes which en
 experiment can see — an abundance assay reads the folded fraction alone, an activity assay reads folding
 and function together — so the split is pinned by the measurements rather than fitted freely, and it is
 identifiable only from proteins measured both ways. On held-out KRAS,
-whose folding and six binding free energies have been measured in kcal/mol, the matching energy tracks
+whose folding and six binding free energies were inferred in kcal/mol under a related thermodynamic
+model, the matching energy tracks
 its own measurement in all seven comparisons, 6 significantly when whole
-positions are resampled, while a single score answers both questions the same way. Across
+positions are resampled and 4 after correcting for the seven tests, while
+a single score answers both questions the same way. Across
 3 held-out proteins measured both ways the folding axis holds in every case
 and the functional axis in 2. Positions the model calls functionally
 costly are enriched 3.3-fold for annotated active and binding sites while
-structurally costly ones are depleted, and the functional energy alone separates the variants of
-α-galactosidase A that respond to an approved pharmacological chaperone from those that do not. We then measure what
+structurally costly ones are depleted, and on an approved chaperone's own response list the functional
+energy is the best single score we tested (0.76 against
+0.73). The ordering transfers to new proteins; the absolute kcal/mol scale does not,
+and we report where it fails. We then measure what
 limits the method rather than asserting it: of 2,777 public score sets, only
 16 human proteins carry both readouts on at least 500 of the same variants,
 13 of them on the training side, where the model already uses
@@ -71,7 +89,10 @@ offset, so assays on arbitrary units train together without being put on a commo
 
 The separation is therefore forced by the data rather than suggested by the architecture: an abundance
 assay pins the folding energy, and whatever an activity assay shows beyond that is what the functional
-energy has to explain. Activity measurements are not allowed to move the folding energy at all.
+energy has to explain. An activity measurement cannot move a variant's folding cost — that term is
+detached for activity rows — though it can still move the protein's wild-type folding stability, which
+is a single parameter per protein and which abundance data also sees. The channel is narrowed, not
+closed.
 
 ### The decomposition is identifiable only from proteins measured both ways
 
@@ -101,7 +122,10 @@ reader who only wants folding should use the model trained on everything.
 ### On held-out proteins, each energy tracks the measurement it should
 
 KRAS is the strongest available test: it is held out together with its only close relative, and its
-folding free energy and its binding free energies to six partners have been measured in kcal/mol. Across
+folding free energy and its binding free energies to six partners are available in kcal/mol. They were
+not measured directly — they were inferred from double-mutant fitness by MoCHI, under a thermodynamic
+model of the same family as the readout here, which is a caveat a reader should carry through this
+section. Across
 all seven, the matching predicted energy correlates better with the measurement than the other one does
 — the folding energy with measured folding (0.368 against
 0.244), and the functional energy with each measured binding free energy
@@ -112,13 +136,17 @@ independent — 6 of the seven gaps remain significant, and
 number a cautious reader should hold on to (Fig. 2a).
 
 Because the model reports kcal/mol rather than an arbitrary score, it is fair to ask whether they are
-the right kcal/mol. On KRAS they are not, quite: regressing predicted on measured folding energy gives a
-slope of 0.73 and a root-mean-square distance from the diagonal of
-0.89 kcal/mol, with the predictions systematically more destabilising than the
-measurements (Fig. 2d). The ordering transfers to a protein the model never saw; the absolute scale,
-learned on one stability dataset, does not. Every claim in this paper is therefore a claim about
-ranking, and the kcal/mol unit should be read as the scale the model was trained on rather than as a
-calibrated prediction.
+the right kcal/mol. On KRAS they are not. Regressing predicted on measured folding energy gives a slope
+of 0.73 and a root-mean-square distance from the diagonal of
+0.89 kcal/mol — and predicting a flat zero for every variant would score
+0.75 (Fig. 2d). In absolute units, on a protein outside its training
+distribution, the model loses to a constant.
+
+We therefore make no claim for the absolute scale beyond the benchmark it was fitted on, where the error
+is 0.74 kcal/mol (Table 1). Everything else in this paper is a claim about
+*ordering*, and the energies should be read as two ranked axes carrying the units of the dataset they
+were trained on, not as calibrated free energies for a new protein. Calibrating them — per protein,
+against a handful of measured variants — is the obvious next piece of work and we have not done it.
 
 Three further held-out proteins are measured both ways without their energies being inferred: CYP2C9,
 G6PD and CRX, each with an abundance assay and an activity assay. Here the test is whether abundance
@@ -234,13 +262,15 @@ each draw, the functional energy is ahead by 0.030 AUROC with a one-sided p of
 0.035, though the two-sided interval of that gap still touches zero. A modest difference,
 reported as modest.
 
-The direction is the more informative part, and it was the opposite of our prior. Rescued variants are
-*mildly* destabilised (median predicted folding energy -0.79 against
--1.37 kcal/mol for the rest) with the functional side comparatively intact
-(-0.14 against -0.58) — consistent with a drug
-that works by binding the active site, and not something a single damage score would have told us. That
-reading is an interpretation of the drug's known mechanism; this work computes no distance to the active
-site.
+What this does *not* show is that the decomposition identified the mechanism, and the distinction
+matters. Rescued variants are milder on every axis at once — folding energy
+-0.79 against -1.37 kcal/mol, functional energy
+-0.14 against -0.58, and more solvent-exposed
+(0.11 against 0.03). The contrast between the two energies,
+which is the only quantity that isolates mechanism rather than severity, separates responders at an
+AUROC of 0.47: chance. On this list the functional energy is the best
+single severity score we tested, and nothing more. A mechanistic claim would need a drug whose
+responders are severe on one axis and intact on the other, which these are not.
 
 ### How much paired data exists, and what more of it buys
 
@@ -277,8 +307,13 @@ activity, has been done for about a dozen human proteins.
 
 ### How it compares with the other published decomposition
 
-One other method decomposes a variant's cost into a folding energy and a second term meant to carry
-everything else, and publishes precomputed values for a set of cancer genes. Five of its proteins are
+Several methods separate stability from function. Cagiada et al. classify positions with a trained
+model over an evolutionary score and a Rosetta ΔΔG, FunC-ESMs does the same with two fixed thresholds
+over two language models and no training at all, DETANGO decomposes language-model representations
+directly, and Otwinowski's three-state model is the direct ancestor of the readout used here. What makes
+the comparison below possible is that one of them — Galpern et al. — publishes precomputed per-variant
+values for a set of cancer genes, so it can be scored on our held-out proteins without reimplementation.
+We have not run the others, and the comparison with them is the clearest gap in this work. Five of its proteins are
 locked test proteins here with measurements attached, giving 13 measurements on
 5 proteins.
 
@@ -369,10 +404,21 @@ mechanism is broken*, for a protein nobody has measured, and evidence that the a
 enough to be useful: on the one protein where both energies have been measured, on three more measured
 two ways, against independent structural annotation, and on an approved drug's own response list.
 
-The method's boundaries are visible in the same results. Conformational switches are outside a
-folded-and-functional model, which is why SHP2's allosteric tunnel is not found. The functional energy
-is the weaker half, and the honest reading of the CYP2C9 result is that the functional axis does not
-hold everywhere. The identifiability fix narrows the training signal, which is a real price.
+The method's boundaries are visible in the same results, and three of them are worth stating plainly.
+
+The absolute scale does not transfer. On a protein outside the training distribution the folding energy
+in kcal/mol loses to predicting zero, so the units are the training set's units and the claims are about
+ordering.
+
+The allosteric pockets are the weakest external check, and SHP2 is the wrong test rather than a clean
+failure: SHP099 binds the autoinhibited state and mutations in that tunnel *activate* SHP2, so a model
+trained to predict loss of function is being asked the wrong question there. The honest statement is
+that this work does not model conformational switching — a three-state readout of the kind Otwinowski
+fitted could — and that allosteric sites are where the pre-listed hit rate is lowest.
+
+The functional axis does not hold everywhere: it is not significant on CYP2C9, it carries only a fifth
+of the separation signal in cross-validation, and on the chaperone list it works as a severity score
+rather than as a mechanism detector.
 
 The survey makes the next step concrete rather than aspirational. More proteins will not come from the
 existing corpus — we counted. They will come from experiments of a particular shape: the same variant
@@ -491,9 +537,11 @@ and a stability score reads an affine function of it. Each protein carries a lea
 stability and each dataset a learned wild-type functional energy together with a scale and an offset, so
 a dataset's units are absorbed rather than assumed.
 
-Activity rows do not move the folding energy: the folding term is detached for them, so only assays that
-see folding alone decide it, and the functional energy is left to explain whatever activity shows beyond
-that. This is MoCHI's two-step fit expressed as one network.
+Activity rows do not move a variant's folding energy: the per-variant ΔΔG_fold head is detached for
+them, so only assays that see folding alone decide it, and the functional energy is left to explain
+whatever activity shows beyond that. The detach is on that head only — each protein's learned wild-type
+folding stability still receives gradient from activity rows, because the folded fraction they read
+depends on it. This is MoCHI's two-step fit expressed as one network, with that one exception.
 
 ### Why the readout is fitted on paired proteins only
 
@@ -600,6 +648,18 @@ pipeline pins. Page or table numbers are given where a specific value was taken 
 15. **AlphaFold Protein Structure Database**, human proteome v4. — the structures behind the geometric
     features.
 16. **BioLiP.** Ligand–protein binding database. — the contact residues used as independent annotation.
+17. **Cagiada, M. et al.** Predicting functionally important residues from sequence and structure.
+    *Nature Communications* **14**:4175 (2023). doi:10.1038/s41467-023-39909-0. — a trained two-axis
+    classifier over an evolutionary score and a Rosetta stability term; weights are public.
+18. **Cagiada, M., Jonsson, N. et al.** FunC-ESMs. *eLife* Reviewed Preprint,
+    doi:10.7554/eLife.108160.1 (2025). — the same split with two fixed thresholds over two language
+    models and no training.
+19. **DETANGO.** bioRxiv 2026.02.03.703560. — decomposes language-model representations into stability
+    and function components, validated on overlapping data.
+20. **Otwinowski, J.** Biophysical inference of epistasis and the effects of mutations on protein
+    stability and function. *Molecular Biology and Evolution* **35**(10):2345–2354 (2018).
+    doi:10.1093/molbev/msy141. — the three-state readout this work's two-state form specialises, and
+    the measurement-floor effect re-derived here.
 
 *(Volume, page and year fields marked incomplete above should be completed against the publisher record
 before submission; each entry is pinned in `config/sources.toml` by release, DOI or accession.)*

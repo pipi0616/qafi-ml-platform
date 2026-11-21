@@ -167,6 +167,12 @@
   "source": "root mean squared distance from the diagonal, kcal/mol",
   "section": "decomposition"
  },
+ "kras_calibration_rmse_zero": {
+  "value": 0.749613,
+  "route": "computed",
+  "source": "what predicting zero would score on the same rows, which the model does not beat",
+  "section": "decomposition"
+ },
  "kras_esm2_folding": {
   "value": 0.365849,
   "route": "computed",
@@ -639,6 +645,24 @@
   "value": 0.0345,
   "route": "computed",
   "source": "one-sided p for that gap, both scores resampled on the same variants",
+  "section": "chaperone"
+ },
+ "gla_mechanism_contrast_auroc": {
+  "value": 0.466908,
+  "route": "computed",
+  "source": "the functional-minus-folding contrast, the only quantity that isolates mechanism",
+  "section": "chaperone"
+ },
+ "gla_rsa_rescued": {
+  "value": 0.1087,
+  "route": "computed",
+  "source": "median relative solvent accessibility of rescued variants",
+  "section": "chaperone"
+ },
+ "gla_rsa_not_rescued": {
+  "value": 0.0264,
+  "route": "computed",
+  "source": "and of the rest: rescued variants are also the more exposed ones",
   "section": "chaperone"
  },
  "gla_fold_energy_rescued": {
