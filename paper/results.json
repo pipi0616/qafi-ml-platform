@@ -155,6 +155,18 @@
   "source": "folding energy vs measured binding, median of six partners",
   "section": "decomposition"
  },
+ "kras_calibration_slope": {
+  "value": 0.72697,
+  "route": "computed",
+  "source": "slope of predicted against measured folding energy on KRAS, where 1 would be calibrated",
+  "section": "decomposition"
+ },
+ "kras_calibration_rmse": {
+  "value": 0.890842,
+  "route": "computed",
+  "source": "root mean squared distance from the diagonal, kcal/mol",
+  "section": "decomposition"
+ },
  "kras_esm2_folding": {
   "value": 0.365849,
   "route": "computed",

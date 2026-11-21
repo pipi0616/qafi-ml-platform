@@ -111,6 +111,15 @@ independent — {{kras_significant_of_seven}} of the seven gaps remain significa
 {{kras_significant_bonferroni}} survive a Bonferroni correction over the seven tests, which is the
 number a cautious reader should hold on to (Fig. 2a).
 
+Because the model reports kcal/mol rather than an arbitrary score, it is fair to ask whether they are
+the right kcal/mol. On KRAS they are not, quite: regressing predicted on measured folding energy gives a
+slope of {{kras_calibration_slope:.2f}} and a root-mean-square distance from the diagonal of
+{{kras_calibration_rmse:.2f}} kcal/mol, with the predictions systematically more destabilising than the
+measurements (Fig. 2d). The ordering transfers to a protein the model never saw; the absolute scale,
+learned on one stability dataset, does not. Every claim in this paper is therefore a claim about
+ranking, and the kcal/mol unit should be read as the scale the model was trained on rather than as a
+calibrated prediction.
+
 Three further held-out proteins are measured both ways without their energies being inferred: CYP2C9,
 G6PD and CRX, each with an abundance assay and an activity assay. Here the test is whether abundance
 follows the folding energy, and whether what activity shows beyond abundance follows the functional one.
@@ -321,9 +330,9 @@ two standard remedies do not.
 
 **Figure 2 · The decomposition on proteins the model never saw.** (a) KRAS's seven measured free
 energies against both predicted energies, with the gap between them and its position-level bootstrap.
-(b) Every held-out protein measured both ways, folding axis and functional axis. (c) How differently
-each predictor answers "is the fold broken" and "is the binding broken"; a single score answers both the
-same way.
+(b) Every held-out protein measured both ways, folding axis and functional axis. (c) How differently each predictor answers "is the fold broken" and "is the binding
+broken". (d) Predicted against measured folding energy on KRAS, in kcal/mol, with the diagonal dashed:
+the ordering transfers, the absolute scale does not.
 
 **Figure 3 · The position classes against annotation the model never saw.** (a) Enrichment for
 Swiss-Prot active and binding sites. (b) The same classes against ligand, peptide and nucleic-acid

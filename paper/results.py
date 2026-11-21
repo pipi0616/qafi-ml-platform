@@ -290,6 +290,32 @@ def decomposition_claims() -> dict:
             "computed",
             "folding energy vs measured binding, median of six partners",
         ),
+        "kras_calibration_slope": (
+            float(
+                __import__("scipy.stats", fromlist=["linregress"])
+                .linregress(
+                    -table.dropna(subset=["folding"]).folding, table.dropna(subset=["folding"]).predicted_fold
+                )
+                .slope
+            ),
+            "computed",
+            "slope of predicted against measured folding energy on KRAS, where 1 would be calibrated",
+        ),
+        "kras_calibration_rmse": (
+            float(
+                np.sqrt(
+                    (
+                        (
+                            table.dropna(subset=["folding"]).predicted_fold
+                            + table.dropna(subset=["folding"]).folding
+                        )
+                        ** 2
+                    ).mean()
+                )
+            ),
+            "computed",
+            "root mean squared distance from the diagonal, kcal/mol",
+        ),
         "kras_esm2_folding": (folding.esm2, "computed", "ESM-2 log-odds vs measured folding"),
         "kras_esm2_binding": (
             float(binding.esm2.median()),

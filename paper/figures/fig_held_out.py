@@ -141,7 +141,7 @@ def panel_one_score(ax, rows: pd.DataFrame) -> None:
     ax.set_yticklabels([name for name, _, _ in entries])
     ax.set_xlim(-0.16, 0.26)
     ax.set_xlabel("Preference for folding over binding (Spearman difference)")
-    ax.set_title("A single score answers both questions the same way", loc="left")
+    ax.set_title("How differently each predictor\nanswers the two questions", loc="left")
     style.frame(ax)
 
 
@@ -175,19 +175,65 @@ def _published_single_scores() -> list[tuple[str, float]]:
     return out
 
 
+def panel_calibration(ax) -> dict:
+    """Predicted against measured, in kcal/mol, where both exist on a protein nothing was trained on.
+
+    Every other panel reports a correlation. This one shows the values, because a model that reports
+    kcal/mol invites the question of whether they are the right kcal/mol -- and the answer here is that
+    the ordering transfers while the absolute scale does not.
+    """
+    table = pd.read_parquet(OUT / f"kras_predictions_{MODEL}.parquet").dropna(subset=["folding"])
+    measured = -table.folding.to_numpy()  # the experiment reports positive = destabilising
+    predicted = table.predicted_fold.to_numpy()
+    fit = stats.linregress(measured, predicted)
+    ax.hexbin(measured, predicted, gridsize=42, cmap="Blues", mincnt=1, linewidths=0)
+    limits = (-3.2, 1.6)
+    ax.plot(limits, limits, color=style.MUTED, linewidth=1, linestyle="--")
+    ax.plot(
+        np.array(limits),
+        fit.intercept + fit.slope * np.array(limits),
+        color=style.FOLDING,
+        linewidth=1.4,
+    )
+    ax.set_xlim(*limits)
+    ax.set_ylim(*limits)
+    ax.set_xlabel("measured folding ΔΔG (kcal/mol, positive = favourable)")
+    ax.set_ylabel("predicted folding energy")
+    ax.set_title("Predicted against measured,\non a protein never trained on", loc="left")
+    ax.text(
+        0.04,
+        0.95,
+        f"slope {fit.slope:.2f}, intercept {fit.intercept:+.2f}\n"
+        f"r = {fit.rvalue:.2f}, RMSE to the diagonal {np.sqrt(((predicted - measured) ** 2).mean()):.2f}",
+        transform=ax.transAxes,
+        fontsize=7,
+        color=style.INK,
+        va="top",
+    )
+    style.frame(ax, grid_axis="both")
+    return {
+        "slope": float(fit.slope),
+        "intercept": float(fit.intercept),
+        "rmse": float(np.sqrt(((predicted - measured) ** 2).mean())),
+    }
+
+
 def main() -> None:
     style.use()
     rows = kras_rows()
-    fig = plt.figure(figsize=(style.DOUBLE_COLUMN, 4.6))
-    grid = fig.add_gridspec(2, 2, height_ratios=[1.45, 0.8], hspace=1.15, wspace=0.6)
+    fig = plt.figure(figsize=(style.DOUBLE_COLUMN, 5.6))
+    grid = fig.add_gridspec(2, 2, height_ratios=[1.3, 1.0], hspace=1.05, wspace=0.62)
     ax_a = fig.add_subplot(grid[0, 0])
     ax_b = fig.add_subplot(grid[0, 1])
-    ax_c = fig.add_subplot(grid[1, :])
+    ax_c = fig.add_subplot(grid[1, 0])
+    ax_d = fig.add_subplot(grid[1, 1])
     panel_kras(ax_a, rows)
     panel_proteins(ax_b)
     panel_one_score(ax_c, rows)
-    for ax, letter in [(ax_a, "a"), (ax_b, "b"), (ax_c, "c")]:
-        style.panel_label(ax, letter, dx=-0.42)
+    calibration = panel_calibration(ax_d)
+    print(calibration)
+    for ax, letter, dx in [(ax_a, "a", -0.42), (ax_b, "b", -0.30), (ax_c, "c", -0.42), (ax_d, "d", -0.26)]:
+        style.panel_label(ax, letter, dx=dx)
     # One legend for the whole figure: the two panels above use the same three roles.
     handles = [
         plt.Line2D([], [], marker="o", linestyle="", color=style.FOLDING, label="folding energy"),
@@ -201,7 +247,7 @@ def main() -> None:
             label="whichever of the two should not win",
         ),
     ]
-    fig.legend(handles=handles, frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 0.40))
+    fig.legend(handles=handles, frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 0.45))
     path = style.save(fig, "fig_held_out")
     print(rows.round(3).to_string(index=False))
     print(f"wrote {path}")
