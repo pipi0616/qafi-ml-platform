@@ -265,14 +265,40 @@ def weights(rows: pd.DataFrame, kcal_weight: float, per_protein: bool = False) -
     return w / w.mean()
 
 
-def _tensors(rows, codes, embeddings, features, mean, std, dev):
+class _Gathered:
+    """One residue vector per training row, gathered from the shared matrix only when a batch asks.
+
+    Materialising them all is simpler and is what every configuration in this paper does, because the
+    readout is normally fitted on a few hundred thousand rows. A configuration that puts every protein
+    in the training table into the readout needs about a million, and 1,280 floats each is several
+    gigabytes, which is where the process is killed rather than slowed. Indexing the matrix per batch
+    costs a copy of the batch and changes no number: the rows a batch sees are the same rows.
+    """
+
+    def __init__(self, embeddings, order, dev):
+        self.embeddings = embeddings
+        self.order = order
+        self.dev = dev
+        self.shape = (len(order), embeddings.shape[1])
+
+    def __getitem__(self, index):
+        import numpy as np
+        import torch
+
+        rows = self.order[np.asarray(index.detach().cpu() if hasattr(index, "detach") else index)]
+        return torch.tensor(self.embeddings[rows].astype(np.float32), device=self.dev)
+
+
+def _tensors(rows, codes, embeddings, features, mean, std, dev, gather: bool = False):
     import numpy as np
     import torch
 
     aa = {a: i for i, a in enumerate(AMINO_ACIDS)}
     as_long = lambda x: torch.tensor(np.asarray(x), dtype=torch.long, device=dev)  # noqa: E731
     return {
-        "vectors": torch.tensor(embeddings[rows.row.values].astype(np.float32), device=dev),
+        "vectors": _Gathered(embeddings, rows.row.values, dev)
+        if gather
+        else torch.tensor(embeddings[rows.row.values].astype(np.float32), device=dev),
         "features": torch.tensor(((rows[features].values - mean) / std).astype(np.float32), device=dev),
         "alt": as_long(rows.mut_aa.map(aa).values),
         "protein": as_long(rows.protein.map(codes["proteins"]).values),
@@ -295,7 +321,7 @@ def fit(rows: pd.DataFrame, embeddings, features: list[str], settings: dict | No
     codes = tables(rows)
     values = rows[features].values.astype(np.float32)
     mean, std = values.mean(0), values.std(0) + 1e-6
-    data = _tensors(rows, codes, embeddings, features, mean, std, dev)
+    data = _tensors(rows, codes, embeddings, features, mean, std, dev, settings.get("gather", False))
     w = torch.tensor(
         weights(rows, settings["kcal_weight"], settings.get("per_protein", False)).values.astype(np.float32),
         device=dev,

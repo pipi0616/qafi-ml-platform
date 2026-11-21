@@ -1,11 +1,13 @@
 ### Table S2 · Leave-one-protein-out comparison of readout configurations
 
-| What the readout may learn from                |   Proteins |   Held-out proteins |   Folding gap |   Functional gap |   Separation |   Both axes right |
-|:-----------------------------------------------|-----------:|--------------------:|--------------:|-----------------:|-------------:|------------------:|
-| published readout (9 proteins)                 |          9 |                  13 |         0.123 |            0.022 |        0.145 |                 8 |
-| every protein with both readouts (16)          |         16 |                  13 |         0.119 |            0.024 |        0.143 |                 7 |
-| shared variants (13), equal weight per protein |         13 |                  13 |         0.113 |            0.013 |        0.125 |                 7 |
-| paired on shared variants (13)                 |         13 |                  13 |         0.101 |            0.015 |        0.116 |                 7 |
-| shared variants (13) + ProteinGym activity     |         27 |                  13 |         0.087 |            0.022 |        0.109 |                 6 |
+| What the readout may learn from                |   Proteins |   Held-out proteins |   Folding gap |   Functional gap |   Separation |   The two energies' correlation |   Abundance by folding energy |   Function by functional energy |   Both axes right |
+|:-----------------------------------------------|-----------:|--------------------:|--------------:|-----------------:|-------------:|--------------------------------:|------------------------------:|--------------------------------:|------------------:|
+| every protein with both readouts (16)          |         16 |                  13 |         0.119 |            0.027 |        0.146 |                           0.669 |                         0.49  |                           0.213 |                 8 |
+| published readout (9 proteins)                 |          9 |                  13 |         0.123 |            0.021 |        0.143 |                           0.591 |                         0.462 |                           0.21  |                 8 |
+| shared variants (13), equal weight per protein |         13 |                  13 |         0.114 |            0.013 |        0.127 |                           0.611 |                         0.482 |                           0.199 |                 7 |
+| every protein the model trains on (569)        |        569 |                  13 |         0.067 |            0.046 |        0.113 |                           0.813 |                         0.502 |                           0.227 |                10 |
+| paired on shared variants (13)                 |         13 |                  13 |         0.099 |            0.014 |        0.113 |                           0.643 |                         0.482 |                           0.2   |                 7 |
+| shared variants (13) + ProteinGym activity     |         27 |                  13 |         0.086 |            0.023 |        0.109 |                           0.668 |                         0.471 |                           0.221 |                 6 |
+| shared variants (13) + abundance-only (312)    |        325 |                  13 |         0.053 |            0.01  |        0.063 |                           0.829 |                         0.502 |                           0.188 |                 7 |
 
-Chosen on training proteins only; the locked test set is never used to select a configuration.
+Chosen on training proteins only; the locked test set is never used to select a configuration. Each number is a mean over the held-out proteins. The gap columns ask whether each energy tracks its own measurement better than the other energy does; the correlation column asks whether the two energies are distinct quantities at all, which is what separates the configurations and what the separation columns do not.

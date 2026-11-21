@@ -276,3 +276,36 @@ def test_stack_routes_a_proteingym_activity_assay_to_the_functional_energy():
 
     assert without[without.dataset != "tsuboyama_2023_kcal"].kind.iloc[0] == energy.STABILITY_SCORE
     assert with_type[with_type.dataset != "tsuboyama_2023_kcal"].kind.iloc[0] == energy.ACTIVITY
+
+
+def test_gathering_embeddings_per_batch_changes_no_number():
+    """The memory-frugal path must be the same fit, not a different one.
+
+    One cross-validation arm puts every protein in the training table into the readout, which is about a
+    million rows and several gigabytes of residue vectors; the process is killed rather than slowed. The
+    frugal path indexes the shared matrix per batch instead. It is only worth having if it is numerically
+    the same fit, so this pins that: same seed, same rows, same parameters out.
+    """
+    import numpy as np
+    import torch
+
+    from qafi_core import energy
+
+    rng = np.random.default_rng(0)
+    embeddings = rng.standard_normal((40, 8)).astype(np.float32)
+    rows = pd.DataFrame(
+        {
+            "row": rng.integers(0, 40, 300),
+            "mut_aa": rng.choice(list(energy.AMINO_ACIDS), 300),
+            "protein": rng.choice(["P1", "P2"], 300),
+            "dataset": rng.choice(["d1", "d2"], 300),
+            "kind": rng.choice([energy.ABUNDANCE, energy.ACTIVITY], 300),
+            "label": rng.standard_normal(300).astype(np.float32),
+            "rsa": rng.random(300).astype(np.float32),
+        }
+    )
+    settings = {"epochs": 1, "batch": 64, "hidden": 8}
+    plain, _, _ = energy.fit(rows, embeddings, ["rsa"], settings=settings, seed=7)
+    frugal, _, _ = energy.fit(rows, embeddings, ["rsa"], settings={**settings, "gather": True}, seed=7)
+    for a, b in zip(plain.parameters(), frugal.parameters(), strict=True):
+        assert torch.allclose(a, b, atol=1e-6)

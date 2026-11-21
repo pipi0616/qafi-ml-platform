@@ -66,7 +66,7 @@
   "section": "dataset"
  },
  "cv_configurations": {
-  "value": 5.0,
+  "value": 7.0,
   "route": "computed",
   "source": "readout configurations compared",
   "section": "configurations"
@@ -78,31 +78,31 @@
   "section": "configurations"
  },
  "cv_published_separation": {
-  "value": 0.144849,
+  "value": 0.143397,
   "route": "computed",
   "source": "mean separation on a held-out protein, published readout",
   "section": "configurations"
  },
  "cv_best_alternative_difference": {
-  "value": -0.002127,
+  "value": 0.002275,
   "route": "computed",
   "source": "how much the closest alternative configuration differs from it",
   "section": "configurations"
  },
  "cv_best_alternative_p": {
-  "value": 1.0,
+  "value": 0.946045,
   "route": "computed",
   "source": "paired Wilcoxon over the same held-out proteins",
   "section": "configurations"
  },
  "cv_mean_gap_fold": {
-  "value": 0.123066,
+  "value": 0.122747,
   "route": "computed",
   "source": "mean folding-axis gap on a held-out protein, published readout",
   "section": "configurations"
  },
  "cv_mean_gap_func": {
-  "value": 0.021783,
+  "value": 0.020649,
   "route": "computed",
   "source": "the functional-axis gap, which is the smaller half",
   "section": "configurations"
@@ -131,6 +131,66 @@
   "source": "held-out proteins whose functional axis points the right way",
   "section": "configurations"
  },
+ "cv_collinearity_published": {
+  "value": 0.591259,
+  "route": "computed",
+  "source": "how correlated the two energies are on a held-out training protein, readout as published",
+  "section": "configurations"
+ },
+ "cv_collinearity_everything": {
+  "value": 0.813244,
+  "route": "computed",
+  "source": "the same, with every protein in the training table allowed into the readout",
+  "section": "configurations"
+ },
+ "cv_collinearity_everything_p": {
+  "value": 0.000244,
+  "route": "computed",
+  "source": "paired over the held-out proteins: the collapse is not a KRAS accident",
+  "section": "configurations"
+ },
+ "cv_separation_everything": {
+  "value": 0.113159,
+  "route": "computed",
+  "source": "and what that configuration separates, which is barely worse",
+  "section": "configurations"
+ },
+ "cv_separation_everything_p": {
+  "value": 0.273438,
+  "route": "computed",
+  "source": "paired over the same proteins: the separation difference is not significant",
+  "section": "configurations"
+ },
+ "cv_proteins_everything": {
+  "value": 569.0,
+  "route": "computed",
+  "source": "proteins that configuration lets into the readout",
+  "section": "configurations"
+ },
+ "cv_abundance_only_proteins": {
+  "value": 312.0,
+  "route": "computed",
+  "source": "abundance-only proteins the second new arm adds to the paired thirteen",
+  "section": "configurations"
+ },
+ "cv_collinearity_abundance_only": {
+  "value": 0.828775,
+  "route": "computed",
+  "source": "adding them collapses the two energies further still",
+  "section": "configurations"
+ },
+ "cv_separation_abundance_only": {
+  "value": 0.06269,
+  "route": "computed",
+  "source": "and costs the most separation of any configuration tried",
+  "section": "configurations"
+ },
+ "cv_separation_abundance_only_p": {
+  "value": 0.006104,
+  "route": "computed",
+  "source": "paired over the held-out proteins, and this one is significant",
+  "section": "configurations"
+ },
  "cv_both_axes_right": {
   "value": 8.0,
   "route": "computed",
@@ -138,13 +198,13 @@
   "section": "configurations"
  },
  "cv_protein_spread": {
-  "value": 0.112824,
+  "value": 0.11065,
   "route": "computed",
   "source": "standard deviation of separation between proteins, one configuration",
   "section": "configurations"
  },
  "cv_configuration_spread": {
-  "value": 0.035921,
+  "value": 0.082981,
   "route": "computed",
   "source": "spread between the configurations' means, for comparison",
   "section": "configurations"
@@ -525,6 +585,12 @@
   "value": 0.744,
   "route": "notebook",
   "source": "14a_stability_kcal.ipynb · our decontaminated model, RMSE in kcal/mol · printed as: 2  我们的（干净版，218 个结构域）     0.681    0.711            0.759  0.744",
+  "section": "stability"
+ },
+ "stability_ours_comparable_rmse": {
+  "value": 0.736,
+  "route": "notebook",
+  "source": "14a_stability_kcal.ipynb · our comparably trained model, RMSE in kcal/mol · printed as: 1  我们的（可比版，270 个结构域）     0.691    0.723            0.764  0.736",
   "section": "stability"
  },
  "stability_ours_comparable_median": {
@@ -1008,13 +1074,13 @@
   "section": "published"
  },
  "claims_total": {
-  "value": 172,
+  "value": 183,
   "route": "computed",
   "source": "numbers the manuscript's registry holds",
   "section": "provenance"
  },
  "claims_computed": {
-  "value": 149,
+  "value": 159,
   "route": "computed",
   "source": "recomputed from stored artefacts on every rebuild",
   "section": "provenance"
@@ -1026,7 +1092,7 @@
   "section": "provenance"
  },
  "claims_notebook": {
-  "value": 11,
+  "value": 12,
   "route": "computed",
   "source": "parsed from a notebook's recorded output, not re-derived by the tests",
   "section": "provenance"

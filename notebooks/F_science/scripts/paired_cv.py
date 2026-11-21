@@ -72,7 +72,15 @@ def shared_variants(rows: pd.DataFrame) -> dict[str, pd.DataFrame]:
 
 
 def evaluate_fold(models, protein: str, pairs: pd.DataFrame, rows: pd.DataFrame, vectors) -> dict:
-    """The two separation tests on one held-out protein."""
+    """The two separation tests on one held-out protein, and how collinear the two energies are there.
+
+    The separation gaps answer "does each energy track its own measurement better than the other does".
+    They are not the whole question, and a reviewer was right that the paper had been settling the rest
+    of it on KRAS, which is a locked test protein. Two energies that are nearly the same number can
+    still produce a gap; what rules out calling them separate quantities is their correlation with each
+    other, and that is measurable on a held-out *training* protein. So it is recorded per fold, and the
+    argument for restricting the readout no longer has to be made on the exam.
+    """
     query = rows[rows.protein == protein].drop_duplicates(subset=["row", "mut_aa"])
     features = query.set_index(["row", "mut_aa"])
     table = pairs.join(features[energy.FEATURES], on=["row", "mut_aa"]).dropna(subset=energy.FEATURES)
@@ -91,6 +99,9 @@ def evaluate_fold(models, protein: str, pairs: pd.DataFrame, rows: pd.DataFrame,
         "gap_fold": gap_fold,
         "gap_func": gap_func,
         "separation": gap_fold + gap_func,
+        "energies_correlation": rho(table.predicted_fold, table.predicted_func),
+        "abundance_by_folding": rho(table[energy.ABUNDANCE], table.predicted_fold),
+        "function_by_functional": rho(table.function, table.predicted_func),
     }
 
 
@@ -144,7 +155,12 @@ def main() -> None:
             vectors,
             {"per_protein": True},
         ),
-        f"every protein the model trains on ({len(everything)})": (everything, rows, vectors, {}),
+        f"every protein the model trains on ({len(everything)})": (
+            everything,
+            rows,
+            vectors,
+            {"gather": True},
+        ),
         f"shared variants ({len(truly_paired)}) + abundance-only ({len(abundance_only)})": (
             with_abundance_only,
             rows,
@@ -160,6 +176,12 @@ def main() -> None:
     done_folds = pd.read_parquet(fold_path) if fold_path.exists() else pd.DataFrame()
     done_summary = pd.read_parquet(summary_path) if summary_path.exists() else pd.DataFrame()
     finished = set(done_summary.configuration) if not done_summary.empty else set()
+    # A fold frame written before this script reported collinearity cannot be appended to one written
+    # after it: the two would mix definitions in one column. Dropping the old rows is the only safe
+    # resumption, and it is cheap -- each arm takes minutes.
+    if not done_folds.empty and "energies_correlation" not in done_folds.columns:
+        print("the fold frame on disk predates the collinearity columns; rerunning every arm")
+        done_folds, done_summary, finished = pd.DataFrame(), pd.DataFrame(), set()
 
     folds, summary = [], []
     for name, (proteins, frame, matrix, settings) in configurations.items():
@@ -184,6 +206,9 @@ def main() -> None:
                 "mean_gap_fold": table.gap_fold.mean(),
                 "mean_gap_func": table.gap_func.mean(),
                 "mean_separation": table.separation.mean(),
+                "mean_energies_correlation": table.energies_correlation.mean(),
+                "mean_abundance_by_folding": table.abundance_by_folding.mean(),
+                "mean_function_by_functional": table.function_by_functional.mean(),
                 "folds_both_right": int(((table.gap_fold > 0) & (table.gap_func > 0)).sum()),
                 "minutes": (time.time() - started) / 60,
             }

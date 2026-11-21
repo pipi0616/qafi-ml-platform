@@ -11,6 +11,7 @@
 | stability_ours_median              | our decontaminated model, median Spearman per domain     | 14a_stability_kcal.ipynb |     0.759 | 2  我们的（干净版，218 个结构域）     0.681    0.711            0.759  0.744 |
 | stability_ours_spearman            | our decontaminated model, pooled Spearman                | 14a_stability_kcal.ipynb |     0.681 | 2  我们的（干净版，218 个结构域）     0.681    0.711            0.759  0.744 |
 | stability_ours_rmse                | our decontaminated model, RMSE in kcal/mol               | 14a_stability_kcal.ipynb |     0.744 | 2  我们的（干净版，218 个结构域）     0.681    0.711            0.759  0.744 |
+| stability_ours_comparable_rmse     | our comparably trained model, RMSE in kcal/mol           | 14a_stability_kcal.ipynb |     0.736 | 1  我们的（可比版，270 个结构域）     0.691    0.723            0.764  0.736 |
 | stability_ours_comparable_median   | our comparably trained model, median Spearman per domain | 14a_stability_kcal.ipynb |     0.764 | 1  我们的（可比版，270 个结构域）     0.691    0.723            0.764  0.736 |
 | stability_ours_comparable_spearman | our comparably trained model, pooled Spearman            | 14a_stability_kcal.ipynb |     0.691 | 1  我们的（可比版，270 个结构域）     0.691    0.723            0.764  0.736 |
 

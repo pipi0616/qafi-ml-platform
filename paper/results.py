@@ -202,6 +202,18 @@ def dataset_claims() -> dict:
     }
 
 
+def _arm(folds: pd.DataFrame, prefix: str) -> pd.DataFrame:
+    """One cross-validation arm's folds, found by a prefix of its self-describing name."""
+    return folds[folds.configuration.str.contains(prefix, regex=False)]
+
+
+def _paired_p(folds: pd.DataFrame, base: str, prefix: str, column: str) -> float:
+    """Wilcoxon over the held-out proteins, comparing an arm with the published readout on one column."""
+    wide = folds.pivot_table(index="protein", columns="configuration", values=column)
+    rival = next(c for c in wide.columns if prefix in c)
+    return float(stats.wilcoxon(wide[rival] - wide[base]).pvalue)
+
+
 def configuration_claims() -> dict:
     """What changing the readout's training proteins does, chosen on training proteins only."""
     summary_path = PAIRED / "cv_configurations.parquet"
@@ -272,6 +284,68 @@ def configuration_claims() -> dict:
             int((published_folds.gap_func > 0).sum()),
             "computed",
             "held-out proteins whose functional axis points the right way",
+        ),
+        # The design choice this paper rests on used to be argued from KRAS, a locked test protein. These
+        # are the same quantities measured on held-out *training* proteins, which is where the argument
+        # belongs, plus the two arms a reviewer asked for.
+        "cv_collinearity_published": (
+            float(published_folds.energies_correlation.mean()),
+            "computed",
+            "how correlated the two energies are on a held-out training protein, readout as published",
+        ),
+        "cv_collinearity_everything": (
+            float(_arm(folds, "every protein the model").energies_correlation.mean()),
+            "computed",
+            "the same, with every protein in the training table allowed into the readout",
+        ),
+        "cv_collinearity_everything_p": (
+            float(_paired_p(folds, base, "every protein the model", "energies_correlation")),
+            "computed",
+            "paired over the held-out proteins: the collapse is not a KRAS accident",
+        ),
+        "cv_separation_everything": (
+            float(_arm(folds, "every protein the model").separation.mean()),
+            "computed",
+            "and what that configuration separates, which is barely worse",
+        ),
+        "cv_separation_everything_p": (
+            float(_paired_p(folds, base, "every protein the model", "separation")),
+            "computed",
+            "paired over the same proteins: the separation difference is not significant",
+        ),
+        "cv_proteins_everything": (
+            int(
+                summary.set_index("configuration")
+                .filter(like="every protein the model", axis=0)
+                .proteins_in_readout.iloc[0]
+            ),
+            "computed",
+            "proteins that configuration lets into the readout",
+        ),
+        "cv_abundance_only_proteins": (
+            int(
+                summary.set_index("configuration")
+                .filter(like="abundance-only", axis=0)
+                .proteins_in_readout.iloc[0]
+            )
+            - 13,
+            "computed",
+            "abundance-only proteins the second new arm adds to the paired thirteen",
+        ),
+        "cv_collinearity_abundance_only": (
+            float(_arm(folds, "abundance-only").energies_correlation.mean()),
+            "computed",
+            "adding them collapses the two energies further still",
+        ),
+        "cv_separation_abundance_only": (
+            float(_arm(folds, "abundance-only").separation.mean()),
+            "computed",
+            "and costs the most separation of any configuration tried",
+        ),
+        "cv_separation_abundance_only_p": (
+            float(_paired_p(folds, base, "abundance-only", "separation")),
+            "computed",
+            "paired over the held-out proteins, and this one is significant",
         ),
         "cv_both_axes_right": (
             int(summary.set_index("configuration").loc[base, "folds_both_right"]),
@@ -674,6 +748,12 @@ def stability_claims() -> dict:
             r"我们的（干净版，218 个结构域）" + row,
             group=4,
             says="our decontaminated model, RMSE in kcal/mol",
+        ),
+        "stability_ours_comparable_rmse": from_notebook(
+            mega,
+            r"我们的（可比版，270 个结构域）" + row,
+            group=4,
+            says="our comparably trained model, RMSE in kcal/mol",
         ),
         "stability_ours_comparable_median": from_notebook(
             mega,

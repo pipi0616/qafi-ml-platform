@@ -55,6 +55,9 @@ def configurations() -> None:
             "mean_gap_fold": "Folding gap",
             "mean_gap_func": "Functional gap",
             "mean_separation": "Separation",
+            "mean_energies_correlation": "The two energies' correlation",
+            "mean_abundance_by_folding": "Abundance by folding energy",
+            "mean_function_by_functional": "Function by functional energy",
             "folds_both_right": "Both axes right",
         }
     )
@@ -62,7 +65,11 @@ def configurations() -> None:
         "s2_configurations",
         "Table S2 · Leave-one-protein-out comparison of readout configurations",
         frame.drop(columns=["minutes"]).round(3),
-        "Chosen on training proteins only; the locked test set is never used to select a configuration.",
+        "Chosen on training proteins only; the locked test set is never used to select a configuration. "
+        "Each number is a mean over the held-out proteins. The gap columns ask whether each energy tracks "
+        "its own measurement better than the other energy does; the correlation column asks whether the "
+        "two energies are distinct quantities at all, which is what separates the configurations and what "
+        "the separation columns do not.",
     )
 
 

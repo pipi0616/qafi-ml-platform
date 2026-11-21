@@ -31,7 +31,10 @@ import results  # noqa: E402
 
 OUT = Path("data/mavedb_paired")
 MIN_SHARED = 500
-BASELINE = "published 9"
+# The configuration the model ships with. Its label carries its own protein count, so this is the
+# prefix rather than the whole name -- an earlier version compared against the whole name and silently
+# never matched, which is why the row was not highlighted.
+BASELINE = "published readout"
 
 
 def funnel_counts() -> list[tuple[str, int]]:
@@ -63,7 +66,10 @@ def panel_funnel(ax) -> None:
     steps = funnel_counts()
     y = np.arange(len(steps))[::-1]
     values = [count for _, count in steps]
-    colours = [style.NEUTRAL] * 3 + [style.FUNCTIONAL, style.FOLDING, style.COMPETITOR]
+    # One highlight, on the step the rest of the paper depends on. The earlier version coloured four
+    # steps differently with nothing to decode, and its list was one shorter than the funnel.
+    highlight = next(i for i, (label, _) in enumerate(steps) if "anywhere" in label)
+    colours = [style.FOLDING if i == highlight else style.NEUTRAL for i in range(len(steps))]
     ax.barh(y, values, color=colours, height=0.62)
     for yi, (_, count) in zip(y, steps, strict=True):
         ax.text(count * 1.25, yi, f"{count:,}", fontsize=7.5, color=style.INK, va="center")
@@ -140,40 +146,82 @@ def panel_shared(ax) -> None:
 
 
 def panel_configurations(ax) -> None:
+    """What distinguishes the readout configurations, which is not the separation they achieve.
+
+    The panel used to show separation alone, and separation does not tell the configurations apart: the
+    top two are within 0.003 of each other and swap places between runs. What tells them apart is
+    whether the two energies remain two quantities, so both are drawn -- the correlation between the
+    predicted energies on the left, where lower is better, and the separation on the right.
+    """
     folds = pd.read_parquet(OUT / "cv_folds.parquet")
-    order = folds.groupby("configuration").separation.mean().sort_values().index.tolist()
+    order = folds.groupby("configuration").energies_correlation.mean().sort_values().index.tolist()
     rng = np.random.default_rng(0)
-    for y, configuration in enumerate(order):
-        values = folds.loc[folds.configuration == configuration, "separation"].values
-        colour = style.COMPETITOR if configuration == BASELINE else style.NEUTRAL
-        ax.scatter(
-            values,
-            np.full(len(values), y) + rng.uniform(-0.14, 0.14, len(values)),
-            s=16,
-            facecolor=colour,
-            edgecolor="none",
-            alpha=0.8,
-            zorder=3,
-        )
-        mean = values.mean()
-        ax.plot([mean, mean], [y - 0.3, y + 0.3], color=style.INK, linewidth=1.8, zorder=4)
-        ax.text(0.56, y, f"{mean:.3f}", fontsize=7.5, color=style.INK, va="center")
+    for column, offset, colour, label in [
+        ("energies_correlation", 0.0, style.FUNCTIONAL, "the two energies' correlation"),
+        ("separation", 0.0, style.FOLDING, "separation on the held-out protein"),
+    ]:
+        for y, configuration in enumerate(order):
+            values = folds.loc[folds.configuration == configuration, column].values
+            ax.scatter(
+                values,
+                np.full(len(values), y) + offset + rng.uniform(-0.13, 0.13, len(values)),
+                s=13,
+                facecolor=colour,
+                edgecolor="none",
+                alpha=0.65,
+                zorder=3,
+                label=label if y == 0 else None,
+            )
+            mean = values.mean()
+            ax.plot([mean, mean], [y + offset - 0.3, y + offset + 0.3], color=colour, linewidth=2.0, zorder=4)
+    short = {
+        "published readout": "the 9 paired proteins used",
+        "every protein with both readouts": "all 16 with both readouts",
+        "shared variants (13), equal weight": "the 13, equal weight each",
+        "paired on shared variants": "the 13 sharing ≥500 variants",
+        "shared variants (13) + ProteinGym": "the 13 + ProteinGym activity",
+        "every protein the model trains on": "all 569 training proteins",
+        "shared variants (13) + abundance-only": "the 13 + 312 abundance-only",
+    }
+
+    def label(name: str) -> str:
+        for prefix, short_name in short.items():
+            if name.startswith(prefix):
+                return short_name
+        raise SystemExit(f"no short label for the configuration {name!r}")
+
+    chosen = next((y for y, name in enumerate(order) if name.startswith(BASELINE)), None)
+    if chosen is None:
+        raise SystemExit(f"no configuration starts with {BASELINE!r}; the panel cannot mark the chosen row")
+    ax.axhspan(chosen - 0.44, chosen + 0.44, color=style.GRID, alpha=0.5, zorder=0)
+
     ax.axvline(0, color=style.MUTED, linewidth=0.8)
     ax.set_yticks(range(len(order)))
-    ax.set_yticklabels([c.replace(" + ", "\n+ ") for c in order])
-    ax.set_xlim(-0.09, 0.68)
+    ax.set_yticklabels([label(c) for c in order])
+    ax.set_xlim(-0.09, 1.0)
+    ax.set_ylim(-0.7, len(order) - 0.3)
     ax.set_xlabel(
-        "separation on a held-out protein (folding gap + functional gap);"
-        f"\nbar: mean over {folds.protein.nunique()} proteins"
+        "bars: mean over "
+        f"{folds.protein.nunique()} held-out proteins — low correlation is good, high separation is good"
     )
-    ax.set_title("No configuration separates better than the one used here", loc="left")
+    ax.set_title("What tells the configurations apart is collinearity, not separation", loc="left", pad=22)
+    ax.legend(
+        frameon=False,
+        fontsize=7,
+        handletextpad=0.3,
+        ncol=2,
+        loc="lower left",
+        bbox_to_anchor=(0.0, 1.0),
+        borderaxespad=0.0,
+        columnspacing=1.4,
+    )
     style.frame(ax)
 
 
 def main() -> None:
     style.use()
-    fig = plt.figure(figsize=(style.DOUBLE_COLUMN, 6.4))
-    grid = fig.add_gridspec(3, 1, height_ratios=[0.75, 1.5, 0.95], hspace=1.0)
+    fig = plt.figure(figsize=(style.DOUBLE_COLUMN, 7.4))
+    grid = fig.add_gridspec(3, 1, height_ratios=[0.72, 1.35, 1.25], hspace=0.95)
     axes = [fig.add_subplot(grid[i, 0]) for i in range(3)]
     panel_funnel(axes[0])
     panel_shared(axes[1])
