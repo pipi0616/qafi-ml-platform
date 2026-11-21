@@ -19,6 +19,7 @@ sys.path.insert(0, "src")
 sys.path.insert(0, str(Path(__file__).parent))
 
 from paired_train import OUT, SEEDS, evaluate_paired_test, training_frame  # noqa: E402
+
 from qafi_core import energy, validation  # noqa: E402
 
 CRX = "O43186"
@@ -26,9 +27,10 @@ CRX = "O43186"
 
 def main() -> None:
     sequences = pd.read_parquet("data/models/train_sequences.parquet").set_index("uniprot_id").sequence
-    crx = sequences.get(CRX) or pd.read_parquet("data/models/proteome_sequences.parquet").set_index(
-        "uniprot_id"
-    ).sequence[CRX]
+    crx = (
+        sequences.get(CRX)
+        or pd.read_parquet("data/models/proteome_sequences.parquet").set_index("uniprot_id").sequence[CRX]
+    )
 
     rows, vectors, titles, published, added = training_frame()
     trained_on = sorted(set(rows.protein))
@@ -40,8 +42,14 @@ def main() -> None:
     readout_proteins = sorted(set(rows[(rows.kind != energy.DDG)].protein) & set(published))
     print(f"CRX has {len(relatives)} relatives among the {len(trained_on)} proteins the model trains on:")
     print("  " + ", ".join(relatives))
-    print(f"of which in the {len(readout_proteins)} paired proteins that fit the readout: "
-          f"{sorted(set(relatives) & set(readout_proteins)) or 'none'}")
+    print(
+        f"of which in the {len(readout_proteins)} paired proteins that fit the readout: "
+        f"{sorted(set(relatives) & set(readout_proteins)) or 'none'}"
+    )
+
+    pd.DataFrame(
+        {"protein": relatives, "in_the_fit": [name in readout_proteins for name in relatives]}
+    ).to_parquet(OUT / "crx_relatives.parquet", index=False)
 
     out = []
     for name, dropped in [("as published", []), ("CRX relatives held out", relatives)]:

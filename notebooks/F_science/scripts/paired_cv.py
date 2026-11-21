@@ -141,7 +141,15 @@ def main() -> None:
     print(f"\nproteins measured by an abundance assay and nothing else: {len(abundance_only)}")
     configurations = {
         f"published readout ({len(published)} proteins)": (published, rows, vectors, {}),
-        f"every protein with both readouts ({len(both_readouts)})": (both_readouts, rows, vectors, {}),
+        # Named for what it is. Three of the seven proteins this adds -- SRC, RAF1 and KCNH2 -- do not
+        # meet the >=500 shared-variant rule stated above, SRC sharing no variant at all, so this arm
+        # is not "the paired proteins plus the rest"; the arm below is.
+        f"two assays attached, shared variants or not ({len(both_readouts)})": (
+            both_readouts,
+            rows,
+            vectors,
+            {},
+        ),
         f"paired on shared variants ({len(truly_paired)})": (truly_paired, rows, vectors, {}),
         f"shared variants ({len(truly_paired)}) + ProteinGym activity": (
             truly_paired + pg_proteins,

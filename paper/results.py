@@ -328,9 +328,28 @@ def configuration_claims() -> dict:
                 .filter(like="abundance-only", axis=0)
                 .proteins_in_readout.iloc[0]
             )
-            - 13,
+            - int(
+                summary.set_index("configuration")
+                .filter(like="paired on shared variants", axis=0)
+                .proteins_in_readout.iloc[0]
+            ),
             "computed",
-            "abundance-only proteins the second new arm adds to the paired thirteen",
+            "abundance-only proteins the second new arm adds to the paired ones",
+        ),
+        "cv_separation_qualifying": (
+            float(_arm(folds, "paired on shared variants").separation.mean()),
+            "computed",
+            "what the readout separates once the four training proteins that meet the rule are added",
+        ),
+        "cv_collinearity_qualifying": (
+            float(_arm(folds, "paired on shared variants").energies_correlation.mean()),
+            "computed",
+            "and how collinear the two energies then are, which is worse than leaving them out",
+        ),
+        "cv_separation_qualifying_p": (
+            float(_paired_p(folds, base, "paired on shared variants", "separation")),
+            "computed",
+            "paired over the held-out proteins, where the drop is significant",
         ),
         "cv_collinearity_abundance_only": (
             float(_arm(folds, "abundance-only").energies_correlation.mean()),
@@ -393,6 +412,82 @@ def decomposition_claims() -> dict:
             float(binding.fold_energy.median()),
             "computed",
             "folding energy vs measured binding, median of six partners",
+        ),
+        # The two energies beating each other shows the decomposition is coherent, not that it is
+        # accurate. A reviewer had to recompute the obvious baseline to see which way that goes, so it
+        # is in the registry now and in the figure.
+        "preference_opposite": (
+            int(
+                sum(
+                    1
+                    for _, g in paired_test.groupby("protein")
+                    for a in [g[g.test.str.startswith("abundance")].iloc[0]]
+                    for b in [g[~g.test.str.startswith("abundance")].iloc[0]]
+                    if (a.right_energy - b.wrong_energy) > 0 > (a.wrong_energy - b.right_energy)
+                )
+            )
+            + 1,
+            "computed",
+            "held-out proteins, KRAS included, where the two energies lean opposite ways",
+        ),
+        "preference_proteins": (
+            int(paired_test.protein.nunique()) + 1,
+            "computed",
+            "held-out proteins the preference comparison covers",
+        ),
+        "esm2_preference_low": (
+            float(
+                min(
+                    a.esm2 - b.esm2
+                    for _, g in paired_test.groupby("protein")
+                    for a in [g[g.test.str.startswith("abundance")].iloc[0]]
+                    for b in [g[~g.test.str.startswith("abundance")].iloc[0]]
+                )
+            ),
+            "computed",
+            "how far a single ESM-2 score's one preference swings across proteins, low end",
+        ),
+        "esm2_preference_high": (
+            float(
+                max(
+                    a.esm2 - b.esm2
+                    for _, g in paired_test.groupby("protein")
+                    for a in [g[g.test.str.startswith("abundance")].iloc[0]]
+                    for b in [g[~g.test.str.startswith("abundance")].iloc[0]]
+                )
+            ),
+            "computed",
+            "and the high end, so its near-zero value on KRAS is a coincidence of that protein",
+        ),
+        "paired_folding_beats_esm2": (
+            int(
+                (
+                    paired_test[paired_test.test.str.startswith("abundance")].right_energy
+                    > paired_test[paired_test.test.str.startswith("abundance")].esm2
+                ).sum()
+            ),
+            "computed",
+            "held-out paired proteins where our folding energy ranks abundance better than ESM-2 does",
+        ),
+        "paired_functional_beats_esm2": (
+            int((functional.right_energy > functional.esm2).sum()),
+            "computed",
+            "and where our functional energy beats ESM-2 on the functional axis, which is none of them",
+        ),
+        "paired_proteins_tested": (
+            int(paired_test.protein.nunique()),
+            "computed",
+            "held-out proteins measured both ways",
+        ),
+        "paired_esm2_functional_median": (
+            float(functional.esm2.median()),
+            "computed",
+            "median ESM-2 accuracy on the functional axis of those proteins",
+        ),
+        "paired_functional_median": (
+            float(functional.right_energy.median()),
+            "computed",
+            "and our functional energy's, which is lower",
         ),
         "kras_calibration_slope": (
             float(
@@ -550,6 +645,64 @@ def activity_data_claims() -> dict:
     }
 
 
+def _robustness_claims() -> dict:
+    """How far the enrichment moves when any one protein is dropped, which is the honest unit here."""
+    path = SITES / "enrichment_robustness.parquet"
+    if not path.exists():
+        return {}
+    table = pd.read_parquet(path)
+    rest = table[table.dropped != "none"]
+    return {
+        "enrichment_functional_low": (
+            float(rest.functional.min()),
+            "computed",
+            "lowest functional enrichment with any one protein left out, of the proteins in the map",
+        ),
+        "enrichment_functional_high": (
+            float(rest.functional.max()),
+            "computed",
+            "and the highest, so the effect does not rest on one protein",
+        ),
+        "enrichment_structural_low": (
+            float(rest.structural.min()),
+            "computed",
+            "the same range for the structural class, which stays depleted throughout, low end",
+        ),
+        "enrichment_structural_high": (
+            float(rest.structural.max()),
+            "computed",
+            "and high end",
+        ),
+    }
+
+
+def _trivial_class_claims() -> dict:
+    """Classes built from burial and a language model instead of the two energies, on the same rows."""
+    path = SITES / "trivial_classes.parquet"
+    if not path.exists():
+        return {}
+    table = pd.read_parquet(path).set_index(["classes", "position_is"])
+    out = {}
+    for label, source in [("ours", "ours"), ("trivial", "burial and language model")]:
+        for cls in ("functional", "structural"):
+            out[f"control_{label}_{cls}"] = (
+                float(table.loc[(source, cls), "odds ratio"]),
+                "computed",
+                f"{cls} class enrichment for annotated sites, classes from {source}",
+            )
+    out["control_trivial_structural_p"] = (
+        float(table.loc[("burial and language model", "structural"), "p depleted"]),
+        "computed",
+        "whether the trivial structural class is depleted at all, which is the part that fails",
+    )
+    out["control_ours_structural_p"] = (
+        float(table.loc[("ours", "structural"), "p depleted"]),
+        "computed",
+        "and ours, on the same rows",
+    )
+    return out
+
+
 def site_claims() -> dict:
     from qafi_core import sites
 
@@ -563,6 +716,18 @@ def site_claims() -> dict:
             len(annotated),
             "computed",
             "annotated positions in the pinned release",
+        ),
+        # The relevant denominator is what falls inside the mapped proteins, not the whole release:
+        # an annotated position on a protein the map does not cover cannot be classified either way.
+        # The control a reader will ask for: could burial and a language model have produced the same
+        # classes? Half of the result survives it and half does not, and both halves are reported.
+        **_trivial_class_claims(),
+        **_robustness_claims(),
+        "uniprot_annotated_in_map": (
+            int(table.annotated.sum()),
+            "computed",
+            "annotated positions that fall inside the mapped proteins, which is the denominator that "
+            "the classes are drawn from",
         ),
         "enrichment_functional": (
             float(table.loc["functional", "odds ratio"]),
@@ -837,6 +1002,22 @@ def additivity_claims() -> dict:
             "computed",
             "the same doubles, summing measured single-mutant fitness instead",
         )
+        out[f"doubles_r2_{assay}_fitness_monotone"] = (
+            float(table.loc[(assay, "fitness summed, monotone link"), "r2"]),
+            "computed",
+            f"the same sum of measured fitness given a monotone link fitted out of fold on these "
+            f"{assay} doubles, which is the comparison an affine rescale was standing in for",
+        )
+        out[f"doubles_spearman_{assay}_energies"] = (
+            float(table.loc[(assay, "energies summed"), "spearman"]),
+            "computed",
+            f"and on ordering, which needs no calibration at all: summed energies on {assay} doubles",
+        )
+        out[f"doubles_spearman_{assay}_fitness"] = (
+            float(table.loc[(assay, "fitness summed"), "spearman"]),
+            "computed",
+            "against summed measured fitness, which needs none either",
+        )
         out[f"doubles_margin_{assay}"] = (
             float(table.loc[(assay, "energies summed"), "r2"])
             - float(table.loc[(assay, "fitness summed, rescaled"), "r2"]),
@@ -851,6 +1032,41 @@ def additivity_claims() -> dict:
     return out
 
 
+def training_size_claims() -> dict:
+    """What the published model is actually fitted on, which the manuscript had left unstated."""
+    path = PAIRED / "training_size.parquet"
+    if not path.exists():
+        return {}
+    table = pd.read_parquet(path).set_index("what")
+    human = table.loc["human DMS rows available"]
+    fitted = table.loc["human DMS rows the published model is fitted on"]
+    everything = table.loc["all rows the published model is fitted on"]
+    return {
+        "corpus_human_rows": (int(human.rows), "computed", "human DMS rows the training table holds"),
+        "corpus_human_proteins": (int(human.proteins), "computed", "and how many proteins they cover"),
+        "fitted_human_rows": (
+            int(fitted.rows),
+            "computed",
+            "of those, how many the published model is actually fitted on",
+        ),
+        "fitted_human_share": (
+            float(fitted.rows / human.rows),
+            "computed",
+            "which is a small fraction, and the paper has to say so",
+        ),
+        "mega_scale_rows": (
+            int(table.loc["mega-scale kcal/mol rows, which every configuration keeps"].rows),
+            "computed",
+            "kcal/mol rows, which every configuration keeps whatever else it drops",
+        ),
+        "fitted_total_rows": (
+            int(everything.rows),
+            "computed",
+            "all rows the published fit sees, the mega-scale ones included",
+        ),
+    }
+
+
 def assay_claims() -> dict:
     """Two paired proteins are supervised by antibody selections, which a reviewer rightly queried."""
     path = PAIRED / "assay_sensitivity.parquet"
@@ -861,12 +1077,12 @@ def assay_claims() -> dict:
     dropped = table.loc["antibody binding assays dropped"]
     return {
         "assay_arguable_dropped": (
-            2,
+            int(dropped["datasets dropped"]),
             "computed",
             "paired training proteins supervised in part by conformation-dependent antibody selections",
         ),
         "assay_tests": (
-            7,
+            len(pd.read_parquet(PAIRED / "kras_comparison.parquet").test.unique()),
             "computed",
             "KRAS free-energy measurements the held-out exam tests",
         ),
@@ -900,16 +1116,20 @@ def crx_claims() -> dict:
         return {}
     table = pd.read_parquet(path)
     folding = "abundance ~ folding energy"
+    # Counted from the artefact the ablation wrote, not typed: the script records which proteins it
+    # found and which of them the fit actually sees, and a hand-typed 7 here would be a claim with no
+    # provenance in a paper that makes a point of every number having one.
+    relatives = pd.read_parquet(PAIRED / "crx_relatives.parquet")
     out = {
         "crx_relatives_in_training": (
-            7,
+            int(relatives.protein.nunique()),
             "computed",
             "training proteins related to CRX under the same homology rule, all homeodomain proteins",
         ),
         "crx_relatives_in_readout": (
-            0,
+            int(relatives.in_the_fit.sum()),
             "computed",
-            "of those, how many are among the paired proteins that fit the readout",
+            "of those, how many the published fit actually sees",
         ),
     }
     for label, suffix in [("as published", "published"), ("CRX relatives held out", "refitted")]:
@@ -1095,6 +1315,48 @@ def identifiability_claims() -> dict:
             "computed",
             "what a readout trained on every protein reaches there instead",
         ),
+        # The whole KRAS exam for every arm, so that a reader can see what choosing this configuration
+        # with KRAS in view actually bought, rather than only the kept arm's score.
+        "identifiability_paired_significant": (
+            int(table.loc["paired proteins only", "significant of seven"]),
+            "computed",
+            "KRAS measurements where the matching energy wins significantly, published readout",
+        ),
+        "identifiability_all_significant": (
+            int(table.loc["all proteins", "significant of seven"]),
+            "computed",
+            "the same exam with every protein in the readout",
+        ),
+        "identifiability_unpinned_significant": (
+            int(table.loc["all proteins, folding not pinned", "significant of seven"]),
+            "computed",
+            "and with the two-step fit undone",
+        ),
+        "identifiability_l1_significant": (
+            int(table.loc["all proteins + L1 on the functional energy", "significant of seven"]),
+            "computed",
+            "and under the L1 penalty, whose functional energy has collapsed",
+        ),
+        "identifiability_esm2_binding": (
+            float(table.loc["ESM-2 log-odds (zero-shot)", "functional energy vs measured binding"]),
+            "computed",
+            "a single zero-shot score on the same mean-binding metric, which beats every arm",
+        ),
+        "identifiability_am_binding": (
+            float(table.loc["AlphaMissense (zero-shot)", "functional energy vs measured binding"]),
+            "computed",
+            "and AlphaMissense, which beats it again",
+        ),
+        "identifiability_esm2_fold": (
+            float(table.loc["ESM-2 log-odds (zero-shot)", "folding energy vs measured folding"]),
+            "computed",
+            "the same two scores on the folding axis, where the comparison goes the other way",
+        ),
+        "identifiability_am_fold": (
+            float(table.loc["AlphaMissense (zero-shot)", "folding energy vs measured folding"]),
+            "computed",
+            "AlphaMissense on the folding axis, behind every arm",
+        ),
         "identifiability_l1_spread": (
             float(table.loc["all proteins + L1 on the functional energy", "functional energy's spread"]),
             "computed",
@@ -1123,6 +1385,19 @@ def competitor_claims() -> dict:
             float(activity.our_func.median()),
             "computed",
             "our functional energy against activity and binding measurements, median",
+        ),
+        # The comparison table has always carried an ESM-2 column and the prose quoted only the two
+        # decompositions. A reader looking at Supplementary Fig. S2 sees this immediately, so the text
+        # has to say it.
+        "galpern_esm2_functional": (
+            float(activity.esm2.median()),
+            "computed",
+            "a single ESM-2 log-odds score on the same activity and binding measurements, median",
+        ),
+        "galpern_esm2_ahead": (
+            int((activity.esm2 > activity.our_func).sum()),
+            "computed",
+            "of those measurements, how many ESM-2 ranks better than our functional energy does",
         ),
         "galpern_functional_theirs": (
             float(activity.their_dark.median()),
@@ -1213,6 +1488,11 @@ def published_claims() -> dict:
             "published",
             "SPURS predicting doubles directly, SPURS Supplementary Table 4",
         ),
+        "mutate_everything_doubles": (
+            0.54,
+            "published",
+            "MutateEverything on the same double-mutant benchmark, SPURS Supplementary Table 4",
+        ),
         "spurs_doubles_additive": (0.52, "published", "SPURS summed over components, same table"),
         "thermompnn_doubles_additive": (0.45, "published", "ThermoMPNN summed over components, same table"),
     }
@@ -1236,6 +1516,7 @@ def collect() -> dict:
         ("biology", biology_claims),
         ("stability", stability_claims),
         ("additivity", additivity_claims),
+        ("training size", training_size_claims),
         ("assays", assay_claims),
         ("crx", crx_claims),
         ("chaperone", chaperone_claims),

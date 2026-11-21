@@ -176,7 +176,7 @@ def panel_configurations(ax) -> None:
             ax.plot([mean, mean], [y + offset - 0.3, y + offset + 0.3], color=colour, linewidth=2.0, zorder=4)
     short = {
         "published readout": "the 9 paired proteins used",
-        "every protein with both readouts": "all 16 with both readouts",
+        "two assays attached, shared variants or not": "the 9 + 7 with two assays",
         "shared variants (13), equal weight": "the 13, equal weight each",
         "paired on shared variants": "the 13 sharing ≥500 variants",
         "shared variants (13) + ProteinGym": "the 13 + ProteinGym activity",

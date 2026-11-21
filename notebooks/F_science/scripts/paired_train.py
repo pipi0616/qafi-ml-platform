@@ -260,7 +260,13 @@ def evaluate_paired_test(name: str, models, titles: dict) -> pd.DataFrame:
 def paired_rows(
     name: str, gene: str, table: pd.DataFrame, abundance_title: str, activity_title: str
 ) -> list[dict]:
-    """Two tests on one protein, over the variants its two assays share."""
+    """Two tests on one protein, over the variants its two assays share.
+
+    Each row also carries what a single zero-shot ESM-2 log-odds score achieves on the same variants.
+    The two energies beating each other says the decomposition is internally coherent; it says nothing
+    about whether either is worth using, and a reviewer should not have to recompute the obvious
+    baseline to find out.
+    """
     keys = ["uniprot_position", "alt_aa"]
     both = table[table.title == abundance_title].merge(
         table[table.title == activity_title][keys + ["label"]], on=keys, suffixes=("_abundance", "_activity")
@@ -284,6 +290,10 @@ def paired_rows(
                 "positions": both.uniprot_position.nunique(),
                 "right_energy": rho(both[measured], both[right]),
                 "wrong_energy": rho(both[measured], both[wrong]),
+                # ESM-2 is signed so that higher means more tolerated, like the measurements here.
+                "esm2": rho(both[measured], both.esm_delta_abundance)
+                if "esm_delta_abundance" in both
+                else rho(both[measured], both.esm_delta),
                 "right_energy_wins": result["wins"],
                 "p_one_sided": result["p"],
             }

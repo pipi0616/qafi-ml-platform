@@ -102,6 +102,9 @@ def panel_proteins(ax) -> None:
         ax.plot([row.wrong_energy, row.right_energy], [yi, yi], color=style.GRID, linewidth=1.6, zorder=2)
         ax.scatter(row.wrong_energy, yi, s=28, color=style.NEUTRAL, zorder=3)
         ax.scatter(row.right_energy, yi, s=30, color=matching, zorder=4)
+        # The panel's own test is energy against energy; a reader still wants to know where a free
+        # single score lands, and on the functional axis it lands ahead of us on every protein.
+        ax.scatter(row.esm2, yi, s=22, marker="D", color=style.LANGUAGE_MODEL, zorder=5)
         if row.p_one_sided >= 0.05:
             ax.text(row.right_energy + 0.03, yi, "n.s.", fontsize=7, color=style.MUTED, va="center")
     ax.set_yticks(y)
@@ -112,36 +115,61 @@ def panel_proteins(ax) -> None:
     style.frame(ax)
 
 
-def panel_one_score(ax, rows: pd.DataFrame) -> None:
-    """How differently each predictor answers 'is the fold broken' and 'is the binding broken'."""
+def preference_rows(rows: pd.DataFrame) -> pd.DataFrame:
+    """For each held-out protein, how far each predictor leans towards the folding question.
+
+    A predictor's *preference* is how much better it tracks the folding measurement than the functional
+    one. An earlier version of this panel reported it for KRAS alone, and read ESM-2's near-zero value
+    there as a property of single scores. It is not: on the other three proteins ESM-2's preference runs
+    from -0.22 to +0.27. The property of a single score is that it has exactly **one** preference per
+    protein, wherever that happens to fall, while a decomposition has two that can differ -- so the
+    panel now shows all four proteins, and the quantity to read is the distance between our two marks.
+    """
     folding = rows[rows.reads == "folding"].iloc[0]
     binding = rows[rows.reads == "binding"]
-    entries = [
-        ("Our folding energy", folding.fold - binding.fold.median(), style.FOLDING),
-        ("Our functional energy", folding.func - binding.func.median(), style.FUNCTIONAL),
-        ("ESM-2 log-odds", folding.esm2 - binding.esm2.median(), style.LANGUAGE_MODEL),
+    out = [
+        {
+            "protein": "KRAS",
+            "fold": folding.fold - binding.fold.median(),
+            "func": folding.func - binding.func.median(),
+            "esm2": folding.esm2 - binding.esm2.median(),
+        }
     ]
-    published = _published_single_scores()
-    entries += [(name, value, style.COMPETITOR) for name, value in published]
-    y = np.arange(len(entries))[::-1]
-    for yi, (_, value, colour) in zip(y, entries, strict=True):
-        ax.plot([0, value], [yi, yi], color=colour, linewidth=2.4, solid_capstyle="round", zorder=2)
-        ax.scatter(value, yi, s=34, color=colour, zorder=3)
-        ax.text(
-            value + (0.012 if value >= 0 else -0.012),
-            yi,
-            f"{value:+.3f}",
-            fontsize=7,
-            color=style.INK,
-            va="center",
-            ha="left" if value >= 0 else "right",
+    paired = pd.read_parquet(OUT / "paired_test_comparison.parquet")
+    paired = paired[paired.model == MODEL]
+    for protein, group in paired.groupby("protein"):
+        abundance = group[group.test.str.startswith("abundance")].iloc[0]
+        activity = group[~group.test.str.startswith("abundance")].iloc[0]
+        out.append(
+            {
+                "protein": protein,
+                "fold": abundance.right_energy - activity.wrong_energy,
+                "func": abundance.wrong_energy - activity.right_energy,
+                "esm2": abundance.esm2 - activity.esm2,
+            }
         )
+    frame = pd.DataFrame(out)
+    return frame.assign(spread=(frame.fold - frame.func).abs()).sort_values("spread")
+
+
+def panel_one_score(ax, rows: pd.DataFrame) -> None:
+    """How differently each predictor answers 'is the fold broken' and 'is the function broken'."""
+    frame = preference_rows(rows)
+    y = np.arange(len(frame))[::-1]
+    for yi, row in zip(y, frame.itertuples(), strict=True):
+        ax.plot([row.func, row.fold], [yi, yi], color=style.GRID, linewidth=2.2, zorder=2)
+        ax.scatter(row.func, yi, s=32, color=style.FUNCTIONAL, zorder=4)
+        ax.scatter(row.fold, yi, s=32, color=style.FOLDING, zorder=4)
+        ax.scatter(row.esm2, yi, s=26, marker="D", color=style.LANGUAGE_MODEL, zorder=5)
     ax.axvline(0, color=style.MUTED, linewidth=0.8, zorder=1)
     ax.set_yticks(y)
-    ax.set_yticklabels([name for name, _, _ in entries])
-    ax.set_xlim(-0.16, 0.26)
-    ax.set_xlabel("Preference for folding over binding (Spearman difference)")
-    ax.set_title("How differently each predictor\nanswers the two questions", loc="left")
+    ax.set_yticklabels(frame.protein)
+    ax.set_xlim(-0.33, 0.62)
+    ax.set_xlabel(
+        "Preference for the folding question over the functional one\n"
+        "a single score has one mark per protein; a decomposition has two"
+    )
+    ax.set_title("One score cannot answer\nthe two questions differently", loc="left")
     style.frame(ax)
 
 
@@ -246,8 +274,11 @@ def main() -> None:
             color=style.NEUTRAL,
             label="whichever of the two should not win",
         ),
+        plt.Line2D([], [], marker="D", linestyle="", color=style.LANGUAGE_MODEL, label="ESM-2 log-odds"),
     ]
-    fig.legend(handles=handles, frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 0.45))
+    fig.legend(
+        handles=handles, frameon=False, ncol=4, loc="upper center", bbox_to_anchor=(0.5, 0.45), fontsize=7
+    )
     path = style.save(fig, "fig_held_out")
     print(rows.round(3).to_string(index=False))
     print(f"wrote {path}")

@@ -18,9 +18,27 @@ PAIRED = Path("data/mavedb_paired")
 TABLES = Path("paper/tables")
 
 
+FLOOR = 1 / 2001  # a 2,000-resample bootstrap cannot report a p below this
+
+
+def _p_floor(frame: pd.DataFrame) -> pd.DataFrame:
+    """Print a bootstrap p of zero as the floor it actually is.
+
+    Two thousand resamples put a hard lower bound on the p a bootstrap can report, and rounding the
+    smallest attainable value to three decimals prints "0", which claims more than the test can.
+    """
+    frame = frame.copy()
+    for column in frame.columns:
+        if str(column).strip().lower() in {"p", "p one-sided"}:
+            frame[column] = [
+                f"< {FLOOR:.4f}" if isinstance(v, float) and v < FLOOR else f"{v:.3f}" for v in frame[column]
+            ]
+    return frame
+
+
 def write(name: str, title: str, frame: pd.DataFrame, note: str = "") -> None:
     TABLES.mkdir(parents=True, exist_ok=True)
-    text = [f"### {title}", "", frame.to_markdown(index=False), ""]
+    text = [f"### {title}", "", _p_floor(frame).to_markdown(index=False), ""]
     if note:
         text += [note, ""]
     (TABLES / f"{name}.md").write_text("\n".join(text))
@@ -110,10 +128,14 @@ def held_out() -> None:
                 "positions": "Positions",
                 "right_energy": "Matching energy",
                 "wrong_energy": "The other energy",
+                "esm2": "ESM-2 log-odds",
                 "right_energy_wins": "Resamples won",
                 "p_one_sided": "p",
             }
         ).round(3),
+        "The p column tests the matching energy against the other energy, which is a question about "
+        "coherence. The ESM-2 column answers the separate question of accuracy, and on the functional "
+        "axis it is ahead on every protein.",
     )
 
 

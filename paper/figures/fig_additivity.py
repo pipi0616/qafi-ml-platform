@@ -37,7 +37,12 @@ DOUBLES = Path("data/stability/doubles_benchmark.parquet")
 DMS = Path("data/dms/results")
 OURS = "Ours, additive"
 ASSAYS = (("abundance", "Abundance", style.FOLDING), ("binding", "Binding", style.FUNCTIONAL))
-METHODS = ("energies summed", "fitness summed, rescaled", "fitness summed")
+METHODS = (
+    "energies summed",
+    "fitness summed, monotone link",
+    "fitness summed, rescaled",
+    "fitness summed",
+)
 # The wild-type energies 14c used. Its scan shows the panel's R2 is flat for a folding energy anywhere
 # between 0.4 and 1.2 kcal/mol, so the comparison does not rest on this choice.
 G_FOLD_WT, G_FUNC_WT = 0.8, 1.0
@@ -170,6 +175,21 @@ def psd95() -> dict[str, dict]:
     return out
 
 
+def _out_of_fold_monotone(x, y, folds: int = 5, seed: int = 0):
+    """Isotonic regression of ``y`` on ``x``, with every point scored by a fit that did not see it.
+
+    Fitted in sample this would be free to bend wherever it helps; out of fold it is a genuine link.
+    """
+    from sklearn.isotonic import IsotonicRegression
+    from sklearn.model_selection import KFold
+
+    predicted = np.empty_like(np.asarray(y, dtype=float))
+    for train, test in KFold(folds, shuffle=True, random_state=seed).split(np.asarray(x).reshape(-1, 1)):
+        model = IsotonicRegression(out_of_bounds="clip").fit(np.asarray(x)[train], np.asarray(y)[train])
+        predicted[test] = model.predict(np.asarray(x)[test])
+    return predicted
+
+
 def additivity_rows() -> pd.DataFrame:
     """Predict every double from its two singles, by adding energies and by adding fitness.
 
@@ -219,10 +239,16 @@ def additivity_rows() -> pd.DataFrame:
         design = np.vstack([raw_sum, np.ones_like(raw_sum)]).T
         coefficients, *_ = np.linalg.lstsq(design, measured, rcond=None)
         rescaled = design @ coefficients
+        # An affine rescale cannot undo a saturating link, so comparing the energy route against an
+        # affinely rescaled fitness sum compares two link functions and calls it a scale. The fair
+        # version gives the fitness sum a *monotone* link, fitted out of fold so that no double is
+        # scored by a curve that saw it. It changes the answer, which is why it is here.
+        monotone = _out_of_fold_monotone(raw_sum, measured)
         for how, guess in [
             ("energies summed", from_energies),
             ("fitness summed", raw_sum),
             ("fitness summed, rescaled", rescaled),
+            ("fitness summed, monotone link", monotone),
         ]:
             rows.append(
                 {
@@ -230,6 +256,7 @@ def additivity_rows() -> pd.DataFrame:
                     "how": how,
                     "n": len(use),
                     "pearson": stats.pearsonr(measured, guess).statistic,
+                    "spearman": stats.spearmanr(measured, guess).statistic,
                     "r2": 1 - ((measured - guess) ** 2).sum() / spread,
                 }
             )
@@ -254,9 +281,9 @@ def panel_additivity(ax, rows: pd.DataFrame) -> None:
         for xi, value in zip(position, values, strict=True):
             ax.text(
                 xi,
-                value + (0.035 if value >= 0 else -0.035),
+                value + (0.018 if value >= 0 else -0.018),
                 f"{value:.3f}".replace("-", "\N{MINUS SIGN}"),  # the same minus the tick labels use
-                fontsize=7,
+                fontsize=6.5,
                 ha="center",
                 va="bottom" if value >= 0 else "top",
             )
@@ -264,18 +291,23 @@ def panel_additivity(ax, rows: pd.DataFrame) -> None:
     ax.set_xticks(x)
     ax.set_xticklabels(
         [
-            "Predicted\nenergies\nsummed",
-            "Measured fitness\nsummed, then\nrescaled to fit",
-            "Measured\nfitness\nsummed",
+            "energies\nsummed",
+            "fitness,\nmonotone\nlink",
+            "fitness,\nscale and\noffset",
+            "fitness,\nnothing\nfitted",
         ]
     )
-    ax.tick_params(axis="x", labelsize=7)
+    ax.tick_params(axis="x", labelsize=6.8)
     ax.set_xlim(-0.6, len(METHODS) - 0.4)
-    ax.set_ylim(-0.34, 1.3)
+    ax.set_ylim(-0.34, 1.12)
     ax.set_yticks([-0.25, 0.0, 0.25, 0.5, 0.75, 1.0])
     ax.set_ylabel("R² on the held-out double mutants")
-    ax.set_xlabel("R² below zero: worse than the mean", fontsize=7)
-    ax.set_title("PSD95 PDZ3, one library measured both ways", loc="left")
+    ax.set_xlabel(
+        "no double mutant is used to fit the energies;\n"
+        "each fitness column's link is fitted on these doubles",
+        fontsize=7,
+    )
+    ax.set_title("PSD95 PDZ3: the readout is a good monotone link,\nand so is any monotone link", loc="left")
     style.frame(ax, grid_axis="y")
     ax.legend(frameon=False, loc="upper right", handlelength=1.1, borderaxespad=0.1)
 
@@ -285,8 +317,8 @@ def main() -> None:
     frame, support = leaderboard()
     rows = additivity_rows()
 
-    fig = plt.figure(figsize=(style.DOUBLE_COLUMN, 3.6))
-    grid = fig.add_gridspec(1, 2, width_ratios=[1.6, 1.0], wspace=0.45)
+    fig = plt.figure(figsize=(style.DOUBLE_COLUMN, 4.0))
+    grid = fig.add_gridspec(1, 2, width_ratios=[1.45, 1.0], wspace=0.38)
     ax_a = fig.add_subplot(grid[0, 0])
     ax_b = fig.add_subplot(grid[0, 1])
     panel_leaderboard(ax_a, frame, support)

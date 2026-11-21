@@ -108,6 +108,14 @@ def scored_variants(model_name: str) -> pd.DataFrame:
 
 
 def ranking(table: pd.DataFrame) -> pd.DataFrame:
+    """Each score's AUROC on the amenability list, with an interval resampled over whole positions.
+
+    Resampling variants would treat the nineteen substitutions at one position as nineteen independent
+    observations, and on this list they are not: most of the labelled positions carry the same
+    amenability call at every substitution. That is the Methods' stated unit everywhere else in the
+    paper, and an earlier version of this panel quietly used variants, which made the intervals
+    narrower than the paper's own rule allows.
+    """
     y = table.responds.to_numpy()
     scores = {
         "our functional energy": table.ddg_func,
@@ -117,8 +125,15 @@ def ranking(table: pd.DataFrame) -> pd.DataFrame:
         "solvent accessibility": table.rsa,
     }
     rng = np.random.default_rng(0)
-    draws = [rng.integers(0, len(y), len(y)) for _ in range(DRAWS)]
-    draws = [d for d in draws if len(set(y[d])) == 2]
+    positions = table.uniprot_position.to_numpy()
+    unique = np.unique(positions)
+    rows_at = {p: np.flatnonzero(positions == p) for p in unique}
+    draws = []
+    for _ in range(DRAWS):
+        drawn = rng.choice(unique, len(unique), replace=True)
+        draw = np.concatenate([rows_at[p] for p in drawn])
+        if len(set(y[draw])) == 2:
+            draws.append(draw)
     out = []
     for name, values in scores.items():
         values = np.asarray(values)

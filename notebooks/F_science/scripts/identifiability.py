@@ -10,14 +10,20 @@ remedies that do not work, under the same settings and seeds as everything else:
   all, folding free     activity rows allowed to move the folding energy (MoCHI's two-step fit undone)
   paired proteins only  what the method does
 
-Each is scored on KRAS, which no configuration ever sees: how correlated the two predicted energies are
-with each other (lower is better separated), and whether each tracks the measurement it should.
+Each is scored on KRAS, which no configuration ever *trains* on -- but a reviewer was right that scoring
+a design choice on a locked test protein is still using that protein to make the choice. The honest
+response is to report the full exam for every arm rather than only for the one that was kept, so that a
+reader can see exactly how much of the headline depends on the choice. So each arm now gets the whole
+seven-measurement KRAS exam, with the same position-level bootstrap the paper reports, alongside the
+collinearity and accuracy summaries. Two zero-shot baselines are scored on the same rows, because an
+arm that beats the other arms but loses to a free score is worth knowing about.
 
 Writes data/mavedb_paired/identifiability.parquet.
 """
 
 from __future__ import annotations
 
+import re
 import sys
 import time
 from pathlib import Path
@@ -29,7 +35,7 @@ from scipy import stats
 sys.path.insert(0, "src")
 sys.path.insert(0, str(Path(__file__).parent))
 
-from paired_train import OUT, SEEDS, kras_table, training_frame  # noqa: E402
+from paired_train import OUT, SEEDS, evaluate_kras, kras_table, training_frame  # noqa: E402
 
 from qafi_core import energy  # noqa: E402
 
@@ -39,8 +45,15 @@ def rho(a, b) -> float:
 
 
 def existing() -> pd.DataFrame:
+    """What is already on disk, unless it predates the exam columns and would mix two table shapes."""
     path = OUT / "identifiability.parquet"
-    return pd.read_parquet(path) if path.exists() else pd.DataFrame()
+    if not path.exists():
+        return pd.DataFrame()
+    table = pd.read_parquet(path)
+    if "significant of seven" not in table.columns:
+        print("the table on disk predates the KRAS exam columns; every arm will be rerun")
+        return pd.DataFrame()
+    return table
 
 
 def main() -> None:
@@ -54,10 +67,12 @@ def main() -> None:
     paired = published
     everything = sorted(rows[rows.kind != energy.DDG].protein.unique())
 
+    # A readout over every protein is about a million rows, and materialising a residue vector for each
+    # is several gigabytes: these arms index the shared matrix per batch instead, which is the same fit.
     configurations = {
-        "all proteins": (everything, {}),
-        "all proteins + L1 on the functional energy": (everything, {"func_penalty": 0.02}),
-        "all proteins, folding not pinned": (everything, {"pin_folding": False}),
+        "all proteins": (everything, {"gather": True}),
+        "all proteins + L1 on the functional energy": (everything, {"func_penalty": 0.02, "gather": True}),
+        "all proteins, folding not pinned": (everything, {"pin_folding": False, "gather": True}),
         "paired proteins only": (paired, {}),
     }
 
@@ -85,10 +100,15 @@ def main() -> None:
         # Each binding set covers its own variants, so a row-wise mean over columns with gaps would be
         # NaN wherever any partner is missing; the correlation is taken over the rows that have one.
         measured_binding = -kras[binding].mean(axis=1, skipna=True).values
+        # A stable slug: Python's string hash is salted per process, so hashing the name would write
+        # a different artefact on every run and leave the old ones behind.
+        exam = evaluate_kras("arm_" + re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_"), models)
         out.append(
             {
                 "configuration": name,
                 "proteins in the readout": readout.protein.nunique(),
+                "significant of seven": int((exam.p_one_sided < 0.05).sum()),
+                "matching energy wins, of seven": int((exam.gap > 0).sum()),
                 "the two energies' correlation": rho(fold, func),
                 "folding energy vs measured folding": rho(measured_folding, fold),
                 "functional energy vs measured binding": rho(
@@ -101,7 +121,36 @@ def main() -> None:
         )
         print(pd.DataFrame(out[-1:]).round(3).to_string(index=False))
 
+    baselines = []
+    measured_binding = -kras[binding].mean(axis=1, skipna=True).values
+    measured_folding = -kras.folding.values
+    have = np.isfinite(measured_binding)
+    scores = {"ESM-2 log-odds (zero-shot)": -kras.esm_delta.values}
+    extra = Path("data/alphamissense/kras_scores.parquet")
+    if extra.exists():
+        merged = kras.merge(pd.read_parquet(extra), on=["position", "ref_aa", "alt_aa"], how="left")
+        scores["AlphaMissense (zero-shot)"] = merged.am_pathogenicity.values
+    for label, score_values in scores.items():
+        usable = np.isfinite(score_values)
+        baselines.append(
+            {
+                "configuration": label,
+                "proteins in the readout": 0,
+                "folding energy vs measured folding": rho(
+                    measured_folding[usable & np.isfinite(measured_folding)],
+                    -score_values[usable & np.isfinite(measured_folding)],
+                ),
+                "functional energy vs measured binding": rho(
+                    measured_binding[have & usable], -score_values[have & usable]
+                ),
+            }
+        )
+    print("\n=== the same two columns for a single zero-shot score, which has no decomposition ===")
+    print(pd.DataFrame(baselines).round(3).to_string(index=False))
+
     table = pd.concat([done, pd.DataFrame(out)], ignore_index=True) if out else done
+    table = table[~table.configuration.isin({b["configuration"] for b in baselines})]
+    table = pd.concat([table, pd.DataFrame(baselines)], ignore_index=True)
     print("\n=== identifiability, all scored on held-out KRAS ===")
     print(table.round(3).to_string(index=False))
     table.to_parquet(OUT / "identifiability.parquet", index=False)

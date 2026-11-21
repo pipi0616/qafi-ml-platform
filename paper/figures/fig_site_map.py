@@ -212,9 +212,13 @@ def panel_pockets(ax, rows: pd.DataFrame, kind: str, note: str, legend: bool, cu
     in italics and never filled, because they were not part of the family the correction covers.
     """
     group = rows[rows.kind == kind].reset_index(drop=True)
+    # itertuples() renames any column that is not a valid identifier, so "listed in advance" arrives as
+    # ``_4`` and reading it by name silently returned the default for every row -- which filled the two
+    # exploratory pockets the panel title says it is excluding. The column is read before the loop.
+    listed = group["listed in advance"].to_numpy()
     for i, row in enumerate(group.itertuples()):
         y = ROWS - 1 - i
-        prelisted = bool(getattr(row, "_asdict", lambda: {})().get("listed in advance", True))
+        prelisted = bool(listed[i])
         significant = prelisted and row.p <= cut
         ax.plot([0.5, row.percentile], [y, y], color=style.GRID, linewidth=1.5, zorder=2)
         ax.scatter(
@@ -249,6 +253,10 @@ def panel_pockets(ax, rows: pd.DataFrame, kind: str, note: str, legend: bool, cu
     ax.text(0.5, -0.85, "random", fontsize=6.3, color=style.MUTED, va="center", ha="center")
     ax.set_yticks([ROWS - 1 - i for i in range(len(group))])
     ax.set_yticklabels(group.pocket)
+    for label, was_listed in zip(ax.get_yticklabels(), listed, strict=True):
+        if not was_listed:
+            label.set_style("italic")
+            label.set_color(style.MUTED)
     ax.set_ylim(-1.2, ROWS - 0.35)
     ax.set_xlim(0, 1.0)
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
@@ -348,7 +356,7 @@ def main() -> None:
     fig = plt.figure(figsize=(style.DOUBLE_COLUMN, 5.3))
     grid = fig.add_gridspec(2, 2, height_ratios=[1.0, 1.65], hspace=0.7, wspace=0.42)
     ax_a, ax_b = fig.add_subplot(grid[0, 0]), fig.add_subplot(grid[0, 1])
-    bottom = grid[1, :].subgridspec(1, 2, wspace=0.95)
+    bottom = grid[1, :].subgridspec(1, 2, wspace=1.15)
     ax_c, ax_d = fig.add_subplot(bottom[0, 0]), fig.add_subplot(bottom[0, 1])
 
     panel_enrichment(
@@ -389,7 +397,7 @@ def main() -> None:
             legend=legend,
             cut=cut,
         )
-    for ax, letter, dx in [(ax_a, "a", -0.26), (ax_b, "b", -0.26), (ax_c, "c", -0.52), (ax_d, "d", -0.52)]:
+    for ax, letter, dx in [(ax_a, "a", -0.26), (ax_b, "b", -0.26), (ax_c, "c", -0.62), (ax_d, "d", -0.62)]:
         style.panel_label(ax, letter, dx=dx)
     path = style.save(fig, "fig_site_map")
     # The manuscript's registry reads these instead of a number typed into prose.

@@ -21,13 +21,13 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 sys.path.insert(0, "src")
 sys.path.insert(0, str(Path(__file__).parent))
 
 from paired_train import OUT, SEEDS, evaluate_kras, evaluate_paired_test, rho, training_frame  # noqa: E402
+
 from qafi_core import energy  # noqa: E402
 
 ARGUABLE = {

@@ -57,7 +57,7 @@ def main() -> None:
         "Spearman with the measurement, signs aligned so higher is better\n"
         "folding rows compare the two folding terms; activity rows compare the two second terms"
     )
-    ax.set_title("Both decompositions on every measurement they share", loc="left")
+    ax.set_title("Both decompositions on every measurement they share", loc="left", pad=20)
     handles = [
         plt.Line2D([], [], marker="o", linestyle="", color=style.FOLDING, label="our folding energy"),
         plt.Line2D([], [], marker="o", linestyle="", color=style.FUNCTIONAL, label="our functional energy"),
@@ -66,7 +66,18 @@ def main() -> None:
         ),
         plt.Line2D([], [], marker="D", linestyle="", color=style.LANGUAGE_MODEL, label="ESM-2 log-odds"),
     ]
-    ax.legend(handles=handles, frameon=False, ncol=2, loc="lower right", fontsize=7)
+    # The legend used to sit inside the axes and covered the bottom rows; above the panel it covers
+    # nothing, and the rows are the point of the figure.
+    ax.legend(
+        handles=handles,
+        frameon=False,
+        ncol=4,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.0),
+        fontsize=7,
+        handletextpad=0.3,
+        columnspacing=1.2,
+    )
     style.frame(ax)
     path = style.save(fig, "fig_competitor")
     for axis, part in frame.groupby("axis"):
