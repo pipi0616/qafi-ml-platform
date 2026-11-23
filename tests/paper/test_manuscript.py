@@ -49,3 +49,17 @@ def test_the_rendered_manuscript_has_no_placeholders_left():
     if not rendered.exists():
         return  # rendered on demand; render.py fails loudly if a claim is missing
     assert not PLACEHOLDER.search(rendered.read_text()), "render.py left a placeholder unfilled"
+
+
+def test_the_leakage_check_can_actually_fail():
+    """A check that cannot return non-zero is not a check.
+
+    The number this reports is quoted in the Methods as evidence that no locked test protein reaches
+    training. An earlier version filtered the survey's table by split before counting, which removed
+    the only thing it could have found, so the zero was guaranteed rather than earned. Injecting a
+    test protein must raise it.
+    """
+    import results
+
+    assert results.leaked() == 0
+    assert results.leaked({"O43186"}) == 1  # CRX, a locked test protein

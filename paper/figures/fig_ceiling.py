@@ -141,7 +141,11 @@ def panel_shared(ax) -> None:
     ax.set_xscale("log")
     ax.set_xlim(15, 60000)
     ax.set_xlabel("variants measured by both an abundance and an activity assay")
-    ax.set_title("A protein counts only where the same variants carry both", loc="left")
+    ax.set_title(
+        "A protein counts only where the same variants carry both\n"
+        "(the training side; the three held-out paired proteins are not shown)",
+        loc="left",
+    )
     style.frame(ax)
 
 

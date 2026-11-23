@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.stats import fisher_exact
 
 sys.path.insert(0, "src")
 
@@ -45,8 +46,12 @@ def leave_one_protein_out() -> None:
     """
     positions = pd.read_parquet(OUT / "positions.parquet")
     annotated = non_metal_sites()
+    # Only the proteins that carry an annotation can move the enrichment; dropping any of the others
+    # changes it by construction, so a jackknife over all 118 would report a reassuringly narrow range
+    # that means nothing. The jackknife is over the proteins the evidence actually sits on.
+    carries = sorted(set(annotated.uniprot_id) & set(positions.uniprot_id))
     rows = []
-    for dropped in [None, *sorted(positions.uniprot_id.unique())]:
+    for dropped in [None, *carries]:
         kept = positions if dropped is None else positions[positions.uniprot_id != dropped]
         table = sites.enrichment(kept, annotated).set_index("position_is")
         rows.append(
@@ -60,7 +65,7 @@ def leave_one_protein_out() -> None:
     full = frame[frame.dropped == "none"].iloc[0]
     rest = frame[frame.dropped != "none"]
     print(
-        f"\nleave-one-protein-out over {len(rest)} proteins: functional enrichment "
+        f"\nleave-one-protein-out over the {len(rest)} annotation-carrying proteins: functional enrichment "
         f"{full.functional:.2f} overall, {rest.functional.min():.2f} to {rest.functional.max():.2f} "
         f"with any one protein removed; structural {full.structural:.2f}, "
         f"{rest.structural.min():.2f} to {rest.structural.max():.2f}"
@@ -72,6 +77,7 @@ def leave_one_protein_out() -> None:
 def main() -> None:
     ours = pd.read_parquet(OUT / "positions.parquet")
     annotated = non_metal_sites()
+    marked = set(zip(annotated.uniprot_id, annotated.position, strict=True))
 
     # The control has to run on the same positions as the result it controls -- all of them, not only
     # the ones that happen to carry a DMS measurement. Both features exist for every residue of every
@@ -100,6 +106,43 @@ def main() -> None:
         rows.append(enrichment.assign(classes=label))
         print(f"\n=== {label} ===")
         print(enrichment.round(3).to_string())
+
+    # The four classes are not four independent findings: "structural" is defined as folding-costly
+    # AND NOT functionally-costly, so part of its depletion is the subtraction rather than the folding
+    # axis. The axis-level table asks the question without that interaction -- the whole folding-costly
+    # quartile, and the whole functionally-costly one -- and it is the comparison that decides which
+    # half of the decomposition the two ordinary features can already do.
+    axes = []
+    for label, frame in [("ours", ours), ("burial and language model", classes)]:
+        hit = pd.Series(
+            [(u, q) in marked for u, q in zip(frame.uniprot_id, frame.position, strict=True)],
+            index=frame.index,
+        )
+        for axis, members in [
+            ("folding-costly quartile", frame.position_is.isin({"structural", "mixed"})),
+            ("functionally costly quartile", frame.position_is.isin({"functional", "mixed"})),
+        ]:
+            odds, p_value = fisher_exact(
+                [
+                    [int((members & hit).sum()), int((members & ~hit).sum())],
+                    [int((~members & hit).sum()), int((~members & ~hit).sum())],
+                ],
+                alternative="greater",
+            )
+            axes.append(
+                {
+                    "classes": label,
+                    "axis": axis,
+                    "positions": int(members.sum()),
+                    "annotated": int((members & hit).sum()),
+                    "odds ratio": odds,
+                    "p": p_value,
+                }
+            )
+    axis_table = pd.DataFrame(axes)
+    print("\n=== the same question at the axis level, where the classes do not subtract each other ===")
+    print(axis_table.round(3).to_string(index=False))
+    axis_table.to_parquet(OUT / "trivial_axes.parquet", index=False)
 
     result = pd.concat(rows).reset_index()
     result.to_parquet(OUT / "trivial_classes.parquet", index=False)

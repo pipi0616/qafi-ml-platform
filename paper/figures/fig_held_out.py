@@ -80,13 +80,18 @@ def panel_kras(ax, rows: pd.DataFrame) -> None:
     ax.scatter(rows.func, y, s=30, color=style.FUNCTIONAL, zorder=3, label="predicted functional energy")
     for yi, row in zip(y, rows.itertuples(), strict=True):
         ax.plot([row.fold, row.func], [yi, yi], color=style.GRID, linewidth=1.6, zorder=2)
-        star = "*" if row.p < 0.05 else ""
+        # Two marks, because the text says the Bonferroni count is the one to hold on to and a single
+        # star cannot say which rows it covers. ** survives the correction over the seven tests.
+        star = "**" if row.p < 0.05 / len(rows) else ("*" if row.p < 0.05 else "")
         ax.text(0.455, yi, f"{row.gap:+.3f}{star}", fontsize=7, color=style.INK, va="center")
     ax.set_yticks(y)
     ax.set_yticklabels(rows.label)
     ax.set_xlim(0.1, 0.58)
     ax.set_xticks([0.15, 0.25, 0.35, 0.45])
-    ax.set_xlabel("Spearman with the measured free energy\nright: gap between the two, * p < 0.05")
+    ax.set_xlabel(
+        "Spearman with the measured free energy\n"
+        "right: gap between the two; * p < 0.05, ** survives Bonferroni over the seven"
+    )
     ax.set_title("KRAS, seven measured free energies", loc="left")
     style.frame(ax)
 
@@ -232,7 +237,8 @@ def panel_calibration(ax) -> dict:
         0.04,
         0.95,
         f"slope {fit.slope:.2f}, intercept {fit.intercept:+.2f}\n"
-        f"r = {fit.rvalue:.2f}, RMSE to the diagonal {np.sqrt(((predicted - measured) ** 2).mean()):.2f}",
+        f"Pearson r = {fit.rvalue:.2f}, RMSE to the diagonal "
+        f"{np.sqrt(((predicted - measured) ** 2).mean()):.2f}",
         transform=ax.transAxes,
         fontsize=7,
         color=style.INK,

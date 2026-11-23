@@ -51,7 +51,9 @@ CLASSES = [
     (sites.TOLERANT, "tolerant", style.NEUTRAL, style.NEUTRAL),
 ]
 
-# The three published allosteric pockets of 14d step 3, residues taken from the deposited structures
+# The three published allosteric pockets of 14d step 3. Unlike every pocket above, these residue lists
+# were typed from the papers describing each complex rather than computed from a deposited structure,
+# so no PDB entry backs them and they are reported apart from the counted family throughout
 # (ABL1's 1b numbering = UniProt 1a + 19). SHP099 is a tool compound, the other two are approved drugs.
 PUBLISHED = {
     "P01116": (
@@ -172,7 +174,19 @@ def pocket_rows(positions: pd.DataFrame, lines: pd.DataFrame, sequences: dict[st
         rows.append({"pocket": pocket, "kind": kind, "pdb": pdb, "listed in advance": True, **rank})
     for uniprot_id, (pocket, residues) in PUBLISHED.items():
         rank = sites.pocket_rank(positions, uniprot_id, residues)
-        rows.append({"pocket": pocket, "kind": "allosteric", "pdb": "—", "listed in advance": False, **rank})
+        # These three carry no PDB entry because their residue lists were typed from the literature
+        # rather than computed from a deposited complex, unlike every pre-listed pocket. That is one
+        # more reason they are kept out of the counted family, and the column says so rather than
+        # leaving a dash a reader would read as missing data.
+        rows.append(
+            {
+                "pocket": pocket,
+                "kind": "allosteric",
+                "pdb": "hand-listed from the literature",
+                "listed in advance": False,
+                **rank,
+            }
+        )
     table = pd.DataFrame(rows).rename(columns={"median percentile": "percentile"})
     return table.sort_values(["kind", "percentile"], ignore_index=True)
 

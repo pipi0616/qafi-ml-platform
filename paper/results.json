@@ -47,6 +47,42 @@
   "source": "training proteins with at least 500 variants under both readouts",
   "section": "dataset"
  },
+ "clusters_spanning_split": {
+  "value": 11.0,
+  "route": "computed",
+  "source": "mmseqs clusters at 30% identity that contain proteins from both sides of the split",
+  "section": "dataset"
+ },
+ "test_proteins_with_a_training_relative": {
+  "value": 25.0,
+  "route": "computed",
+  "source": "locked test proteins that share such a cluster with a training protein",
+  "section": "dataset"
+ },
+ "test_proteins_total": {
+  "value": 116.0,
+  "route": "computed",
+  "source": "locked test proteins the clustering covers",
+  "section": "dataset"
+ },
+ "paired_both_ways": {
+  "value": 16.0,
+  "route": "computed",
+  "source": "proteins anywhere with at least 500 variants under both readouts, the survey's count",
+  "section": "dataset"
+ },
+ "added_paired_proteins": {
+  "value": 7.0,
+  "route": "computed",
+  "source": "further training proteins with two assays attached, which the 16-protein arm adds",
+  "section": "dataset"
+ },
+ "identifiability_sixteen_significant": {
+  "value": 5.0,
+  "route": "computed",
+  "source": "KRAS measurements that stay significant when those seven proteins join the fit",
+  "section": "dataset"
+ },
  "paired_training_proteins_published": {
   "value": 9.0,
   "route": "computed",
@@ -191,6 +227,30 @@
   "source": "paired over the held-out proteins, where the drop is significant",
   "section": "configurations"
  },
+ "sixteen_folding_accuracy": {
+  "value": 0.394643,
+  "route": "computed",
+  "source": "KRAS folding accuracy under the nine-plus-seven arm, which is better than ours",
+  "section": "configurations"
+ },
+ "published_folding_accuracy": {
+  "value": 0.368415,
+  "route": "computed",
+  "source": "and under the published readout",
+  "section": "configurations"
+ },
+ "sixteen_both_axes_right": {
+  "value": 7.0,
+  "route": "computed",
+  "source": "held-out proteins where that arm gets both axes right",
+  "section": "configurations"
+ },
+ "everything_both_axes_right": {
+  "value": 10.0,
+  "route": "computed",
+  "source": "and the all-proteins arm, which is the highest of the seven",
+  "section": "configurations"
+ },
  "cv_separation_qualifying_equal": {
   "value": 0.126619,
   "route": "computed",
@@ -299,6 +359,96 @@
   "source": "and the high end, so its near-zero value on KRAS is a coincidence of that protein",
   "section": "decomposition"
  },
+ "kras_fitness_partners": {
+  "value": 6.0,
+  "route": "computed",
+  "source": "KRAS binding partners whose raw fitness is deposited alongside the inferred energies",
+  "section": "decomposition"
+ },
+ "kras_fitness_tests": {
+  "value": 12.0,
+  "route": "computed",
+  "source": "tests that raw fitness supports, two per partner",
+  "section": "decomposition"
+ },
+ "kras_fitness_right_direction": {
+  "value": 12.0,
+  "route": "computed",
+  "source": "of those, how many the matching energy wins",
+  "section": "decomposition"
+ },
+ "kras_fitness_significant": {
+  "value": 11.0,
+  "route": "computed",
+  "source": "and how many it wins significantly, resampling whole positions",
+  "section": "decomposition"
+ },
+ "kras_fitness_folding_median": {
+  "value": 0.309544,
+  "route": "computed",
+  "source": "the folding energy against measured abundance fitness, median over partners",
+  "section": "decomposition"
+ },
+ "kras_fitness_folding_wrong": {
+  "value": 0.095217,
+  "route": "computed",
+  "source": "and the functional energy on the same rows, which is where it should not win",
+  "section": "decomposition"
+ },
+ "kras_fitness_functional_median": {
+  "value": 0.342873,
+  "route": "computed",
+  "source": "the functional energy against what binding fitness shows beyond abundance",
+  "section": "decomposition"
+ },
+ "kras_fitness_functional_wrong": {
+  "value": 0.227296,
+  "route": "computed",
+  "source": "and the folding energy there",
+  "section": "decomposition"
+ },
+ "kras_fitness_variants": {
+  "value": 2638.0,
+  "route": "computed",
+  "source": "variants each partner's test runs on, median",
+  "section": "decomposition"
+ },
+ "trivial_pair_burial": {
+  "value": 0.178963,
+  "route": "computed",
+  "source": "how far burial leans towards the folding question on KRAS",
+  "section": "decomposition"
+ },
+ "trivial_pair_entropy": {
+  "value": -0.124614,
+  "route": "computed",
+  "source": "and the language model's positional entropy, which leans the other way",
+  "section": "decomposition"
+ },
+ "trivial_pair_spread": {
+  "value": 0.303578,
+  "route": "computed",
+  "source": "the distance between them, which is wider than between our two energies",
+  "section": "decomposition"
+ },
+ "trivial_pair_passes": {
+  "value": 4.0,
+  "route": "computed",
+  "source": "tests of the held-out paired-protein exam the trivial pair passes",
+  "section": "decomposition"
+ },
+ "trivial_pair_tests": {
+  "value": 6.0,
+  "route": "computed",
+  "source": "tests in that exam",
+  "section": "decomposition"
+ },
+ "trivial_pair_folding_median": {
+  "value": 0.378988,
+  "route": "computed",
+  "source": "burial against measured abundance, median over the held-out proteins",
+  "section": "decomposition"
+ },
  "kras_folding_vs_esm2_gap": {
   "value": 0.002566,
   "route": "computed",
@@ -315,6 +465,18 @@
   "value": 2.0,
   "route": "computed",
   "source": "held-out paired proteins where the folding energy's lead over ESM-2 is significant",
+  "section": "decomposition"
+ },
+ "paired_tests_passed": {
+  "value": 5.0,
+  "route": "computed",
+  "source": "tests of the held-out paired-protein exam the two energies pass",
+  "section": "decomposition"
+ },
+ "paired_folding_median": {
+  "value": 0.613717,
+  "route": "computed",
+  "source": "the folding energy against measured abundance there, median over the proteins",
   "section": "decomposition"
  },
  "paired_folding_beats_esm2": {
@@ -485,6 +647,12 @@
   "source": "and generic SITE features, which are neither catalytic nor binding and are counted apart",
   "section": "sites"
  },
+ "uniprot_annotated_total_in_map": {
+  "value": 383.0,
+  "route": "computed",
+  "source": "every annotated position inside the map, metal sites included, which is the denominator the metal count is a share of",
+  "section": "sites"
+ },
  "uniprot_metal_in_map": {
   "value": 182.0,
   "route": "computed",
@@ -573,6 +741,36 @@
   "value": 0.003579,
   "route": "computed",
   "source": "and ours, on the same rows",
+  "section": "sites"
+ },
+ "axis_ours_folding": {
+  "value": 1.940698,
+  "route": "computed",
+  "source": "the whole folding-costly quartile enriched for annotated residues, classes from ours",
+  "section": "sites"
+ },
+ "axis_ours_functional": {
+  "value": 7.41363,
+  "route": "computed",
+  "source": "the whole functionally costly quartile enriched for annotated residues, classes from ours",
+  "section": "sites"
+ },
+ "axis_trivial_folding": {
+  "value": 2.241486,
+  "route": "computed",
+  "source": "the whole folding-costly quartile enriched for annotated residues, classes from burial and language model",
+  "section": "sites"
+ },
+ "axis_trivial_functional": {
+  "value": 5.268344,
+  "route": "computed",
+  "source": "the whole functionally costly quartile enriched for annotated residues, classes from burial and language model",
+  "section": "sites"
+ },
+ "enrichment_jackknife_proteins": {
+  "value": 25.0,
+  "route": "computed",
+  "source": "proteins that carry an annotation and so can move the enrichment at all",
   "section": "sites"
  },
  "enrichment_functional_low": {
@@ -1421,6 +1619,54 @@
   "source": "SPURS predicting doubles directly, SPURS Supplementary Table 4",
   "section": "published"
  },
+ "doubles_published_spurs_(doubles_directly)": {
+  "value": 0.59,
+  "route": "published",
+  "source": "SPURS (doubles directly) on the double-mutant benchmark, SPURS Supplementary Table 4",
+  "section": "published"
+ },
+ "doubles_published_mutateeverything": {
+  "value": 0.54,
+  "route": "published",
+  "source": "MutateEverything on the double-mutant benchmark, SPURS Supplementary Table 4",
+  "section": "published"
+ },
+ "doubles_published_spurs_additive": {
+  "value": 0.52,
+  "route": "published",
+  "source": "SPURS-additive on the double-mutant benchmark, SPURS Supplementary Table 4",
+  "section": "published"
+ },
+ "doubles_published_thermompnn_additive": {
+  "value": 0.45,
+  "route": "published",
+  "source": "ThermoMPNN-additive on the double-mutant benchmark, SPURS Supplementary Table 4",
+  "section": "published"
+ },
+ "doubles_published_esm2_additive": {
+  "value": 0.4,
+  "route": "published",
+  "source": "ESM2-additive on the double-mutant benchmark, SPURS Supplementary Table 4",
+  "section": "published"
+ },
+ "doubles_published_ddgun_3d": {
+  "value": 0.36,
+  "route": "published",
+  "source": "DDGun-3D on the double-mutant benchmark, SPURS Supplementary Table 4",
+  "section": "published"
+ },
+ "doubles_published_ddgun_seq": {
+  "value": 0.33,
+  "route": "published",
+  "source": "DDGun-seq on the double-mutant benchmark, SPURS Supplementary Table 4",
+  "section": "published"
+ },
+ "doubles_published_proteinmpnn_additive": {
+  "value": 0.16,
+  "route": "published",
+  "source": "ProteinMPNN-additive on the double-mutant benchmark, SPURS Supplementary Table 4",
+  "section": "published"
+ },
  "mutate_everything_doubles": {
   "value": 0.54,
   "route": "published",
@@ -1440,19 +1686,19 @@
   "section": "published"
  },
  "claims_total": {
-  "value": 244,
+  "value": 285,
   "route": "computed",
   "source": "numbers the manuscript's registry holds",
   "section": "provenance"
  },
  "claims_computed": {
-  "value": 223,
+  "value": 256,
   "route": "computed",
   "source": "recomputed from stored artefacts on every rebuild",
   "section": "provenance"
  },
  "claims_published": {
-  "value": 9,
+  "value": 17,
   "route": "computed",
   "source": "quoted from another paper, with its table named",
   "section": "provenance"

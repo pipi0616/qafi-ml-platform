@@ -41,7 +41,10 @@ from paired_train_pg import with_proteingym  # noqa: E402
 from qafi_core import energy, sites  # noqa: E402
 
 MIN_SHARED = 500
-SEED = 0
+# Three seeds per fold, averaged, as everything else in the paper uses. One seed was cheaper and was
+# defensible while this only chose a configuration, but the differences between arms turned out to be
+# of the same order as the run-to-run spread, so a single-seed p-value models the wrong variance.
+SEEDS = (0, 1, 2)
 
 
 def rho(a, b) -> float:
@@ -187,6 +190,9 @@ def main() -> None:
     # A fold frame written before this script reported collinearity cannot be appended to one written
     # after it: the two would mix definitions in one column. Dropping the old rows is the only safe
     # resumption, and it is cheap -- each arm takes minutes.
+    if not done_folds.empty and "seeds" not in done_folds.columns:
+        print("the fold frame on disk was fitted with one seed per fold; rerunning every arm")
+        done_folds, done_summary, finished = pd.DataFrame(), pd.DataFrame(), set()
     if not done_folds.empty and "energies_correlation" not in done_folds.columns:
         print("the fold frame on disk predates the collinearity columns; rerunning every arm")
         done_folds, done_summary, finished = pd.DataFrame(), pd.DataFrame(), set()
@@ -202,9 +208,9 @@ def main() -> None:
         for held_out in truly_paired:
             allowed = [p for p in proteins if p != held_out]
             readout = frame[(frame.kind == energy.DDG) | frame.protein.isin(allowed)]
-            models = [energy.fit(readout, matrix, energy.FEATURES, settings=settings, seed=SEED)]
+            models = [energy.fit(readout, matrix, energy.FEATURES, settings=settings, seed=s) for s in SEEDS]
             result = evaluate_fold(models, held_out, pairs[held_out], frame, matrix)
-            folds.append({"configuration": name, **result})
+            folds.append({"configuration": name, "seeds": len(SEEDS), **result})
         table = pd.DataFrame([f for f in folds if f["configuration"] == name])
         summary.append(
             {

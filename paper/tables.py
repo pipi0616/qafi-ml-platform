@@ -170,6 +170,32 @@ def competitor() -> None:
     )
 
 
+def kras_fitness() -> None:
+    """The KRAS exam against the library's raw fitness, which uses no inferred quantity at all."""
+    path = PAIRED / "kras_fitness.parquet"
+    if not path.exists():
+        print("kras fitness table not on disk; skipped")
+        return
+    frame = pd.read_parquet(path)
+    write(
+        "s7_kras_fitness",
+        "Table S7 · KRAS against its own raw fitness, with no inferred energies in the comparison",
+        frame.rename(
+            columns={
+                "partner": "Partner",
+                "test": "Test",
+                "variants": "Variants",
+                "positions": "Positions",
+                "right_energy": "Matching energy",
+                "wrong_energy": "The other energy",
+                "p_one_sided": "p",
+            }
+        ).round(3),
+        "The abundancePCA and bindingPCA fitness of the same library, three sequence blocks each, "
+        "scaled per block and averaged. Whole positions are resampled, as elsewhere.",
+    )
+
+
 def soft_numbers() -> None:
     """The numbers the test suite does not re-derive, so a reader can see exactly which they are.
 
@@ -208,6 +234,7 @@ def main() -> None:
     configurations()
     held_out()
     competitor()
+    kras_fitness()
     soft_numbers()
     print(f"wrote the tables to {TABLES}")
 

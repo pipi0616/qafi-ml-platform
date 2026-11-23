@@ -29,8 +29,11 @@ identifiable only from proteins measured both ways. On held-out KRAS,
 whose folding and six binding free energies were inferred in kcal/mol under a related thermodynamic
 model, the matching energy tracks
 its own measurement in all seven comparisons, 6 significantly when whole
-positions are resampled and 4 after correcting for the seven tests, while
-a single score answers both questions the same way. Across
+positions are resampled and 4 after correcting for the seven tests; and
+against that library's *raw* fitness, where nothing in the comparison is inferred, the matching energy
+wins 12 of 12 tests and
+11 of them significantly. A single score, meanwhile, answers both questions
+the same way. Across
 3 held-out proteins measured both ways the folding axis holds in every case
 and the functional axis in 2. Positions the model calls functionally
 costly are enriched 6.3-fold for annotated functional residues while
@@ -132,9 +135,23 @@ measured KRAS energies, the matching energy wins significantly on
 1 with the two-step fit undone and
 1 under the L1 penalty. The ranking is not close, and the collinearity
 half of it is reproduced on held-out *training* proteins below, which is the part of the argument that
-owes nothing to KRAS. The headline is nonetheless sensitive to the choice: the same exam under a readout
-fitted on all sixteen paired proteins gives five rather than six, a difference the survey section calls
-unmeasurable and which here is one significant test.
+owes nothing to KRAS. The headline is nonetheless sensitive to the choice: refitting on the
+9 plus the 7 further training proteins that
+have two assays attached — a set that is *not* the survey's 16, since three of the
+seven share too few variants to meet the rule and SRC shares none — gives
+5 of the seven rather than
+6, which is one significant test.
+
+Stating only where the shipped configuration wins would be a choice, so here is the rest. That same arm
+predicts KRAS's measured folding better than ours (0.395 against
+0.368), and in the cross-validation below it separates marginally better.
+The arm this section argues *against* — every protein in the readout — gets both axes pointing the
+right way on 10 of the 13 held-out proteins, more than any other
+configuration and more than the published readout's 8. What the published readout
+wins on is the collinearity of the two energies and the KRAS exam; what it loses on is accuracy and, by
+a small margin, separation. We chose it for the first and the paper's claims are about the first, but a
+reader after the most accurate folding energy should take a different arm, and the supplementary table
+gives all seven.
 
 The second is that neither arm is accurate in absolute terms. On this metric — the correlation with the
 mean of KRAS's six measured binding energies — a zero-shot ESM-2 log-odds score reaches
@@ -195,6 +212,21 @@ positions rather than individual substitutions — the nineteen substitutions at
 independent — 6 of the seven gaps remain significant, and
 4 survive a Bonferroni correction over the seven tests, which is the
 number a cautious reader should hold on to (Fig. 2a).
+
+That caveat is worth removing rather than carrying, and it can be: the same MaveDB release deposits
+the library's *raw* fitness alongside the inferred energies — KRAS's abundancePCA and the six
+bindingPCA assays, in three sequence blocks each. Scored against those, with no inferred quantity
+anywhere in the comparison, the decomposition holds. Across the 12 tests that the
+6 partners support — abundance should follow the folding energy, and what
+binding shows beyond abundance should follow the functional one — the matching energy wins
+12 times and wins significantly 11 times, on a
+median of 2,638 variants each. The folding energy reaches
+0.310 against measured abundance where the functional energy reaches
+0.095, and the functional energy reaches
+0.343 against the binding residual where the folding energy reaches
+0.227. The correlations are lower than in Fig. 2a, as they should be —
+fitness carries the assay's noise, which MoCHI's fit removes — but the result does not depend on
+sharing a model family with the thing it is scored against.
 
 Because the model reports kcal/mol rather than an arbitrary score, it is fair to ask whether they are
 the right kcal/mol. On KRAS they are not. Regressing predicted on measured folding energy gives a slope
@@ -263,6 +295,19 @@ single scores: across the same four its one preference runs from -0.222 to
 +0.273. What holds for every single score on every protein is only this — the one
 number it gives is the one answer it has.
 
+Which is close to a tautology, and on its own it credits the decomposition with nothing. Two numbers
+that lean apart are easy to come by: relative solvent accessibility and the language model's positional
+entropy are untrained, require no paired data and no identifiability argument, and on KRAS they lean
+apart further than our energies do (+0.179 and -0.125, a
+spread of 0.304 against our 0.233). The claim has to be about
+whether each number tracks the measurement it is supposed to, and there the two are not equivalent: put
+through the held-out exam of the previous section, burial and entropy pass
+4 of 6 tests where the energies pass
+5 of 6, and burial reaches a median
+0.379 against measured abundance where the folding energy reaches
+0.614. Two scores pointing in opposite directions is cheap; two scores that
+each predict their own measurement is what the readout is for.
+
 Stated plainly, and visible in the same figure: AlphaMissense predicts KRAS's measured binding better
 than our functional energy does (0.384 against 0.311).
 Accuracy on a single measurement is not what the decomposition buys.
@@ -289,11 +334,14 @@ curve, so the two routes differ by a link function and not only by a scale. The 
 the link is to give the fitness sum a monotone one, fitted out of fold so that no double mutant is
 scored by a curve that saw it. Given that, the fitness sum reaches
 0.791 and 0.854 — ahead of
-the energies on both assays — and on ordering, which needs no calibration at all, the two are
-indistinguishable (0.847 against
-0.848 for abundance,
-0.865 against 0.867 for binding;
-Supplementary Fig. S1b).
+the energies on both assays (Supplementary Fig. S1b).
+
+Ordering settles it more simply, because a monotone link cannot change a rank correlation and so
+neither side needs one. Comparing the summed energies with the summed measured fitness, each as it
+comes, gives 0.847 against
+0.848 on abundance and
+0.865 against 0.867 on binding:
+indistinguishable, with the fitness sum marginally ahead both times.
 
 So the claim this panel supports is narrower than the one we first drew from it. The thermodynamic form
 is a good monotone link for combining mutations, and any monotone link fitted on the data does as well:
@@ -331,17 +379,19 @@ in 19 of 21 pockets.
 
 Fisher's test treats the 103,744 positions as independent and they are
 118 proteins' worth, so the figure to weigh is not its p-value but how far the effect
-moves when any one protein is dropped: the functional enrichment stays between
-5.88 and 6.95 and the structural class stays
-depleted throughout (0.24 to 0.40). No single
-protein carries it.
+moves when any one protein is dropped. The annotations sit on only
+25 of those proteins — dropping any of the rest cannot change anything —
+so the jackknife is over those 25: the functional enrichment stays
+between 5.88 and 6.95 and the structural
+class stays depleted throughout (0.24 to
+0.40). No single protein carries it.
 
 One curation choice governs this comparison and it is worth stating before the numbers. Metal-binding
 positions are excluded, as they are from the structural evidence below and for the same reason: a
 residue holding a structural zinc is annotated as a binding site and is not a statement about function.
-It is not a small choice here, because the annotation these proteins carry is mostly zinc —
-182 of the 201 annotated positions inside the map bind a
-metal and 142 of those bind zinc. Keeping them would move the strongest class from
+It is not a small choice here, because almost half the annotation these proteins carry is metal —
+182 of the 383 annotated positions inside the map,
+142 of them zinc. Keeping them would move the strongest class from
 the functional one to the mixed one (3.33-fold functional against
 7.16-fold mixed), which is a fact about what UniProt annotates rather
 than about the decomposition.
@@ -349,13 +399,25 @@ than about the decomposition.
 The control this invites is whether the decomposition is needed for the result at all: burial says what
 is structural and a language model's log-odds say what is conserved, so classes built the same way from
 those two features, on the same 103,744 positions and judged against the same
-annotations, are the baseline. It gets the functional half and not the structural one. Its functional
-class is enriched 3.49-fold against ours at
-6.33, but its structural class is not significantly depleted
+annotations, are the baseline. On the four classes it gets the functional half and not the structural
+one: its functional class is enriched 3.49-fold against ours at
+6.33, and its structural class is not significantly depleted
 (0.83-fold, p = 0.26) where ours is
-(0.36-fold, p = 0.004). Finding positions that
-matter is the half two ordinary features already do; saying which of them are costly for a *structural*
-reason, and so are not functional sites, is what the two energies add.
+(0.36-fold, p = 0.004).
+
+That comparison flatters the decomposition, and the reason is in how the classes are built. A position
+is *structural* when the folding axis calls it costly **and the functional axis does not**, so the
+class is a subtraction and a method whose two axes overlap more will subtract more. Asking the same
+question of each axis whole — the entire folding-costly quartile, and the entire functionally costly
+one — removes that interaction and gives a different answer. Our functionally costly quartile is
+enriched 7.41-fold against the baseline's 5.27, so
+the functional axis genuinely finds annotated residues better than conservation does. Our folding-costly
+quartile is enriched 1.94-fold and the baseline's 2.24: it
+is *enriched*, not depleted, and burial is marginally better at it than we are. The depletion of the
+structural class is therefore real as a property of the classes and should not be read as the folding
+axis being specifically structural. What this evidence supports is the functional axis; the folding
+axis earns its place elsewhere, against measurements rather than annotations, where it is far ahead of
+burial.
 
 Two things temper this. The enrichment rests on sparse evidence — of the
 201 annotated positions that fall inside the mapped proteins at all, only
@@ -372,8 +434,9 @@ proteins, metals excluded because a structural zinc is not function — are enri
 42 of the 44 proteins with enough contacts to test (Fig. 3b).
 
 It also holds, less strongly, for pockets that marketed drugs occupy, each ranked inside its own
-protein, four of which — BRAF, HMGCR, BTK and ABL1 — are on the training side of the split, though as
-the Methods sets out the fit never sees them either, and no training label anywhere marks a pocket. Taking only the pockets named before the analysis was run:
+protein, five of which — BRAF, HMGCR, BTK, PPARG and ABL1 — are on the training side of the split,
+though as the Methods sets out the fit never sees them either, and no training label anywhere marks a
+pocket. Taking only the pockets named before the analysis was run:
 15 of 16 active-site pockets sit significantly among the
 positions the model calls functionally costly, but only
 2 of 5 allosteric ones
@@ -455,7 +518,7 @@ configuration. The one the model uses separates essentially as well as the best
 alternative differs by +0.001 at a paired-test p of
 0.95, and the whole spread between configurations
 (0.082) is smaller than the standard deviation between *proteins* under the
-published one (0.111), which is the second widest of the seven (Fig. 5c). This exam is therefore not what chose the readout —
+published one (0.111), which is the third widest of the seven (Fig. 5c). This exam is therefore not what chose the readout —
 collinearity did, as the section above sets out — and it is reported because a configuration comparison
 that cannot separate its candidates is worth knowing about. The aggregate also hides which axis is doing the
 work: averaged over held-out proteins the folding gap is 0.123 and the functional gap
@@ -635,9 +698,14 @@ Two assumptions in the readout are not tested here. The first is two-state foldi
 populates a partly folded intermediate, that depends on an obligate partner, or that must traffic to a
 membrane does not have one folded fraction, and the readout silently attributes whatever that costs to
 whichever energy the assay happens to see. Several of the paired training proteins are membrane
-receptors, so this is not a hypothetical. The second is that an abundance assay sees folding only.
+receptors, so this is not a hypothetical. The second concerns the activity term rather than the abundance one.
 2 of the paired training proteins are supervised in part by conformation-
-dependent antibody selections, which report surface presentation as much as function; refitting the
+dependent antibody selections, which the readout treats as activity assays although they report surface
+presentation as much as function — so for those proteins the second energy is partly absorbing
+something the first should carry. The inconsistency is real and worth naming: the survey applies this
+rule and excludes the insulin receptor's equivalent antibody sets (Table S1), while the model's own
+training table, assembled earlier, keeps CCR5's and CXCR4's. We did not rebuild the model to match,
+because the refit that drops them is reported above and moves nothing; refitting the
 readout without them leaves the held-out results where they were (6 of
 7 KRAS gaps significant as published, 6 without them), which
 is reassuring but is a robustness check and not a validation of the assumption.
@@ -665,8 +733,14 @@ survey's candidate list, through its abundance assays and two further sets *titl
 then correctly dropped at curation because those two turn out to be imaging of GFP-tagged protein, which
 is an abundance readout under an activity title. The net effect is that the survey cannot pair a protein
 the model does pair. Fig. 5b shows PTEN above the threshold because that panel is counted from the
-model's own label tables rather than from the survey, and the two are not the same object. The true
-number of usable paired proteins is therefore a little higher than the figure we give, and still small.
+model's own label tables rather than from the survey, and the two are not the same object.
+
+KRAS is the mirror image and we count it no better. Its abundancePCA and six bindingPCA assays are in
+the release, share thousands of variants, and are what the held-out test above is now scored against —
+but they are deposited in three sequence blocks each, and only the energies MoCHI fitted to them were
+ever ingested into the label tables the threshold step counts from. So KRAS clears the rule and does not
+appear in the figure either. Between the two, the true number of usable paired proteins is at least two
+higher than the figure we give, and still small enough that the conclusion stands.
 
 Two incidental findings may be useful to others working with the same data. First, orienting an assay
 whose scores have no anchors by the skew of its distribution — an appealing shortcut — agrees with the
@@ -742,8 +816,22 @@ unusable 200-member groups. Each group is assigned to the training or the test s
 representative's accession, giving a 20% test share. The assignment is written to a seed file, is
 append-only, and was opened once.
 
-Nothing on the test side reaches training: counted directly over the rows the model is fitted on,
-0 locked test proteins appear in them.
+Nothing on the test side reaches training: counted over the proteins the fit actually sees rather
+than over the contents of a file, 0 locked test proteins appear in them. A
+test injects one and confirms the count rises, because a check that filters out the thing it looks for
+cannot fail.
+
+What that grouping guarantees is narrower than "every relative on one side", and the difference should
+be stated rather than implied. Set cover does not follow chains: a protein related to a group's
+representative joins it, but two proteins can be relatives of each other without sharing a
+representative. Measured against an independent mmseqs clustering at the same identity threshold,
+11 clusters contain proteins from both sides, covering
+25 of the 116 locked test proteins. We keep
+the grouping because single linkage chains multi-domain proteins into unusable groups of hundreds, but
+the guarantee is "no test protein's own group reaches training", not "no test protein has a relative
+there". Of the proteins this paper's results rest on, KRAS clusters only with HRAS and CYP2C9 only with
+CYP2C19 — both on the test side — G6PD and GLA with no split protein at all, and CRX with several
+training proteins, which the Results discusses where CRX appears.
 
 For the mega-scale stability data the published split is kept. Domains homologous to a locked test
 protein are removed from its training and validation sides (52 of the 56 found; the other four are on
@@ -865,13 +953,21 @@ Every number in this paper is read from an artefact in the repository, produced 
 `config/sources.toml`, by a single registry that the manuscript is rendered through: the text holds named
 placeholders, rendering fails if a name is missing, and a test fails if the text cites a number the
 registry does not hold. That is weaker than re-deriving every number from raw input on every run, and the
-difference is worth naming. Of the 244 numbers in the registry, 223 are
-recomputed from stored artefacts whenever the registry is rebuilt, 9 are quoted from
+difference is worth naming. Of the 285 numbers in the registry, 256 are
+recomputed from stored artefacts whenever the registry is rebuilt, 17 are quoted from
 other papers with the table they come from, and 12 are parsed out of the recorded output
 of a notebook that takes hours to run. Those last 12 are reproducible by re-running that
 notebook, but they are not re-derived by the test suite, and a reader auditing this paper should treat
 them as the softest numbers in it. They are listed in the supplementary material with their notebook and
-cell.
+the line of output each is read from.
+
+The distinction between the two routes is softer than the words suggest and we would rather say so than
+let it be found. A *recomputed* number is one layer of arithmetic over a Parquet file, and those files
+are written by the same scripts and notebooks; what separates the 12 is only that the
+last step is a pattern match over printed text instead of a column of a table. Neither route re-derives
+anything from raw input on every run. What the machinery does guarantee is narrower and still worth
+having: the number in the text is the number in the artefact, every time, and a number with no artefact
+behind it cannot be printed at all.
 
 Two sources of drift were found and removed during this work: a live UniProt REST query, which returns whatever is annotated on the day it runs — re-running it
 five weeks after the original analysis gave the same position counts and a different enrichment — now
@@ -890,6 +986,7 @@ now computed from the artefacts they describe.
 | Table S4 | The held-out proteins measured both ways, both axes |
 | Table S5 | Both decompositions on every protein and measurement they share |
 | Table S6 | The numbers parsed from a notebook's output rather than re-derived by the tests |
+| Table S7 | KRAS against its own raw fitness, with no inferred energies in the comparison |
 | Figure S1 | Additivity: the published double-mutant benchmark, and energies against fitness |
 | Figure S2 | Both decompositions on all thirteen measurements they share |
 

@@ -116,29 +116,47 @@ def panel_identifiability(ax) -> None:
     }
     table = table.set_index("configuration").loc[list(labels)].reset_index()
     y = np.arange(len(table))[::-1]
-    colours = [style.FOLDING if c == "paired proteins only" else style.NEUTRAL for c in table.configuration]
-    ax.barh(y, table["the two energies' correlation"], color=colours, height=0.58)
     spreads = dict(zip(table.configuration, table["functional energy's spread"], strict=True))
-    for yi, (configuration, value) in zip(
-        y, zip(table.configuration, table["the two energies' correlation"], strict=True), strict=True
+    # A configuration whose functional energy has no spread left has not separated the two energies,
+    # it has deleted one -- so its bar is drawn hollow rather than merely annotated. Otherwise the
+    # axis says lower is better and the shortest bar is the arm the paper rejects, which is an
+    # encoding that argues against its own caption.
+    collapsed = [spreads[c] < 0.05 for c in table.configuration]
+    for yi, configuration, value, is_collapsed in zip(
+        y, table.configuration, table["the two energies' correlation"], collapsed, strict=True
     ):
+        chosen = configuration == "paired proteins only"
+        colour = style.FOLDING if chosen else style.NEUTRAL
+        ax.barh(
+            yi,
+            value,
+            height=0.58,
+            facecolor="none" if is_collapsed else colour,
+            edgecolor=style.FUNCTIONAL if is_collapsed else colour,
+            linewidth=1.3 if is_collapsed else 0,
+            hatch="///" if is_collapsed else None,
+        )
         ax.text(value + 0.02, yi, f"{value:.2f}", fontsize=7.5, color=style.INK, va="center")
-        # The L1 row has the lowest correlation and is the worst configuration: it got there by
-        # deleting one of the two energies. A reader scanning the bars has to be told that here.
-        if spreads[configuration] < 0.05:
+        if is_collapsed:
+            binding = table.set_index("configuration").loc[
+                configuration, "functional energy vs measured binding"
+            ]
             ax.text(
-                value + 0.14,
+                value + 0.11,
                 yi,
-                f"functional energy collapsed\n(s.d. {spreads[configuration]:.3f} kcal/mol)",
-                fontsize=6.5,
+                f"not a separation: the functional energy is gone\n"
+                f"(s.d. {spreads[configuration]:.3f} kcal/mol; it predicts binding at {binding:.2f})",
+                fontsize=6.2,
                 color=style.FUNCTIONAL,
                 va="center",
             )
     ax.set_yticks(y)
     ax.set_yticklabels([labels[c] for c in table.configuration])
-    ax.set_xlim(0, 1.15)
+    ax.set_xlim(0, 1.25)
+    ax.set_ylim(-0.75, len(table) - 0.4)
     ax.set_xlabel(
-        "how correlated the two predicted energies are\nwith each other on held-out KRAS (lower is better)"
+        "how correlated the two predicted energies are with each other on held-out KRAS\n"
+        "lower is better, but only where both energies survive"
     )
     ax.set_title("Two energies, or one wearing two names", loc="left")
     style.frame(ax)
@@ -152,7 +170,7 @@ def main() -> None:
     ax_b = fig.add_subplot(grid[0, 1])
     panel_readout(ax_a)
     panel_identifiability(ax_b)
-    style.panel_label(ax_a, "a", dx=-0.04)
+    style.panel_label(ax_a, "a", dx=-0.08)
     style.panel_label(ax_b, "b", dx=-0.42)
     path = style.save(fig, "fig_readout")
     if (OUT / "identifiability.parquet").exists():

@@ -21,6 +21,7 @@ import json
 import re
 import sys
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -73,12 +74,46 @@ def spearman(a, b) -> float:
 # --- the claims ------------------------------------------------------------------------------------
 
 
-def leaked() -> int:
-    """How many locked test proteins appear in the rows the model trains on. The answer has to be zero."""
+@lru_cache(maxsize=1)
+def _clusters_spanning_split() -> tuple[int, int, int]:
+    """How far short of 'every relative on one side' the grouping falls, measured independently.
+
+    The split groups a protein with everything related to a *representative*, which deliberately does
+    not follow chains -- single linkage merges unrelated families through multi-domain proteins. The
+    price is that two proteins can be relatives of each other without sharing a representative. This
+    counts that price against an mmseqs clustering at the same identity threshold, which is a
+    different algorithm and so an independent check rather than a restatement of the seed file.
+    """
+    path = Path("data/homology/clust30_cluster.tsv")
+    if not path.exists():
+        return (0, 0, 0)
+    clusters = pd.read_csv(path, sep="\t", header=None, names=["representative", "member"])
+    split = pd.read_csv("dbt/seeds/protein_split.csv").set_index("uniprot_id").split
+    clusters["side"] = clusters.member.map(split)
+    placed = clusters.dropna(subset=["side"])
+    spans = placed.groupby("representative").side.nunique()
+    both = set(spans[spans > 1].index)
+    affected = placed[placed.representative.isin(both) & (placed.side == "test")]
+    return (len(both), int(affected.member.nunique()), int((placed.side == "test").sum()))
+
+
+def leaked(extra: set[str] | None = None) -> int:
+    """How many locked test proteins appear in the rows the model trains on. The answer has to be zero.
+
+    What is counted is the set of proteins whose rows the published fit actually sees, not the contents
+    of a file. The distinction matters: ``new_features.parquet`` deliberately holds the held-out
+    proteins' features too, so that they can be *scored*, and an earlier version of this check filtered
+    that file by split before counting -- which removed the only thing it could have found. The fit's
+    own row filter is applied here instead, so a test protein reaching training would be counted.
+    ``extra`` lets a test inject one and confirm the count rises, which is the only way to know this
+    reports anything at all.
+    """
     split = pd.read_csv("dbt/seeds/protein_split.csv").set_index("uniprot_id").split.to_dict()
     trained = set(pd.read_parquet("data/models/train_variants.parquet", columns=["uniprot_id"]).uniprot_id)
-    added = pd.read_parquet(PAIRED / "new_features.parquet", columns=["uniprot_id"])
-    trained |= {p for p in added.uniprot_id.unique() if split.get(p) == "train"}
+    # The readout may learn from the paired proteins; every other row of the survey's table is scored,
+    # never fitted. This is the same predicate paired_train.py applies when it builds the fit.
+    trained |= set(published_paired())
+    trained |= extra or set()
     return sum(1 for protein in trained if split.get(protein) == "test")
 
 
@@ -183,6 +218,44 @@ def dataset_claims() -> dict:
             len(shared_both_ways()),
             "computed",
             "training proteins with at least 500 variants under both readouts",
+        ),
+        "clusters_spanning_split": (
+            _clusters_spanning_split()[0],
+            "computed",
+            "mmseqs clusters at 30% identity that contain proteins from both sides of the split",
+        ),
+        "test_proteins_with_a_training_relative": (
+            _clusters_spanning_split()[1],
+            "computed",
+            "locked test proteins that share such a cluster with a training protein",
+        ),
+        "test_proteins_total": (
+            _clusters_spanning_split()[2],
+            "computed",
+            "locked test proteins the clustering covers",
+        ),
+        "paired_both_ways": (
+            len(shared_both_ways(side=None)),
+            "computed",
+            "proteins anywhere with at least 500 variants under both readouts, the survey's count",
+        ),
+        "added_paired_proteins": (
+            len(
+                set(pd.read_parquet(PAIRED / "new_features.parquet").uniprot_id)
+                & set(pd.read_csv("dbt/seeds/protein_split.csv").query("split == 'train'").uniprot_id)
+            ),
+            "computed",
+            "further training proteins with two assays attached, which the 16-protein arm adds",
+        ),
+        "identifiability_sixteen_significant": (
+            int(
+                (
+                    pd.read_parquet(PAIRED / "kras_comparison.parquet").query("model == '16'").p_one_sided
+                    < 0.05
+                ).sum()
+            ),
+            "computed",
+            "KRAS measurements that stay significant when those seven proteins join the fit",
         ),
         "paired_training_proteins_published": (
             len(published_paired()),
@@ -354,6 +427,44 @@ def configuration_claims() -> dict:
         # The same four proteins added under equal protein weighting instead of row weighting, which is
         # the other arm of the pair and gives the opposite answer. Quoting one of the two would be a
         # choice, so both are registered and the text reports both.
+        # The full comparison between the shipped arm and its nearest rival, including the measures on
+        # which the shipped arm loses. Putting only the winning ones in the text would be a choice.
+        "sixteen_folding_accuracy": (
+            float(
+                pd.read_parquet(PAIRED / "model_comparison.parquet")
+                .set_index("model")
+                .loc["16", "folding_accuracy"]
+            ),
+            "computed",
+            "KRAS folding accuracy under the nine-plus-seven arm, which is better than ours",
+        ),
+        "published_folding_accuracy": (
+            float(
+                pd.read_parquet(PAIRED / "model_comparison.parquet")
+                .set_index("model")
+                .loc["9", "folding_accuracy"]
+            ),
+            "computed",
+            "and under the published readout",
+        ),
+        "sixteen_both_axes_right": (
+            int(
+                summary.set_index("configuration")
+                .filter(like="two assays attached", axis=0)
+                .folds_both_right.iloc[0]
+            ),
+            "computed",
+            "held-out proteins where that arm gets both axes right",
+        ),
+        "everything_both_axes_right": (
+            int(
+                summary.set_index("configuration")
+                .filter(like="every protein the model", axis=0)
+                .folds_both_right.iloc[0]
+            ),
+            "computed",
+            "and the all-proteins arm, which is the highest of the seven",
+        ),
         "cv_separation_qualifying_equal": (
             float(_arm(folds, "equal weight per protein").separation.mean()),
             "computed",
@@ -402,6 +513,59 @@ def configuration_claims() -> dict:
             float(means.max() - means.min()),
             "computed",
             "spread between the configurations' means, for comparison",
+        ),
+    }
+
+
+def _kras_fitness_claims() -> dict:
+    """The KRAS test repeated against the library's raw fitness instead of the inferred energies."""
+    path = PAIRED / "kras_fitness.parquet"
+    if not path.exists():
+        return {}
+    table = pd.read_parquet(path)
+    folding = table[table.test.str.startswith("abundance")]
+    functional = table[~table.test.str.startswith("abundance")]
+    return {
+        "kras_fitness_partners": (
+            int(table.partner.nunique()) - 0,
+            "computed",
+            "KRAS binding partners whose raw fitness is deposited alongside the inferred energies",
+        ),
+        "kras_fitness_tests": (len(table), "computed", "tests that raw fitness supports, two per partner"),
+        "kras_fitness_right_direction": (
+            int((table.right_energy > table.wrong_energy).sum()),
+            "computed",
+            "of those, how many the matching energy wins",
+        ),
+        "kras_fitness_significant": (
+            int((table.p_one_sided < 0.05).sum()),
+            "computed",
+            "and how many it wins significantly, resampling whole positions",
+        ),
+        "kras_fitness_folding_median": (
+            float(folding.right_energy.median()),
+            "computed",
+            "the folding energy against measured abundance fitness, median over partners",
+        ),
+        "kras_fitness_folding_wrong": (
+            float(folding.wrong_energy.median()),
+            "computed",
+            "and the functional energy on the same rows, which is where it should not win",
+        ),
+        "kras_fitness_functional_median": (
+            float(functional.right_energy.median()),
+            "computed",
+            "the functional energy against what binding fitness shows beyond abundance",
+        ),
+        "kras_fitness_functional_wrong": (
+            float(functional.wrong_energy.median()),
+            "computed",
+            "and the folding energy there",
+        ),
+        "kras_fitness_variants": (
+            int(folding.variants.median()),
+            "computed",
+            "variants each partner's test runs on, median",
         ),
     }
 
@@ -481,6 +645,8 @@ def decomposition_claims() -> dict:
             "computed",
             "and the high end, so its near-zero value on KRAS is a coincidence of that protein",
         ),
+        **_kras_fitness_claims(),
+        **_trivial_pair_claims(),
         "kras_folding_vs_esm2_gap": (
             float(
                 __import__("qafi_core.validation", fromlist=["bootstrap_gap"]).bootstrap_gap(
@@ -515,6 +681,16 @@ def decomposition_claims() -> dict:
             int((paired_test[paired_test.test.str.startswith("abundance")].esm2_p < 0.05).sum()),
             "computed",
             "held-out paired proteins where the folding energy's lead over ESM-2 is significant",
+        ),
+        "paired_tests_passed": (
+            int((paired_test.p_one_sided < 0.05).sum()),
+            "computed",
+            "tests of the held-out paired-protein exam the two energies pass",
+        ),
+        "paired_folding_median": (
+            float(paired_test[paired_test.test.str.startswith("abundance")].right_energy.median()),
+            "computed",
+            "the folding energy against measured abundance there, median over the proteins",
         ),
         "paired_folding_beats_esm2": (
             int(
@@ -710,6 +886,11 @@ def _robustness_claims() -> dict:
     table = pd.read_parquet(path)
     rest = table[table.dropped != "none"]
     return {
+        "enrichment_jackknife_proteins": (
+            int(len(table) - 1),
+            "computed",
+            "proteins that carry an annotation and so can move the enrichment at all",
+        ),
         "enrichment_functional_low": (
             float(rest.functional.min()),
             "computed",
@@ -729,6 +910,65 @@ def _robustness_claims() -> dict:
             float(rest.structural.max()),
             "computed",
             "and high end",
+        ),
+    }
+
+
+def _axis_claims() -> dict:
+    """Enrichment at the axis level, where the four classes do not subtract one another."""
+    path = SITES / "trivial_axes.parquet"
+    if not path.exists():
+        return {}
+    table = pd.read_parquet(path).set_index(["classes", "axis"])
+    out = {}
+    for label, source in [("ours", "ours"), ("trivial", "burial and language model")]:
+        for key, axis in [
+            ("folding", "folding-costly quartile"),
+            ("functional", "functionally costly quartile"),
+        ]:
+            out[f"axis_{label}_{key}"] = (
+                float(table.loc[(source, axis), "odds ratio"]),
+                "computed",
+                f"the whole {axis} enriched for annotated residues, classes from {source}",
+            )
+    return out
+
+
+def _trivial_pair_claims() -> dict:
+    """Two untrained features also lean apart; whether they pass the exam is the real question."""
+    preference = PAIRED / "trivial_pair.parquet"
+    exam = PAIRED / "trivial_pair_exam.parquet"
+    if not preference.exists() or not exam.exists():
+        return {}
+    lean = pd.read_parquet(preference).set_index("score").preference
+    tests = pd.read_parquet(exam)
+    folding = tests[tests.test.str.startswith("abundance")]
+    return {
+        "trivial_pair_burial": (
+            float(lean["burial (relative accessibility)"]),
+            "computed",
+            "how far burial leans towards the folding question on KRAS",
+        ),
+        "trivial_pair_entropy": (
+            float(lean["language-model entropy"]),
+            "computed",
+            "and the language model's positional entropy, which leans the other way",
+        ),
+        "trivial_pair_spread": (
+            float(abs(lean["burial (relative accessibility)"] - lean["language-model entropy"])),
+            "computed",
+            "the distance between them, which is wider than between our two energies",
+        ),
+        "trivial_pair_passes": (
+            int((tests.p_one_sided < 0.05).sum()),
+            "computed",
+            "tests of the held-out paired-protein exam the trivial pair passes",
+        ),
+        "trivial_pair_tests": (len(tests), "computed", "tests in that exam"),
+        "trivial_pair_folding_median": (
+            float(folding.right_feature.median()),
+            "computed",
+            "burial against measured abundance, median over the held-out proteins",
         ),
     }
 
@@ -798,6 +1038,12 @@ def site_claims() -> dict:
             "computed",
             "and generic SITE features, which are neither catalytic nor binding and are counted apart",
         ),
+        "uniprot_annotated_total_in_map": (
+            int(len(inside)),
+            "computed",
+            "every annotated position inside the map, metal sites included, which is the denominator "
+            "the metal count is a share of",
+        ),
         "uniprot_metal_in_map": (
             int(inside.metal.sum()),
             "computed",
@@ -830,6 +1076,7 @@ def site_claims() -> dict:
         # The control a reader will ask for: could burial and a language model have produced the same
         # classes? Half of the result survives it and half does not, and both halves are reported.
         **_trivial_class_claims(),
+        **_axis_claims(),
         **_robustness_claims(),
         "uniprot_annotated_in_map": (
             int(table.annotated.sum()),
@@ -1596,6 +1843,16 @@ def published_claims() -> dict:
             "published",
             "SPURS predicting doubles directly, SPURS Supplementary Table 4",
         ),
+        **{
+            f"doubles_published_{name.lower().replace('-', '_').replace(' ', '_')}": (
+                value,
+                "published",
+                f"{name} on the double-mutant benchmark, SPURS Supplementary Table 4",
+            )
+            for name, value in __import__(
+                "qafi_core.stability", fromlist=["PUBLISHED_DOUBLE_SCORES"]
+            ).PUBLISHED_DOUBLE_SCORES.items()
+        },
         "mutate_everything_doubles": (
             0.54,
             "published",
