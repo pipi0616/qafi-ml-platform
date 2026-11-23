@@ -145,13 +145,13 @@ seven share too few variants to meet the rule and SRC shares none — gives
 Stating only where the shipped configuration wins would be a choice, so here is the rest. That same arm
 predicts KRAS's measured folding better than ours (0.395 against
 0.368), and in the cross-validation below it separates marginally better.
-The arm this section argues *against* — every protein in the readout — gets both axes pointing the
-right way on 10 of the 13 held-out proteins, more than any other
-configuration and more than the published readout's 8. What the published readout
-wins on is the collinearity of the two energies and the KRAS exam; what it loses on is accuracy and, by
-a small margin, separation. We chose it for the first and the paper's claims are about the first, but a
-reader after the most accurate folding energy should take a different arm, and the supplementary table
-gives all seven.
+On how often both axes point the right way at once, the published readout is
+6th of the 7 arms, getting
+8 of 13 where the best arm gets 11. What the
+published readout wins on is the collinearity of the two energies and the KRAS exam; what it loses on is
+accuracy, by a small margin separation, and that tally. We chose it for the first and the paper's claims
+are about the first, but a reader who wants the most accurate folding energy should take a different
+arm, and the supplementary table gives all 7.
 
 The second is that neither arm is accurate in absolute terms. On this metric — the correlation with the
 mean of KRAS's six measured binding energies — a zero-shot ESM-2 log-odds score reaches
@@ -171,14 +171,14 @@ Everything so far in this section is measured on KRAS, which is a locked test pr
 choice argued from the exam is a design choice argued in the wrong place. The same question can be asked
 on the training side, by holding out one paired training protein at a time and measuring the two energies
 there. It gives the same answer: with the readout as published the two energies correlate
-0.591 on a held-out training protein, and with every one of the
+0.628 on a held-out training protein, and with every one of the
 569 proteins in the training table allowed into the readout they correlate
-0.813 (p = 0.0002 paired over the
+0.831 (p = 0.0002 paired over the
 13 proteins). The collapse is not a KRAS accident.
 
 What the training side does *not* support is the stronger statement we might have liked to make. The
 separation the two configurations achieve on a held-out protein differs by only
-0.113 against 0.143, which is not significant
+0.116 against 0.137, which is not significant
 (p = 0.27), and the unrestricted readout is slightly the more accurate of
 the two on both axes. So the case for restricting the readout is a case about collinearity and about
 what the functional energy predicts on KRAS, not a case about separation statistics, and we state it
@@ -189,8 +189,8 @@ reads the folded fraction directly, so an abundance-only protein is not degenera
 activity-only protein is: it pins the folding energy and is merely silent about the other. It should
 therefore be safe to add, and it is not. Adding the 312 abundance-only
 proteins to the paired thirteen gives the worst configuration we tried on both counts at once — the two
-energies correlate 0.829, the highest of any arm, and the separation
-falls to 0.063 from 0.143
+energies correlate 0.852, the highest of any arm, and the separation
+falls to 0.062 from 0.137
 (p = 0.006). Being identifiable in principle is not the same as being
 informative in a fit: a protein the readout only ever sees through an abundance assay lets the network
 explain it with the folding head alone, leaving the functional head unconstrained there, and enough such
@@ -498,36 +498,33 @@ contributes nothing, and one of them, SRC, shares no variant at all between its 
 previous sections tested on, and so are unavailable for training by construction.
 
 The model here already uses 9 of them, and adding the rest does not
-help, though less cleanly than a single arm would suggest. The four training-side proteins that meet
-the rule and are not used (ASPA, DLG4, KCNE1 and MLH1) can simply be added, and the answer depends on
-how the loss weights them. Weighting every measurement equally, adding them makes the decomposition
-*worse*: separation on a held-out protein falls from
-0.143 to 0.113
-(p = 0.048 paired over the 13 proteins) and the two energies grow
-more collinear, 0.591 to 0.643. Weighting every
-*protein* equally — the same four proteins, a different loss — it is instead a wash
-(0.127 separation, p = 0.27). The
-four are large libraries and under row weighting they dominate the fit, so part of what reads as a
-statement about the proteins is a statement about the weighting. What survives either way is that they
-do not *help*, which is the claim this section needs; a reader should not take the stronger one.
+help. The four training-side proteins that meet the rule and are not used (ASPA, DLG4, KCNE1 and MLH1)
+can simply be added, and doing so moves the separation on a held-out protein from
+0.137 to 0.116, which is not a significant change
+(p = 0.11 paired over the 13 proteins), while making the two
+energies measurably more collinear, 0.628 to
+0.680 (p = 0.006). An earlier version of
+this analysis fitted one model per fold rather than 3 and reported that separation drop as
+significant; it is not, and the difference between those two readings was seed noise. The claim the
+section needs is only that the four do not help, and that is what the data support.
 
 7 readout configurations were compared by leaving one paired
-protein out at a time — on training proteins only, so that the locked test set is never used to choose a
-configuration. The one the model uses separates essentially as well as the best
-(0.143), and which of the two leads changes between runs: the closest
-alternative differs by +0.001 at a paired-test p of
-0.95, and the whole spread between configurations
-(0.082) is smaller than the standard deviation between *proteins* under the
+protein out at a time, 3 models averaged per fold — on training proteins only, so that the
+locked test set is never used to choose a configuration. The one the model uses does not separate best
+(0.137): the leading alternative is ahead by
+0.015, which is not a significant difference
+(p = 0.11), and the whole spread between configurations
+(0.091) is smaller than the standard deviation between *proteins* under the
 published one (0.111), which is the third widest of the seven (Fig. 5c). This exam is therefore not what chose the readout —
 collinearity did, as the section above sets out — and it is reported because a configuration comparison
 that cannot separate its candidates is worth knowing about. The aggregate also hides which axis is doing the
-work: averaged over held-out proteins the folding gap is 0.123 and the functional gap
-only 0.021, and both axes point the right way on 8 of the
-13 proteins. Tested across the folds the folding axis holds (p = 0.0002) and the
-functional axis does not (p = 0.14), which with 13 proteins is as much a
+work: averaged over held-out proteins the folding gap is 0.103 and the functional gap
+only 0.035, and both axes point the right way on 8 of the
+13 proteins. Tested across the folds the folding axis holds (p = 0.0004) and the
+functional axis does not (p = 0.08), which with 13 proteins is as much a
 statement about power as about the axis, and is discussed below. Nor does any configuration differ from
 any other on the functional axis — the smallest p any of them reaches against the published readout is
-0.34 — so this comparison is in substance a folding-axis comparison, and
+0.22 — so this comparison is in substance a folding-axis comparison, and
 nothing in it bears on the half of the decomposition that is harder to get right. Adding ProteinGym's activity-only proteins does not
 improve the separation either, though it does lift the functional energy's accuracy on KRAS binding
 (from 0.311 to 0.330, still short of a
@@ -686,9 +683,9 @@ fitted could — and that allosteric sites are where the pre-listed hit rate is 
 The functional axis is the weaker of the two, and the clearest statement of how much weaker is the
 leave-one-protein-out exam on the 13 paired training proteins. Holding each out in turn, the
 folding axis points the right way on 12 of 13 and holds across them at
-p = 0.0002; the functional axis points the right way on 9 and
-**does not**, at p = 0.14, with a mean gap of 0.021 against the
-folding axis's 0.123. With 13 proteins that test has little power, so the
+p = 0.0004; the functional axis points the right way on 8 and
+**does not**, at p = 0.08, with a mean gap of 0.035 against the
+folding axis's 0.103. With 13 proteins that test has little power, so the
 result is not evidence that the functional axis fails — but it is not evidence that it generalises
 either, and the held-out results in Fig. 2 should be read with that in mind. The same weakness shows up
 in the specific cases: the functional axis is not significant on CYP2C9, and on the chaperone list it
@@ -953,7 +950,7 @@ Every number in this paper is read from an artefact in the repository, produced 
 `config/sources.toml`, by a single registry that the manuscript is rendered through: the text holds named
 placeholders, rendering fails if a name is missing, and a test fails if the text cites a number the
 registry does not hold. That is weaker than re-deriving every number from raw input on every run, and the
-difference is worth naming. Of the 285 numbers in the registry, 256 are
+difference is worth naming. Of the 289 numbers in the registry, 260 are
 recomputed from stored artefacts whenever the registry is rebuilt, 17 are quoted from
 other papers with the table they come from, and 12 are parsed out of the recorded output
 of a notebook that takes hours to run. Those last 12 are reproducible by re-running that

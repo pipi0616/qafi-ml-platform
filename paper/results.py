@@ -305,6 +305,11 @@ def configuration_claims() -> dict:
     means = summary.set_index("configuration").mean_separation
     return {
         "cv_configurations": (len(summary), "computed", "readout configurations compared"),
+        "cv_seeds": (
+            int(folds.seeds.iloc[0]) if "seeds" in folds.columns else 1,
+            "computed",
+            "models averaged per fold, so that a p-value is not reporting one seed's luck",
+        ),
         "cv_folds": (
             int(summary.folds.iloc[0]),
             "computed",
@@ -447,6 +452,22 @@ def configuration_claims() -> dict:
             "computed",
             "and under the published readout",
         ),
+        "published_both_axes_rank": (
+            int(
+                (
+                    summary.folds_both_right
+                    > summary.set_index("configuration").loc[base, "folds_both_right"]
+                ).sum()
+            )
+            + 1,
+            "computed",
+            "where the published readout ranks among the arms on getting both axes right",
+        ),
+        "best_both_axes_right": (
+            int(summary.folds_both_right.max()),
+            "computed",
+            "the most held-out proteins any arm gets both axes right on",
+        ),
         "sixteen_both_axes_right": (
             int(
                 summary.set_index("configuration")
@@ -464,6 +485,11 @@ def configuration_claims() -> dict:
             ),
             "computed",
             "and the all-proteins arm, which is the highest of the seven",
+        ),
+        "cv_collinearity_qualifying_p": (
+            float(_paired_p(folds, base, "paired on shared variants", "energies_correlation")),
+            "computed",
+            "paired over the held-out proteins: adding them does make the two energies more collinear",
         ),
         "cv_separation_qualifying_equal": (
             float(_arm(folds, "equal weight per protein").separation.mean()),

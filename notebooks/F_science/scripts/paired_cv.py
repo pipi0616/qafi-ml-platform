@@ -16,8 +16,9 @@ threshold tuned on an outcome.
 Each configuration is scored by leave-one-protein-out over the paired training proteins: the readout is
 fitted without that protein, and on its shared variants we ask whether the folding energy tracks
 abundance better than the functional energy does, and whether the functional energy tracks what activity
-shows beyond abundance better than the folding energy does. One seed per fold, since this chooses a
-configuration rather than reporting a number.
+shows beyond abundance better than the folding energy does. Three models are averaged per fold, as
+everywhere else: with one, a difference of a few thousandths between arms is seed noise and the
+p-values report the wrong variance.
 
 Writes data/mavedb_paired/cv_configurations.parquet and cv_folds.parquet.
 """

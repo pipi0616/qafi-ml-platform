@@ -107,6 +107,12 @@
   "source": "readout configurations compared",
   "section": "configurations"
  },
+ "cv_seeds": {
+  "value": 3.0,
+  "route": "computed",
+  "source": "models averaged per fold, so that a p-value is not reporting one seed's luck",
+  "section": "configurations"
+ },
  "cv_folds": {
   "value": 13.0,
   "route": "computed",
@@ -114,43 +120,43 @@
   "section": "configurations"
  },
  "cv_published_separation": {
-  "value": 0.143397,
+  "value": 0.137161,
   "route": "computed",
   "source": "mean separation on a held-out protein, published readout",
   "section": "configurations"
  },
  "cv_best_alternative_difference": {
-  "value": 0.000894,
+  "value": 0.015316,
   "route": "computed",
   "source": "how much the closest alternative configuration differs from it",
   "section": "configurations"
  },
  "cv_best_alternative_p": {
-  "value": 0.946045,
+  "value": 0.109863,
   "route": "computed",
   "source": "paired Wilcoxon over the same held-out proteins",
   "section": "configurations"
  },
  "cv_mean_gap_fold": {
-  "value": 0.122747,
+  "value": 0.102659,
   "route": "computed",
   "source": "mean folding-axis gap on a held-out protein, published readout",
   "section": "configurations"
  },
  "cv_mean_gap_func": {
-  "value": 0.020649,
+  "value": 0.034501,
   "route": "computed",
   "source": "the functional-axis gap, which is the smaller half",
   "section": "configurations"
  },
  "cv_gap_fold_p": {
-  "value": 0.000244,
+  "value": 0.000366,
   "route": "computed",
   "source": "one-sided Wilcoxon over the held-out proteins: does the folding axis hold across them",
   "section": "configurations"
  },
  "cv_gap_func_p": {
-  "value": 0.136719,
+  "value": 0.083862,
   "route": "computed",
   "source": "the same test on the functional axis, which it does not pass",
   "section": "configurations"
@@ -162,19 +168,19 @@
   "section": "configurations"
  },
  "cv_gap_func_positive": {
-  "value": 9.0,
+  "value": 8.0,
   "route": "computed",
   "source": "held-out proteins whose functional axis points the right way",
   "section": "configurations"
  },
  "cv_collinearity_published": {
-  "value": 0.591259,
+  "value": 0.628467,
   "route": "computed",
   "source": "how correlated the two energies are on a held-out training protein, readout as published",
   "section": "configurations"
  },
  "cv_collinearity_everything": {
-  "value": 0.813244,
+  "value": 0.830984,
   "route": "computed",
   "source": "the same, with every protein in the training table allowed into the readout",
   "section": "configurations"
@@ -186,7 +192,7 @@
   "section": "configurations"
  },
  "cv_separation_everything": {
-  "value": 0.113159,
+  "value": 0.115833,
   "route": "computed",
   "source": "and what that configuration separates, which is barely worse",
   "section": "configurations"
@@ -210,19 +216,19 @@
   "section": "configurations"
  },
  "cv_separation_qualifying": {
-  "value": 0.113109,
+  "value": 0.116468,
   "route": "computed",
   "source": "what the readout separates once the four training proteins that meet the rule are added",
   "section": "configurations"
  },
  "cv_collinearity_qualifying": {
-  "value": 0.642962,
+  "value": 0.68012,
   "route": "computed",
   "source": "and how collinear the two energies then are, which is worse than leaving them out",
   "section": "configurations"
  },
  "cv_separation_qualifying_p": {
-  "value": 0.047852,
+  "value": 0.109863,
   "route": "computed",
   "source": "paired over the held-out proteins, where the drop is significant",
   "section": "configurations"
@@ -239,44 +245,62 @@
   "source": "and under the published readout",
   "section": "configurations"
  },
+ "published_both_axes_rank": {
+  "value": 6.0,
+  "route": "computed",
+  "source": "where the published readout ranks among the arms on getting both axes right",
+  "section": "configurations"
+ },
+ "best_both_axes_right": {
+  "value": 11.0,
+  "route": "computed",
+  "source": "the most held-out proteins any arm gets both axes right on",
+  "section": "configurations"
+ },
  "sixteen_both_axes_right": {
-  "value": 7.0,
+  "value": 11.0,
   "route": "computed",
   "source": "held-out proteins where that arm gets both axes right",
   "section": "configurations"
  },
  "everything_both_axes_right": {
-  "value": 10.0,
+  "value": 9.0,
   "route": "computed",
   "source": "and the all-proteins arm, which is the highest of the seven",
   "section": "configurations"
  },
+ "cv_collinearity_qualifying_p": {
+  "value": 0.006104,
+  "route": "computed",
+  "source": "paired over the held-out proteins: adding them does make the two energies more collinear",
+  "section": "configurations"
+ },
  "cv_separation_qualifying_equal": {
-  "value": 0.126619,
+  "value": 0.125235,
   "route": "computed",
   "source": "the same four proteins added, weighting each protein equally instead of each row",
   "section": "configurations"
  },
  "cv_separation_qualifying_equal_p": {
-  "value": 0.273438,
+  "value": 0.414307,
   "route": "computed",
   "source": "paired over the held-out proteins, where the difference disappears",
   "section": "configurations"
  },
  "cv_functional_gap_min_p": {
-  "value": 0.3396,
+  "value": 0.216309,
   "route": "computed",
   "source": "the smallest p any configuration reaches against the published one on the functional axis",
   "section": "configurations"
  },
  "cv_collinearity_abundance_only": {
-  "value": 0.828775,
+  "value": 0.852043,
   "route": "computed",
   "source": "adding them collapses the two energies further still",
   "section": "configurations"
  },
  "cv_separation_abundance_only": {
-  "value": 0.06269,
+  "value": 0.061827,
   "route": "computed",
   "source": "and costs the most separation of any configuration tried",
   "section": "configurations"
@@ -294,13 +318,13 @@
   "section": "configurations"
  },
  "cv_protein_spread": {
-  "value": 0.11065,
+  "value": 0.110667,
   "route": "computed",
   "source": "standard deviation of separation between proteins, one configuration",
   "section": "configurations"
  },
  "cv_configuration_spread": {
-  "value": 0.0816,
+  "value": 0.09065,
   "route": "computed",
   "source": "spread between the configurations' means, for comparison",
   "section": "configurations"
@@ -1686,13 +1710,13 @@
   "section": "published"
  },
  "claims_total": {
-  "value": 285,
+  "value": 289,
   "route": "computed",
   "source": "numbers the manuscript's registry holds",
   "section": "provenance"
  },
  "claims_computed": {
-  "value": 256,
+  "value": 260,
   "route": "computed",
   "source": "recomputed from stored artefacts on every rebuild",
   "section": "provenance"

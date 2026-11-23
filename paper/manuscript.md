@@ -145,13 +145,13 @@ seven share too few variants to meet the rule and SRC shares none — gives
 Stating only where the shipped configuration wins would be a choice, so here is the rest. That same arm
 predicts KRAS's measured folding better than ours ({{sixteen_folding_accuracy:.3f}} against
 {{published_folding_accuracy:.3f}}), and in the cross-validation below it separates marginally better.
-The arm this section argues *against* — every protein in the readout — gets both axes pointing the
-right way on {{everything_both_axes_right}} of the {{cv_folds}} held-out proteins, more than any other
-configuration and more than the published readout's {{cv_both_axes_right}}. What the published readout
-wins on is the collinearity of the two energies and the KRAS exam; what it loses on is accuracy and, by
-a small margin, separation. We chose it for the first and the paper's claims are about the first, but a
-reader after the most accurate folding energy should take a different arm, and the supplementary table
-gives all seven.
+On how often both axes point the right way at once, the published readout is
+{{published_both_axes_rank}}th of the {{cv_configurations}} arms, getting
+{{cv_both_axes_right}} of {{cv_folds}} where the best arm gets {{best_both_axes_right}}. What the
+published readout wins on is the collinearity of the two energies and the KRAS exam; what it loses on is
+accuracy, by a small margin separation, and that tally. We chose it for the first and the paper's claims
+are about the first, but a reader who wants the most accurate folding energy should take a different
+arm, and the supplementary table gives all {{cv_configurations}}.
 
 The second is that neither arm is accurate in absolute terms. On this metric — the correlation with the
 mean of KRAS's six measured binding energies — a zero-shot ESM-2 log-odds score reaches
@@ -498,25 +498,22 @@ contributes nothing, and one of them, SRC, shares no variant at all between its 
 previous sections tested on, and so are unavailable for training by construction.
 
 The model here already uses {{paired_training_proteins_published}} of them, and adding the rest does not
-help, though less cleanly than a single arm would suggest. The four training-side proteins that meet
-the rule and are not used (ASPA, DLG4, KCNE1 and MLH1) can simply be added, and the answer depends on
-how the loss weights them. Weighting every measurement equally, adding them makes the decomposition
-*worse*: separation on a held-out protein falls from
-{{cv_published_separation:.3f}} to {{cv_separation_qualifying:.3f}}
-(p = {{cv_separation_qualifying_p:.3f}} paired over the {{cv_folds}} proteins) and the two energies grow
-more collinear, {{cv_collinearity_published:.3f}} to {{cv_collinearity_qualifying:.3f}}. Weighting every
-*protein* equally — the same four proteins, a different loss — it is instead a wash
-({{cv_separation_qualifying_equal:.3f}} separation, p = {{cv_separation_qualifying_equal_p:.2f}}). The
-four are large libraries and under row weighting they dominate the fit, so part of what reads as a
-statement about the proteins is a statement about the weighting. What survives either way is that they
-do not *help*, which is the claim this section needs; a reader should not take the stronger one.
+help. The four training-side proteins that meet the rule and are not used (ASPA, DLG4, KCNE1 and MLH1)
+can simply be added, and doing so moves the separation on a held-out protein from
+{{cv_published_separation:.3f}} to {{cv_separation_qualifying:.3f}}, which is not a significant change
+(p = {{cv_separation_qualifying_p:.2f}} paired over the {{cv_folds}} proteins), while making the two
+energies measurably more collinear, {{cv_collinearity_published:.3f}} to
+{{cv_collinearity_qualifying:.3f}} (p = {{cv_collinearity_qualifying_p:.3f}}). An earlier version of
+this analysis fitted one model per fold rather than {{cv_seeds}} and reported that separation drop as
+significant; it is not, and the difference between those two readings was seed noise. The claim the
+section needs is only that the four do not help, and that is what the data support.
 
 {{cv_configurations}} readout configurations were compared by leaving one paired
-protein out at a time — on training proteins only, so that the locked test set is never used to choose a
-configuration. The one the model uses separates essentially as well as the best
-({{cv_published_separation:.3f}}), and which of the two leads changes between runs: the closest
-alternative differs by {{cv_best_alternative_difference:+.3f}} at a paired-test p of
-{{cv_best_alternative_p:.2f}}, and the whole spread between configurations
+protein out at a time, {{cv_seeds}} models averaged per fold — on training proteins only, so that the
+locked test set is never used to choose a configuration. The one the model uses does not separate best
+({{cv_published_separation:.3f}}): the leading alternative is ahead by
+{{cv_best_alternative_difference:.3f}}, which is not a significant difference
+(p = {{cv_best_alternative_p:.2f}}), and the whole spread between configurations
 ({{cv_configuration_spread:.3f}}) is smaller than the standard deviation between *proteins* under the
 published one ({{cv_protein_spread:.3f}}), which is the third widest of the seven (Fig. 5c). This exam is therefore not what chose the readout —
 collinearity did, as the section above sets out — and it is reported because a configuration comparison
