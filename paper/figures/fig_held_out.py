@@ -78,15 +78,19 @@ def panel_kras(ax, rows: pd.DataFrame) -> None:
     y = np.arange(len(rows))[::-1]
     ax.scatter(rows.fold, y, s=30, color=style.FOLDING, zorder=3, label="predicted folding energy")
     ax.scatter(rows.func, y, s=30, color=style.FUNCTIONAL, zorder=3, label="predicted functional energy")
+    # The free baseline belongs here too. This was the one panel without it, and it is the panel a
+    # reader finds most convincing -- on six of these seven rows ESM-2 is ahead of the energy that
+    # should win, which the text says and the figure should not hide.
+    ax.scatter(rows.esm2, y, s=24, marker="D", color=style.LANGUAGE_MODEL, zorder=4)
     for yi, row in zip(y, rows.itertuples(), strict=True):
         ax.plot([row.fold, row.func], [yi, yi], color=style.GRID, linewidth=1.6, zorder=2)
         # Two marks, because the text says the Bonferroni count is the one to hold on to and a single
         # star cannot say which rows it covers. ** survives the correction over the seven tests.
         star = "**" if row.p < 0.05 / len(rows) else ("*" if row.p < 0.05 else "")
-        ax.text(0.455, yi, f"{row.gap:+.3f}{star}", fontsize=7, color=style.INK, va="center")
+        ax.text(0.475, yi, f"{row.gap:+.3f}{star}", fontsize=7, color=style.INK, va="center")
     ax.set_yticks(y)
     ax.set_yticklabels(rows.label)
-    ax.set_xlim(0.1, 0.58)
+    ax.set_xlim(0.1, 0.62)
     ax.set_xticks([0.15, 0.25, 0.35, 0.45])
     ax.set_xlabel(
         "Spearman with the measured free energy\n"

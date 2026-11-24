@@ -799,6 +799,11 @@ def decomposition_claims() -> dict:
             "computed",
             "and our functional energy's, which is lower",
         ),
+        "kras_calibration_rmse_best_constant": (
+            float((-table.dropna(subset=["folding"]).folding).std()),
+            "computed",
+            "the RMSE of the best constant, which is the standard deviation and not the zero we quoted",
+        ),
         "kras_partner_correlation": (
             float(
                 pd.DataFrame({c: table[c] for c in table.columns if c.startswith("binding_")})

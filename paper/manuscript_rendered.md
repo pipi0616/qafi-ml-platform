@@ -283,9 +283,11 @@ sharing a model family with the thing it is scored against.
 Because the model reports kcal/mol rather than an arbitrary score, it is fair to ask whether they are
 the right kcal/mol. On KRAS they are not. Regressing predicted on measured folding energy gives a slope
 of 0.73 and a root-mean-square distance from the diagonal of
-0.89 kcal/mol — and predicting a flat zero for every variant would score
-0.75 (Fig. 2d). In absolute units, on a protein outside its training
-distribution, the model loses to a constant.
+0.89 kcal/mol — where predicting a flat zero for every variant scores
+0.75 and the *best* constant, the measured mean, scores
+0.55 (Fig. 2d). In absolute units, on a protein outside its
+training distribution, the model loses to a constant by a wider margin than the comparison with zero
+suggests.
 
 We therefore make no claim for the absolute scale beyond the benchmark it was fitted on, where the error
 is 0.74 kcal/mol (Table 1). Everything else in this paper is a claim about
@@ -722,7 +724,9 @@ energies are not separated; restricting the readout to proteins measured both wa
 two standard remedies do not.
 
 **Figure 2 · The decomposition on proteins the model never saw.** (a) KRAS's seven measured free
-energies against both predicted energies, with the gap between them and its position-level bootstrap.
+energies against both predicted energies and against a zero-shot ESM-2 score, with the gap between the
+two energies and its position-level bootstrap. ESM-2 is ahead of the energy that should win on six of
+the seven rows.
 (b) Every held-out protein measured both ways, folding axis and functional axis. (c) How differently each predictor answers "is the fold broken" and "is the binding
 broken". (d) Predicted against measured folding energy on KRAS, in kcal/mol, with the diagonal dashed:
 the ordering transfers, the absolute scale does not.
@@ -1059,7 +1063,7 @@ Every number in this paper is read from an artefact in the repository, produced 
 `config/sources.toml`, by a single registry that the manuscript is rendered through: the text holds named
 placeholders, rendering fails if a name is missing, and a test fails if the text cites a number the
 registry does not hold. That is weaker than re-deriving every number from raw input on every run, and the
-difference is worth naming. Of the 321 numbers in the registry, 292 are
+difference is worth naming. Of the 322 numbers in the registry, 293 are
 recomputed from stored artefacts whenever the registry is rebuilt, 17 are quoted from
 other papers with the table they come from, and 12 are parsed out of the recorded output
 of a notebook that takes hours to run. Those last 12 are reproducible by re-running that

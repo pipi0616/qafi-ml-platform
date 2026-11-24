@@ -605,6 +605,12 @@
   "source": "and our functional energy's, which is lower",
   "section": "decomposition"
  },
+ "kras_calibration_rmse_best_constant": {
+  "value": 0.554595,
+  "route": "computed",
+  "source": "the RMSE of the best constant, which is the standard deviation and not the zero we quoted",
+  "section": "decomposition"
+ },
  "kras_partner_correlation": {
   "value": 0.54777,
   "route": "computed",
@@ -1902,13 +1908,13 @@
   "section": "published"
  },
  "claims_total": {
-  "value": 321,
+  "value": 322,
   "route": "computed",
   "source": "numbers the manuscript's registry holds",
   "section": "provenance"
  },
  "claims_computed": {
-  "value": 292,
+  "value": 293,
   "route": "computed",
   "source": "recomputed from stored artefacts on every rebuild",
   "section": "provenance"

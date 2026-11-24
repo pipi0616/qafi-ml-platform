@@ -283,9 +283,11 @@ sharing a model family with the thing it is scored against.
 Because the model reports kcal/mol rather than an arbitrary score, it is fair to ask whether they are
 the right kcal/mol. On KRAS they are not. Regressing predicted on measured folding energy gives a slope
 of {{kras_calibration_slope:.2f}} and a root-mean-square distance from the diagonal of
-{{kras_calibration_rmse:.2f}} kcal/mol — and predicting a flat zero for every variant would score
-{{kras_calibration_rmse_zero:.2f}} (Fig. 2d). In absolute units, on a protein outside its training
-distribution, the model loses to a constant.
+{{kras_calibration_rmse:.2f}} kcal/mol — where predicting a flat zero for every variant scores
+{{kras_calibration_rmse_zero:.2f}} and the *best* constant, the measured mean, scores
+{{kras_calibration_rmse_best_constant:.2f}} (Fig. 2d). In absolute units, on a protein outside its
+training distribution, the model loses to a constant by a wider margin than the comparison with zero
+suggests.
 
 We therefore make no claim for the absolute scale beyond the benchmark it was fitted on, where the error
 is {{stability_ours_rmse:.2f}} kcal/mol (Table 1). Everything else in this paper is a claim about
@@ -722,7 +724,9 @@ energies are not separated; restricting the readout to proteins measured both wa
 two standard remedies do not.
 
 **Figure 2 · The decomposition on proteins the model never saw.** (a) KRAS's seven measured free
-energies against both predicted energies, with the gap between them and its position-level bootstrap.
+energies against both predicted energies and against a zero-shot ESM-2 score, with the gap between the
+two energies and its position-level bootstrap. ESM-2 is ahead of the energy that should win on six of
+the seven rows.
 (b) Every held-out protein measured both ways, folding axis and functional axis. (c) How differently each predictor answers "is the fold broken" and "is the binding
 broken". (d) Predicted against measured folding energy on KRAS, in kcal/mol, with the diagonal dashed:
 the ordering transfers, the absolute scale does not.
