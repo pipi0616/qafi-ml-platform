@@ -1543,6 +1543,32 @@ def stability_claims() -> dict:
         # that is what the published entries are scored on; the figure on genuine doubles is lower and
         # is the one a reader should hold if they care about double mutants rather than about the
         # leaderboard.
+        "doubles_domains": (
+            int(doubles.domain.nunique()),
+            "computed",
+            "held-out domains the published double-mutant benchmark covers",
+        ),
+        "doubles_entries": (
+            len(
+                __import__(
+                    "qafi_core.stability", fromlist=["PUBLISHED_DOUBLE_SCORES"]
+                ).PUBLISHED_DOUBLE_SCORES
+            )
+            + 1,
+            "computed",
+            "entries on that leaderboard, the published ones plus ours",
+        ),
+        "doubles_our_rank": (
+            1
+            + sum(
+                value > spearman(doubles.ddg, doubles.ours_additive)
+                for value in __import__(
+                    "qafi_core.stability", fromlist=["PUBLISHED_DOUBLE_SCORES"]
+                ).PUBLISHED_DOUBLE_SCORES.values()
+            ),
+            "computed",
+            "where ours ranks among them",
+        ),
         "doubles_synonymous": (
             int(doubles.synonymous.sum()),
             "computed",
@@ -2132,6 +2158,23 @@ def published_claims() -> dict:
             0.74,
             "published",
             "SPURS, Li & Luo, Supplementary Table 1: pooled Spearman",
+        ),
+        "decontaminated_removed": (
+            int(
+                (
+                    pd.read_parquet(STABILITY / "related_to_locked.parquet")
+                    .groupby("domain")
+                    .domain_split.first()
+                    != "test"
+                ).sum()
+            ),
+            "computed",
+            "mega-scale domains homologous to a locked test protein that were removed from training",
+        ),
+        "decontaminated_found": (
+            int(pd.read_parquet(STABILITY / "related_to_locked.parquet").domain.nunique()),
+            "computed",
+            "how many were found; the rest are on the mega-scale test side and were kept",
         ),
         "mega_test_related_to_training": (
             int(pd.read_parquet(STABILITY / "test_domains_related_to_training.parquet").domain.nunique())

@@ -432,7 +432,8 @@ about accuracy on this library, there is nothing in it.
 The second claim is about the model, and it is the weaker of the two. On the published double-mutant
 benchmark of 20 held-out domains our summed singles reach
 0.496 Spearman pooled over all doubles — the convention that benchmark uses,
-and not the median-per-domain convention of Table 1 — fourth of nine entries, behind SPURS'
+and not the median-per-domain convention of Table 1 — 4th of
+9 entries, behind SPURS'
 0.59 predicting doubles directly, MutateEverything's 0.54
 and SPURS' 0.52 summed, ahead of ThermoMPNN's
 0.45 (Supplementary Fig. S1a). That figure is comparable with the
@@ -981,7 +982,8 @@ CYP2C19 — both on the test side — G6PD and GLA with no split protein at all,
 training proteins, which the Results discusses where CRX appears.
 
 For the mega-scale stability data the published split is kept. Domains homologous to a locked test
-protein are removed from its training and validation sides (52 of the 56 found; the other four are on
+protein are removed from its training and validation sides (52 of the
+56 found; the other four are on
 the mega-scale test side, where removing them would change the benchmark rather than clean the training
 set).
 
@@ -1108,7 +1110,7 @@ Every number in this paper is read from an artefact in the repository, produced 
 `config/sources.toml`, by a single registry that the manuscript is rendered through: the text holds named
 placeholders, rendering fails if a name is missing, and a test fails if the text cites a number the
 registry does not hold. That is weaker than re-deriving every number from raw input on every run, and the
-difference is worth naming. Of the 341 numbers in the registry, 312 are
+difference is worth naming. Of the 346 numbers in the registry, 317 are
 recomputed from stored artefacts whenever the registry is rebuilt, 17 are quoted from
 other papers with the table they come from, and 12 are parsed out of the recorded output
 of a notebook that takes hours to run. Those last 12 are reproducible by re-running that

@@ -63,3 +63,23 @@ def test_the_leakage_check_can_actually_fail():
 
     assert results.leaked() == 0
     assert results.leaked({"O43186"}) == 1  # CRX, a locked test protein
+
+
+def test_no_result_is_typed_into_the_template():
+    """The Reproducibility section claims a number with no artefact cannot be printed. Hold it to that.
+
+    Decimals and thousands in the template that are not inside a placeholder are results typed by hand.
+    A few are not results -- hyperparameters, a significance threshold, DOIs and years in the reference
+    list -- so those lines are excluded by name rather than by pattern, which keeps the exclusion
+    visible and small.
+    """
+    template = Path("paper/manuscript.md").read_text().splitlines()
+    allowed = ("doi:", "bioRxiv", "Zenodo", "zenodo", "p < 0.05", "weight decay", "2nd-to-98th")
+    offenders = []
+    for number, line in enumerate(template, 1):
+        if any(word in line for word in allowed) or line.lstrip().startswith(("|", "-", "*")):
+            continue
+        bare = re.sub(r"\{\{[^}]*\}\}", "", line)
+        if re.search(r"(?<![\w.])\d+\.\d{2,}(?![\w%])", bare):
+            offenders.append(f"{number}: {line.strip()[:90]}")
+    assert not offenders, "results typed into the template rather than registered:\n" + "\n".join(offenders)

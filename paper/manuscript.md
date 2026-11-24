@@ -430,9 +430,10 @@ question. For a protein nobody has measured twice over, that difference is the w
 about accuracy on this library, there is nothing in it.
 
 The second claim is about the model, and it is the weaker of the two. On the published double-mutant
-benchmark of 20 held-out domains our summed singles reach
+benchmark of {{doubles_domains}} held-out domains our summed singles reach
 {{doubles_ours_additive:.3f}} Spearman pooled over all doubles — the convention that benchmark uses,
-and not the median-per-domain convention of Table 1 — fourth of nine entries, behind SPURS'
+and not the median-per-domain convention of Table 1 — {{doubles_our_rank}}th of
+{{doubles_entries}} entries, behind SPURS'
 {{spurs_doubles:.2f}} predicting doubles directly, MutateEverything's {{mutate_everything_doubles:.2f}}
 and SPURS' {{spurs_doubles_additive:.2f}} summed, ahead of ThermoMPNN's
 {{thermompnn_doubles_additive:.2f}} (Supplementary Fig. S1a). That figure is comparable with the
@@ -981,7 +982,8 @@ CYP2C19 — both on the test side — G6PD and GLA with no split protein at all,
 training proteins, which the Results discusses where CRX appears.
 
 For the mega-scale stability data the published split is kept. Domains homologous to a locked test
-protein are removed from its training and validation sides (52 of the 56 found; the other four are on
+protein are removed from its training and validation sides ({{decontaminated_removed}} of the
+{{decontaminated_found}} found; the other four are on
 the mega-scale test side, where removing them would change the benchmark rather than clean the training
 set).
 

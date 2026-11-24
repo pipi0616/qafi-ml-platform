@@ -1271,6 +1271,24 @@
   "source": "summing the measured singles, on the rows that have them",
   "section": "stability"
  },
+ "doubles_domains": {
+  "value": 20.0,
+  "route": "computed",
+  "source": "held-out domains the published double-mutant benchmark covers",
+  "section": "stability"
+ },
+ "doubles_entries": {
+  "value": 9.0,
+  "route": "computed",
+  "source": "entries on that leaderboard, the published ones plus ours",
+  "section": "stability"
+ },
+ "doubles_our_rank": {
+  "value": 4.0,
+  "route": "computed",
+  "source": "where ours ranks among them",
+  "section": "stability"
+ },
  "doubles_synonymous": {
   "value": 2399.0,
   "route": "computed",
@@ -1937,6 +1955,18 @@
   "source": "SPURS, Li & Luo, Supplementary Table 1: pooled Spearman",
   "section": "published"
  },
+ "decontaminated_removed": {
+  "value": 52.0,
+  "route": "computed",
+  "source": "mega-scale domains homologous to a locked test protein that were removed from training",
+  "section": "published"
+ },
+ "decontaminated_found": {
+  "value": 56.0,
+  "route": "computed",
+  "source": "how many were found; the rest are on the mega-scale test side and were kept",
+  "section": "published"
+ },
  "mega_test_related_to_training": {
   "value": 10.0,
   "route": "computed",
@@ -2022,13 +2052,13 @@
   "section": "published"
  },
  "claims_total": {
-  "value": 341,
+  "value": 346,
   "route": "computed",
   "source": "numbers the manuscript's registry holds",
   "section": "provenance"
  },
  "claims_computed": {
-  "value": 312,
+  "value": 317,
   "route": "computed",
   "source": "recomputed from stored artefacts on every rebuild",
   "section": "provenance"
