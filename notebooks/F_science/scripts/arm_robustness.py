@@ -85,10 +85,22 @@ def main() -> None:
                 "percentile shipped": float(row.percentile),
             }
         )
-    quarter = float(((joined.percentile_shipped < 0.25) == (joined[f"percentile_{arm}"] < 0.25)).mean())
-    print(f"the most functionally costly quarter is the same set in {quarter:.1%} of positions")
+    # The set overlap, not the indicator agreement: with a quarter on each side, two unrelated arms
+    # agree on 62.5% of positions by chance alone, so the honest statement is how much of one arm's
+    # costliest quarter the other arm also calls costly.
+    shipped_top = joined.percentile_shipped < 0.25
+    other_top = joined[f"percentile_{arm}"] < 0.25
+    quarter = float((shipped_top & other_top).sum() / shipped_top.sum())
+    print(
+        f"{quarter:.1%} of the shipped arm's costliest quarter is in the rival arm's too; "
+        f"indicator agreement, which chance puts at 62.5%, is {(shipped_top == other_top).mean():.1%}"
+    )
     frame = pd.DataFrame(out).assign(
-        arm=arm, rank_agreement=agreement, quarter_agreement=quarter, positions=len(joined)
+        arm=arm,
+        rank_agreement=agreement,
+        quarter_agreement=quarter,
+        indicator_agreement=float((shipped_top == other_top).mean()),
+        positions=len(joined),
     )
     frame.to_parquet(SITES / "arm_robustness.parquet", index=False)
     print(f"wrote {SITES}/pocket_targets_{arm}.parquet and arm_robustness.parquet")

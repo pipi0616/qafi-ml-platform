@@ -1,9 +1,9 @@
 """Choosing what the readout learns from, without touching the exam.
 
 The first run of this experiment added every protein MaveDB measures both ways and the decomposition came
-out slightly *worse*. Picking a configuration by looking at KRAS would turn the locked test set into a
-selection set, so the choice is made here, on training proteins only, and the exam is scored once
-afterwards with whatever wins.
+out slightly *worse*. This exam is scored on training proteins only, so the locked test set plays no part
+in it -- but it is not what chose the shipped configuration, which was preferred on KRAS before this was
+run, and the manuscript says so rather than claiming the cleaner history.
 
 The ablation also forced a correction to what "paired" means. Identifiability comes from a *variant*
 measured both ways -- an abundance assay pins its folding cost and an activity assay then shows what

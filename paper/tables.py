@@ -83,7 +83,9 @@ def configurations() -> None:
         "s2_configurations",
         "Table S2 · Leave-one-protein-out comparison of readout configurations",
         frame.drop(columns=["minutes"]).round(3),
-        "Chosen on training proteins only; the locked test set is never used to select a configuration. "
+        "Scored on training proteins only, so this exam is an assessment the locked test set plays no "
+        "part in. It is not how the configuration was chosen, which was done with KRAS in view and is "
+        "stated as such in the Results. "
         "Each number is a mean over the held-out proteins. The gap columns ask whether each energy tracks "
         "its own measurement better than the other energy does; the correlation column asks whether the "
         "two energies are distinct quantities at all, which is what separates the configurations and what "
@@ -253,6 +255,22 @@ def identifiability_simulation() -> None:
     )
 
 
+def additivity_sweep() -> None:
+    """The additivity panel against the wild-type stability it has to assume."""
+    path = Path("data/mavedb_paired/additivity_sweep.parquet")
+    if not path.exists():
+        print("additivity sweep not on disk; skipped")
+        return
+    write(
+        "s10_additivity_sweep",
+        "Table S10 · The additivity panel against the wild-type stability it assumes",
+        pd.read_parquet(path).round(3),
+        "Inverting the readout on measured single-mutant fitness needs the wild type's two energies, "
+        "which the library's relative scores cannot supply. The energy route depends on the choice and "
+        "the fitness route does not, because a monotone link is fitted either way.",
+    )
+
+
 def soft_numbers() -> None:
     """The numbers the test suite does not re-derive, so a reader can see exactly which they are.
 
@@ -294,6 +312,7 @@ def main() -> None:
     kras_fitness()
     pocket_spatial_null()
     identifiability_simulation()
+    additivity_sweep()
     soft_numbers()
     print(f"wrote the tables to {TABLES}")
 

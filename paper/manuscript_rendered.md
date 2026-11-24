@@ -25,8 +25,9 @@ a protein a mutation broke. We predict two: the free energy cost to folding and 
 for a protein with no measurements of its own. The architecture encodes which energy each kind of
 experiment can see — an abundance assay reads the folded fraction alone, an activity assay reads folding
 and function together — so the split is pinned by the measurements rather than fitted freely, and it is
-degenerate per variant without proteins measured both ways, and a simulation on energies that are known
-shows recovery and collinearity both improving monotonically with how many there are. On held-out KRAS,
+degenerate per variant without proteins measured both ways, though a simulation on energies that are
+known shows a shared predictor escaping that degeneracy when its map is well specified — so the case
+for paired proteins is empirical, not a matter of principle. On held-out KRAS,
 whose folding and six binding free energies were inferred in kcal/mol under a related thermodynamic
 model, the matching energy tracks
 its own measurement in all seven comparisons, 6 significantly when whole
@@ -160,7 +161,7 @@ That raises a fair worry, since every result after this section is computed with
 answerable, because the rival arm's weights are cached: rescoring the
 13,418 positions of the pocket proteins under the 16-protein readout agrees with
 the shipped one at Spearman 0.935 on which positions are functionally costly, and
-puts 93.8% of them in the same costliest quarter — the quantity the position
+puts 87.5% of them in the same costliest quarter — the quantity the position
 classes and the pocket ranks are both built from. The chaperone list moves as little: AUROC
 0.760 under the shipped arm and 0.756 under the rival. The
 arms differ in how collinear their two energies are, which is what the comparison above is about; they
@@ -180,27 +181,35 @@ this configuration reaches 0.369 where every other one reaches about
 0.434. We take that trade because the decomposition is the point, but a
 reader who only wants folding should use the model trained on everything.
 
-Everything so far is an argument from data whose true energies nobody knows, which cannot tell a
-quantity that is *unidentifiable* from one that is merely badly conditioned. A simulation can, because
-there the truth is set by hand. Drawing two energies per variant, pushing them through this model's own
-readout — an abundance assay sees the folded fraction, an activity assay sees folded-and-functional —
-and fitting the split back gives a clear curve and one honest limit.
+Everything so far is an argument from data whose true energies nobody knows. A simulation knows them,
+and we ran one expecting it to support this section. It does not, and what it rules out is worth more
+than what we hoped it would confirm.
 
-With 30 proteins measured both ways the recovery reaches
-0.85 and 0.71 Spearman against the truth, and the
-correlation between the two recovered energies — the failure the real data shows as collinearity —
-falls from 0.56 with none to 0.18, monotonically in
-between. That is what paired proteins buy, measured against energies that are known rather than
-inferred, and it is the same shape the real data shows.
+Per variant the arithmetic is not in doubt: a variant measured by an activity assay alone gives one
+observation for two unknowns, so its split is undetermined. What the paper relies on is that a model
+*shared across proteins* can bridge that — a variant's two energies come from its features, and
+proteins measured both ways teach the shared map. So the simulation is built that way: features
+determine two energies, one network with two heads predicts them, each protein's assay type decides
+which readout its rows pass through, and recovery is scored on proteins the fit never saw.
 
-The limit is at the other end of the curve. With no paired protein the fit is *exact* — the training
-loss reaches zero — because a variant seen only through an activity assay has one observation and two
-unknowns. Every point on that degenerate manifold explains the data equally well, so the
-0.70 and 0.56 the optimiser lands on is a property of
-where it started, not of the data: changing the initialisation moves them by up to 0.09. The
-simulation therefore shows what paired data buys and does not show that the unpaired problem is merely
-ill-conditioned. Per variant it is exactly degenerate, and we say so rather than the weaker thing we
-first wrote.
+Given 30 paired proteins out of sixty and ample data, the shared predictor
+recovers the two energies on held-out proteins at 0.98 and
+0.86 Spearman — and with **no** paired protein at all it reaches
+0.97 and 0.86. The two recovered
+energies are not collinear either way (0.03 against
+0.02). Paired proteins buy nothing there. Starve the fit instead —
+12 training proteins and a fifth of the variants, nearer this paper's own
+corpus — and they begin to matter for the folding energy (0.96 to
+0.99) while the functional energy and the collinearity barely move
+(0.37 to 0.33).
+
+Neither regime reproduces what the real model does, where restricting the readout to paired proteins
+takes the collinearity from 0.83 to 0.63. So
+the simulation does not support the claim it was built for, and we report it because of what that
+localises: the collinearity this section is about is not forced by the readout's structure, which a
+well-specified model escapes without any paired protein. It comes from fitting that structure to real
+features and real assays, where the shared map is approximate and the data are thin. The case for
+restricting the readout therefore rests on the measurements below and not on a principle.
 
 The rest of this section is measured on KRAS, which is a locked test protein, and a design
 choice argued from the exam is a design choice argued in the wrong place. The same question can be asked
@@ -378,9 +387,18 @@ Accuracy on a single measurement is not what the decomposition buys.
 Free energy is additive on its own scale; a fitness readout is not, because an assay saturates. Two
 separate claims follow from that, and they are easy to run together, so we keep them apart.
 
-The first is about the readout and not about the network. On PSD95's PDZ3 domain, where one variant
-library was measured both for abundance and for binding, each single mutant's two energies are obtained
-by inverting the readout on its *measured* single-mutant fitness — no network is involved and no double
+The first is about the readout and not about the network. It also rests on an assumption that has to be
+stated: inverting the readout needs the library's wild-type folding and functional energies, which its
+scores cannot supply because they carry no absolute anchor. We assume 0.8 and 1.0 kcal/mol. The result
+is not flat in that choice — at 2.0 kcal/mol, where the model's own parameter initialises, the figures
+below fall to 0.638 and 0.731 — while the
+fitness route it is compared with does not move at all, because a monotone link is fitted either way.
+The comparison therefore reads one way only in the assumption's favour, and the sweep is in the
+supplement so a reader can see where it turns.
+
+On PSD95's PDZ3 domain, where one variant library was measured both for abundance and for binding, each
+single mutant's two energies are obtained by inverting the readout on its *measured* single-mutant
+fitness — no network is involved and no double
 mutant is used — and the doubles are then predicted by adding the two singles' energies and pushing the
 sums back out through the readout. That reaches R² 0.742 on
 4,891 held-out abundance doubles and 0.840 on
@@ -500,8 +518,9 @@ though as the Methods sets out the fit never sees them either, and no training l
 pocket. Taking only the pockets named before the analysis was run:
 15 of 16 active-site pockets sit significantly among the
 positions the model calls functionally costly, but only
-2 of 5 allosteric ones
-(Fig. 3c, d). Those are 21 tests of one hypothesis, so the uncorrected tally
+2 of 5 allosteric ones. Those
+are the counts a conventional analysis gives; Fig. 3c and d report the stricter test described next, so
+their titles carry smaller numbers. Those are 21 tests of one hypothesis, so the uncorrected tally
 overstates them: controlling the false discovery rate across the pre-listed family at 5% leaves
 16, and Bonferroni leaves
 12.
@@ -529,8 +548,8 @@ would raise the allosteric tally to 4 of 8, which
 is why we keep them separate.
 
 The clearest failure is among those three. SHP2's allosteric tunnel sits at percentile
-0.504 where a random patch of its protein sits at
-0.46: it maintains an
+0.504 where random is 0.5 — its protein has no deposited structure here, so
+the patch null could not be built for it and only the residue-level test applies: it maintains an
 autoinhibited conformation rather than performing chemistry, and a folded-and-functional model has no
 term for that. Allosteric sites are where this method is weakest, and the pre-listed count is the
 honest measure of how weak.
@@ -795,9 +814,17 @@ leave-one-protein-out exam on the 13 paired training proteins. Holding each out 
 folding axis points the right way on 12 of 13 and holds across them at
 p = 0.0004; the functional axis points the right way on 8 and
 **does not**, at p = 0.08, with a mean gap of 0.035 against the
-folding axis's 0.103. With 13 proteins that test has little power, so the
-result is not evidence that the functional axis fails — but it is not evidence that it generalises
-either, and the held-out results in Fig. 2 should be read with that in mind. The same weakness shows up
+folding axis's 0.103.
+
+Two of the 13 folds have negative separation, and they are CCR5 and CXCR4 — the two proteins
+this Discussion already identifies as supervised by conformation-dependent antibody selections, which
+the survey's own rule excludes where it is applied. Applying that rule here rather than only there
+leaves 11 folds, a mean functional gap of
+0.052, and p = 0.016. We report
+both numbers because the exclusion is defensible but was not decided before the result was seen: on
+every protein the model trains on, the functional axis does not hold across folds; on the proteins
+whose activity assays are activity assays, it does. With 13 proteins either test has little
+power, and the held-out results in Fig. 2 should be read with that in mind. The same weakness shows up
 in the specific cases: the functional axis is not significant on CYP2C9, and on the chaperone list it
 works as a severity score rather than as a mechanism detector.
 
@@ -961,6 +988,10 @@ here. We state it because the two training sets invite the question.
 
 ### Features
 
+Inverting the readout on a library's own measured fitness, which the additivity section does, requires
+that library's wild-type folding and functional energies; its scores carry no absolute anchor, so these
+are assumed at 0.8 and 1.0 kcal/mol and the sensitivity is reported in Table S10.
+
 Each residue is represented by ESM-2 650M's embedding (1,280 dimensions) at a pinned Hugging Face
 revision, read in half-overlapping windows of 1,022 residues with each residue taken from the window
 where it is most central. Nine further features enter the model: relative solvent accessibility,
@@ -1068,7 +1099,7 @@ Every number in this paper is read from an artefact in the repository, produced 
 `config/sources.toml`, by a single registry that the manuscript is rendered through: the text holds named
 placeholders, rendering fails if a name is missing, and a test fails if the text cites a number the
 registry does not hold. That is weaker than re-deriving every number from raw input on every run, and the
-difference is worth naming. Of the 322 numbers in the registry, 293 are
+difference is worth naming. Of the 334 numbers in the registry, 305 are
 recomputed from stored artefacts whenever the registry is rebuilt, 17 are quoted from
 other papers with the table they come from, and 12 are parsed out of the recorded output
 of a notebook that takes hours to run. Those last 12 are reproducible by re-running that
@@ -1104,6 +1135,7 @@ now computed from the artefacts they describe.
 | Table S7 | KRAS against its own raw fitness, with no inferred energies in the comparison |
 | Table S8 | Each drug pocket against compact patches of the same size in the same protein |
 | Table S9 | Recovering two energies that are known, by how many proteins are measured both ways |
+| Table S10 | The additivity panel against the wild-type stability it assumes |
 | Figure S1 | Additivity: the published double-mutant benchmark, and energies against fitness |
 | Figure S2 | Both decompositions on all thirteen measurements they share |
 

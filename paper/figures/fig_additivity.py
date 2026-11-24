@@ -43,9 +43,13 @@ METHODS = (
     "fitness summed, rescaled",
     "fitness summed",
 )
-# The wild-type energies 14c used. Its scan shows the panel's R2 is flat for a folding energy anywhere
-# between 0.4 and 1.2 kcal/mol, so the comparison does not rest on this choice.
+# The wild-type energies this inversion needs. They cannot be read off the library -- its scores are on a
+# relative scale with no absolute anchor -- so they are assumed, and the result is not flat in them: the
+# panel's R2 holds between about 0.4 and 1.2 kcal/mol and falls away above that. The model's own
+# parameter initialises at 2.0, where the energy route scores below the fitness route, so the sweep is
+# computed and reported rather than the flat window being asserted.
 G_FOLD_WT, G_FUNC_WT = 0.8, 1.0
+SWEEP = (0.4, 0.8, 1.2, 2.0, 3.0)
 COLOUR = {"ours": style.FOLDING, "language model": style.LANGUAGE_MODEL, "published": style.COMPETITOR}
 
 
@@ -312,8 +316,37 @@ def panel_additivity(ax, rows: pd.DataFrame) -> None:
     ax.legend(frameon=False, loc="upper right", handlelength=1.1, borderaxespad=0.1)
 
 
+def wild_type_sweep() -> pd.DataFrame:
+    """The panel's R2 as a function of the assumed wild-type stability, which is not flat."""
+    global G_FOLD_WT
+    original = G_FOLD_WT
+    rows = []
+    for value in SWEEP:
+        G_FOLD_WT = value
+        table = additivity_rows().set_index(["assay", "how"])
+        rows.append(
+            {
+                "assumed wild-type folding energy": value,
+                "abundance, energies summed": float(table.loc[("abundance", "energies summed"), "r2"]),
+                "binding, energies summed": float(table.loc[("binding", "energies summed"), "r2"]),
+                "abundance, fitness + monotone link": float(
+                    table.loc[("abundance", "fitness summed, monotone link"), "r2"]
+                ),
+                "binding, fitness + monotone link": float(
+                    table.loc[("binding", "fitness summed, monotone link"), "r2"]
+                ),
+            }
+        )
+    G_FOLD_WT = original
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     style.use()
+    sweep = wild_type_sweep()
+    print("\n=== the panel against the wild-type stability it assumes ===")
+    print(sweep.round(3).to_string(index=False))
+    sweep.to_parquet(Path("data/mavedb_paired/additivity_sweep.parquet"), index=False)
     frame, support = leaderboard()
     rows = additivity_rows()
 

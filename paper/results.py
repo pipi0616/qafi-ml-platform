@@ -379,6 +379,29 @@ def configuration_claims() -> dict:
             "computed",
             "the same test on the functional axis, which it does not pass",
         ),
+        # The two folds with negative separation are the two proteins supervised by antibody selections,
+        # which the survey's own rule excludes elsewhere. Dropping them is applying that rule, not a
+        # post-hoc choice, and both numbers are registered so the paper can report both.
+        "cv_gap_func_p_without_antibody": (
+            float(
+                st.wilcoxon(
+                    published_folds[~published_folds.protein.isin(["P51681", "P61073"])].gap_func,
+                    alternative="greater",
+                ).pvalue
+            ),
+            "computed",
+            "the functional axis across folds once the antibody-supervised proteins are excluded",
+        ),
+        "cv_folds_without_antibody": (
+            int((~published_folds.protein.isin(["P51681", "P61073"])).sum()),
+            "computed",
+            "folds that leaves",
+        ),
+        "cv_gap_func_mean_without_antibody": (
+            float(published_folds[~published_folds.protein.isin(["P51681", "P61073"])].gap_func.mean()),
+            "computed",
+            "and the mean functional-axis gap there",
+        ),
         "cv_gap_fold_positive": (
             int((published_folds.gap_fold > 0).sum()),
             "computed",
@@ -1543,6 +1566,17 @@ def additivity_claims() -> dict:
             "computed",
             "against summed measured fitness, which needs none either",
         )
+        out[f"doubles_r2_{assay}_at_two"] = (
+            float(
+                pd.read_parquet(PAIRED / "additivity_sweep.parquet")
+                .set_index("assumed wild-type folding energy")
+                .loc[2.0, f"{assay}, energies summed"]
+            )
+            if (PAIRED / "additivity_sweep.parquet").exists()
+            else float("nan"),
+            "computed",
+            f"the same {assay} figure at the wild-type stability the model's own parameter starts from",
+        )
         out[f"doubles_margin_{assay}"] = (
             float(table.loc[(assay, "energies summed"), "r2"])
             - float(table.loc[(assay, "fitness summed, rescaled"), "r2"]),
@@ -1795,45 +1829,37 @@ def chaperone_claims() -> dict:
 
 
 def _simulation_claims() -> dict:
-    """Recovery of energies that are known, as a function of how many proteins are measured both ways."""
+    """What a simulation with a shared predictor says, which is not what we first asked it."""
     path = PAIRED / "identifiability_simulation.parquet"
     if not path.exists():
         return {}
-    table = pd.read_parquet(path).groupby("paired proteins").mean(numeric_only=True)
-    least, most = table.index.min(), table.index.max()
-    return {
-        "simulation_paired_most": (int(most), "computed", "paired proteins in the best-supplied arm"),
-        "simulation_fold_none": (
-            float(table.loc[least, "folding recovered"]),
+    table = pd.read_parquet(path).groupby(["regime", "paired proteins"]).mean(numeric_only=True)
+    out = {}
+    for regime, label in [("well supplied", "supplied"), ("sparse", "sparse")]:
+        part = table.loc[regime]
+        low, high = part.index.min(), part.index.max()
+        for end, where in [(low, "none"), (high, "paired")]:
+            out[f"simulation_{label}_fold_{where}"] = (
+                float(part.loc[end, "folding recovered"]),
+                "computed",
+                f"folding energy recovered on held-out proteins, {regime} regime, {where}",
+            )
+            out[f"simulation_{label}_func_{where}"] = (
+                float(part.loc[end, "functional recovered"]),
+                "computed",
+                f"functional energy recovered there, {regime} regime, {where}",
+            )
+            out[f"simulation_{label}_corr_{where}"] = (
+                float(part.loc[end, "the two recovered energies' correlation"]),
+                "computed",
+                f"and how collinear the two recovered energies are, {regime} regime, {where}",
+            )
+        out[f"simulation_{label}_paired"] = (
+            int(high),
             "computed",
-            "how well the folding energy is recovered with no paired protein at all",
-        ),
-        "simulation_fold_most": (
-            float(table.loc[most, "folding recovered"]),
-            "computed",
-            "and with the most paired proteins",
-        ),
-        "simulation_func_none": (
-            float(table.loc[least, "functional recovered"]),
-            "computed",
-            "the functional energy with none",
-        ),
-        "simulation_func_most": (
-            float(table.loc[most, "functional recovered"]),
-            "computed",
-            "and with the most",
-        ),
-        "simulation_corr_none": (
-            float(table.loc[least, "the two recovered energies' correlation"]),
-            "computed",
-            "how collinear the recovered energies are with none, which is the failure mode",
-        ),
-        "simulation_corr_most": (
-            float(table.loc[most, "the two recovered energies' correlation"]),
-            "computed",
-            "and with the most, falling monotonically in between",
-        ),
-    }
+            f"paired training proteins in the better-supplied arm of the {regime} regime",
+        )
+    return out
 
 
 def identifiability_claims() -> dict:

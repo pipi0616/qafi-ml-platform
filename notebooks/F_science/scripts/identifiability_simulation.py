@@ -1,17 +1,17 @@
-"""Is the decomposition identifiable, or only poorly conditioned? Ask where the truth is known.
+"""Does paired data help a model predict both energies for a protein it has never measured?
 
-Everything the paper says about identifiability is inferred from real data: fitted on every protein the
-two predicted energies come out collinear and predict binding worse, fitted on paired proteins they do
-not. That is evidence, but it cannot separate "not identifiable" from "identifiable and badly
-conditioned", because on real data the true energies are unknown.
+That is the claim the paper makes, and on real data it cannot be checked, because the true energies are
+unknown. In a simulation they are known. An earlier version of this script fitted two free parameters
+per variant with nothing shared between proteins, and reported a recovery curve that rose with the
+number of paired proteins -- but that curve was arithmetic: a variant measured twice is exactly
+identified and a variant measured once is not, so changing how many proteins are paired only changes
+the mixture. Split by whether the variant itself was paired, the unpaired ones did not improve at all.
 
-Here they are known. Two energies are drawn per variant, pushed through the same readout the model
-uses -- an abundance assay sees the folded fraction, an activity assay sees folded-and-functional -- and
-the readout is then fitted back, once with every protein measured one way only and once with some
-proteins measured both. Recovery is measured against the truth that generated the data.
-
-The simulation uses the readout's own functions, not a reimplementation, so what it tests is the
-identifiability of the model in this paper rather than of a textbook caricature.
+A shared predictor is what the paper actually relies on. Each variant has features; one network maps
+features to two energies; the readout decides which energy each assay sees. Paired proteins can then
+inform unpaired ones through the weights, which is the mechanism the method claims. So the question
+becomes measurable: fit on training proteins of which some fraction are paired, and score the recovery
+of both energies on *held-out* proteins that the fit never saw at all -- the real setting.
 
 Writes data/mavedb_paired/identifiability_simulation.parquet.
 """
@@ -31,108 +31,142 @@ sys.path.insert(0, "src")
 from qafi_core import energy  # noqa: E402
 
 OUT = Path("data/mavedb_paired")
-PROTEINS = 60
-VARIANTS = 400
+TRAIN_PROTEINS = 60
+TEST_PROTEINS = 20
+VARIANTS = 300
+FEATURES = 12
 SEEDS = (0, 1, 2)
+G_FOLD_WT, G_FUNC_WT = 0.8, 1.0
 
 
-def simulate(rng: np.random.Generator, paired: int) -> pd.DataFrame:
-    """One synthetic corpus: `paired` proteins measured both ways, the rest measured one way only.
+def world(rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """One ground truth: features, and the two energies they determine.
 
-    Each variant carries a true folding and a true functional energy. A protein's assay type decides
-    which readout its rows go through, exactly as the real training table works.
+    The two maps share some directions and differ in others, which is the situation the decomposition
+    is for -- if they were unrelated the problem would be easy, and if identical there would be nothing
+    to separate.
     """
+    total = (TRAIN_PROTEINS + TEST_PROTEINS) * VARIANTS
+    features = rng.normal(0, 1, (total, FEATURES)).astype(np.float32)
+    fold_map = rng.normal(0, 1, FEATURES)
+    func_map = 0.5 * fold_map + rng.normal(0, 1, FEATURES)
+    ddg_fold = features @ fold_map
+    ddg_func = features @ func_map
+    scale = lambda x, s: (x - x.mean()) / x.std() * s  # noqa: E731
+    return features, scale(ddg_fold, 1.1) - 0.8, scale(ddg_func, 0.9) - 0.5
+
+
+def readings(ddg_fold, ddg_func, kind: str, rng) -> np.ndarray:
+    """What an assay of this kind sees, through the model's own readout, plus measurement noise."""
+    total_fold = G_FOLD_WT + ddg_fold
+    if kind == "abundance":
+        value = energy.fraction_folded(total_fold, energy.RT)
+    else:
+        value = energy.fraction_functional(total_fold, G_FUNC_WT + ddg_func, energy.RT)
+    return value + rng.normal(0, 0.03, len(value))
+
+
+class Twin(torch.nn.Module):
+    """Features to two energies: the shape of the real model, with its two heads."""
+
+    def __init__(self, width: int = 64):
+        super().__init__()
+        self.body = torch.nn.Sequential(
+            torch.nn.Linear(FEATURES, width), torch.nn.GELU(), torch.nn.Linear(width, width), torch.nn.GELU()
+        )
+        self.fold = torch.nn.Linear(width, 1)
+        self.func = torch.nn.Linear(width, 1)
+
+    def forward(self, x):
+        hidden = self.body(x)
+        return self.fold(hidden).squeeze(-1), self.func(hidden).squeeze(-1)
+
+
+def run(paired: int, seed: int) -> dict:
+    """Fit on the training proteins, score on proteins the fit never saw."""
+    rng = np.random.default_rng(seed)
+    features, ddg_fold, ddg_func = world(rng)
+    protein = np.repeat(np.arange(TRAIN_PROTEINS + TEST_PROTEINS), VARIANTS)
+    held_out = protein >= TRAIN_PROTEINS
+
     rows = []
-    for protein in range(PROTEINS):
-        # A protein's own offsets, so that proteins differ in how tolerant they are overall.
-        fold_shift, func_shift = rng.normal(0, 0.4, 2)
-        ddg_fold = rng.normal(-0.8, 1.1, VARIANTS) + fold_shift
-        ddg_func = rng.normal(-0.5, 0.9, VARIANTS) + func_shift
-        both = protein < paired
-        kinds = ["abundance", "activity"] if both else [rng.choice(["abundance", "activity"])]
+    for p in range(TRAIN_PROTEINS):
+        at = protein == p
+        kinds = ["abundance", "activity"] if p < paired else [rng.choice(["abundance", "activity"])]
         for kind in kinds:
-            total_fold = energy.G_FOLD_WT + ddg_fold if hasattr(energy, "G_FOLD_WT") else 0.8 + ddg_fold
-            total_func = 1.0 + ddg_func
-            if kind == "abundance":
-                reading = energy.fraction_folded(total_fold, energy.RT)
-            else:
-                reading = energy.fraction_functional(total_fold, total_func, energy.RT)
             rows.append(
-                pd.DataFrame(
-                    {
-                        "protein": f"P{protein:03d}",
-                        "kind": kind,
-                        "variant": np.arange(VARIANTS),
-                        "true_fold": ddg_fold,
-                        "true_func": ddg_func,
-                        "label": reading + rng.normal(0, 0.03, VARIANTS),
-                    }
-                )
+                {
+                    "at": np.flatnonzero(at),
+                    "kind": kind,
+                    "label": readings(ddg_fold[at], ddg_func[at], kind, rng),
+                }
             )
-    return pd.concat(rows, ignore_index=True)
+    at = np.concatenate([r["at"] for r in rows])
+    label = torch.tensor(np.concatenate([r["label"] for r in rows]), dtype=torch.float32)
+    is_activity = torch.tensor(np.concatenate([np.full(len(r["at"]), r["kind"] == "activity") for r in rows]))
+    x = torch.tensor(features[at])
 
-
-def recover(table: pd.DataFrame, seed: int) -> tuple[float, float, float]:
-    """Fit two energies per variant directly against the simulated readings, and score the recovery.
-
-    The variant's two energies are free parameters here rather than a network's output, which isolates
-    the question: given these readings, is the split determined? A network could only do worse.
-    """
     torch.manual_seed(seed)
-    index = {v: i for i, v in enumerate(sorted(set(zip(table.protein, table.variant, strict=True))))}
-    rows = [index[(p, v)] for p, v in zip(table.protein, table.variant, strict=True)]
-    fold = torch.zeros(len(index), requires_grad=True)
-    func = torch.zeros(len(index), requires_grad=True)
-    label = torch.tensor(table.label.to_numpy(), dtype=torch.float32)
-    is_activity = torch.tensor((table.kind == "activity").to_numpy())
-    at = torch.tensor(rows)
-    optimiser = torch.optim.Adam([fold, func], lr=0.05)
-    for _ in range(1500):
+    model = Twin()
+    optimiser = torch.optim.AdamW(model.parameters(), lr=3e-3, weight_decay=1e-4)
+    for _ in range(600):
         optimiser.zero_grad()
-        total_fold = 0.8 + fold[at]
-        total_func = 1.0 + func[at]
-        folded = torch.sigmoid(total_fold / energy.RT)
-        working = folded * torch.sigmoid(total_func / energy.RT)
-        predicted = torch.where(is_activity, working, folded)
-        loss = ((predicted - label) ** 2).mean()
+        fold, func = model(x)
+        folded = torch.sigmoid((G_FOLD_WT + fold) / energy.RT)
+        working = folded * torch.sigmoid((G_FUNC_WT + func) / energy.RT)
+        loss = ((torch.where(is_activity, working, folded) - label) ** 2).mean()
         loss.backward()
         optimiser.step()
 
-    truth = table.drop_duplicates(["protein", "variant"]).set_index(["protein", "variant"])
-    order = sorted(index, key=index.get)
-    true_fold = truth.loc[order, "true_fold"].to_numpy()
-    true_func = truth.loc[order, "true_func"].to_numpy()
-    got_fold = fold.detach().numpy()
-    got_func = func.detach().numpy()
-    return (
-        float(stats.spearmanr(true_fold, got_fold).statistic),
-        float(stats.spearmanr(true_func, got_func).statistic),
-        float(stats.spearmanr(got_fold, got_func).statistic),
-    )
+    model.eval()
+    with torch.no_grad():
+        fold, func = model(torch.tensor(features[held_out]))
+    fold, func = fold.numpy(), func.numpy()
+    return {
+        "paired proteins": paired,
+        "seed": seed,
+        "training loss": float(loss.item()),
+        "folding recovered": float(stats.spearmanr(ddg_fold[held_out], fold).statistic),
+        "functional recovered": float(stats.spearmanr(ddg_func[held_out], func).statistic),
+        "the two recovered energies' correlation": float(stats.spearmanr(fold, func).statistic),
+        "true correlation": float(stats.spearmanr(ddg_fold[held_out], ddg_func[held_out]).statistic),
+    }
+
+
+REGIMES = {
+    # Plenty of data and a map the network can fit: the easy case, where a shared predictor should be
+    # able to use one-way proteins alone.
+    "well supplied": (60, 300),
+    # A twelfth of the rows, which is nearer the real corpus: 9 paired proteins and a few hundred
+    # thousand measurements against a 1,280-dimensional representation.
+    "sparse": (12, 150),
+}
 
 
 def main() -> None:
+    global TRAIN_PROTEINS, VARIANTS
     out = []
-    for paired in (0, 5, 15, 30):
-        for seed in SEEDS:
-            rng = np.random.default_rng(seed)
-            table = simulate(rng, paired)
-            fold, func, collinear = recover(table, seed)
-            out.append(
-                {
-                    "paired proteins": paired,
-                    "seed": seed,
-                    "folding recovered": fold,
-                    "functional recovered": func,
-                    "the two recovered energies' correlation": collinear,
-                }
-            )
-            print(f"  paired={paired:2d} seed={seed}: fold {fold:.3f}, func {func:.3f}, corr {collinear:.3f}")
+    for regime, (proteins, variants) in REGIMES.items():
+        TRAIN_PROTEINS, VARIANTS = proteins, variants
+        for paired in (0, min(proteins, 30)):
+            for seed in SEEDS:
+                result = run(paired, seed) | {"regime": regime, "training proteins": proteins}
+                out.append(result)
+                collinear = result["the two recovered energies' correlation"]
+                print(
+                    f"  {regime:14s} paired={paired:2d} seed={seed}: "
+                    f"fold {result['folding recovered']:.3f}, "
+                    f"func {result['functional recovered']:.3f}, corr {collinear:.3f}"
+                )
 
     frame = pd.DataFrame(out)
-    summary = frame.groupby("paired proteins").mean(numeric_only=True).drop(columns=["seed"])
-    print("\n=== recovery of energies that are known, averaged over seeds ===")
-    print(summary.round(3).to_string())
+    summary = frame.groupby(["regime", "paired proteins"]).mean(numeric_only=True)
+    print("\n=== recovery on proteins the fit never saw, averaged over seeds ===")
+    print(
+        summary[["folding recovered", "functional recovered", "the two recovered energies' correlation"]]
+        .round(3)
+        .to_string()
+    )
     frame.to_parquet(OUT / "identifiability_simulation.parquet", index=False)
     print(f"\nwrote {OUT}/identifiability_simulation.parquet")
 

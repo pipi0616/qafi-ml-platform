@@ -185,6 +185,24 @@
   "source": "the same test on the functional axis, which it does not pass",
   "section": "configurations"
  },
+ "cv_gap_func_p_without_antibody": {
+  "value": 0.016113,
+  "route": "computed",
+  "source": "the functional axis across folds once the antibody-supervised proteins are excluded",
+  "section": "configurations"
+ },
+ "cv_folds_without_antibody": {
+  "value": 11.0,
+  "route": "computed",
+  "source": "folds that leaves",
+  "section": "configurations"
+ },
+ "cv_gap_func_mean_without_antibody": {
+  "value": 0.052064,
+  "route": "computed",
+  "source": "and the mean functional-axis gap there",
+  "section": "configurations"
+ },
  "cv_gap_fold_positive": {
   "value": 12.0,
   "route": "computed",
@@ -1086,7 +1104,7 @@
   "section": "biology"
  },
  "arm_quarter_agreement": {
-  "value": 0.937845,
+  "value": 0.87515,
   "route": "computed",
   "source": "and on which positions fall in the costliest quarter, which is what the classes use",
   "section": "biology"
@@ -1271,6 +1289,12 @@
   "source": "against summed measured fitness, which needs none either",
   "section": "additivity"
  },
+ "doubles_r2_abundance_at_two": {
+  "value": 0.637502,
+  "route": "computed",
+  "source": "the same abundance figure at the wild-type stability the model's own parameter starts from",
+  "section": "additivity"
+ },
  "doubles_margin_abundance": {
   "value": 0.066095,
   "route": "computed",
@@ -1317,6 +1341,12 @@
   "value": 0.866624,
   "route": "computed",
   "source": "against summed measured fitness, which needs none either",
+  "section": "additivity"
+ },
+ "doubles_r2_binding_at_two": {
+  "value": 0.730855,
+  "route": "computed",
+  "source": "the same binding figure at the wild-type stability the model's own parameter starts from",
   "section": "additivity"
  },
  "doubles_margin_binding": {
@@ -1613,46 +1643,88 @@
   "source": "what a readout trained on every protein reaches there instead",
   "section": "identifiability"
  },
- "simulation_paired_most": {
+ "simulation_supplied_fold_none": {
+  "value": 0.972914,
+  "route": "computed",
+  "source": "folding energy recovered on held-out proteins, well supplied regime, none",
+  "section": "identifiability"
+ },
+ "simulation_supplied_func_none": {
+  "value": 0.860494,
+  "route": "computed",
+  "source": "functional energy recovered there, well supplied regime, none",
+  "section": "identifiability"
+ },
+ "simulation_supplied_corr_none": {
+  "value": 0.032859,
+  "route": "computed",
+  "source": "and how collinear the two recovered energies are, well supplied regime, none",
+  "section": "identifiability"
+ },
+ "simulation_supplied_fold_paired": {
+  "value": 0.977618,
+  "route": "computed",
+  "source": "folding energy recovered on held-out proteins, well supplied regime, paired",
+  "section": "identifiability"
+ },
+ "simulation_supplied_func_paired": {
+  "value": 0.863086,
+  "route": "computed",
+  "source": "functional energy recovered there, well supplied regime, paired",
+  "section": "identifiability"
+ },
+ "simulation_supplied_corr_paired": {
+  "value": 0.021714,
+  "route": "computed",
+  "source": "and how collinear the two recovered energies are, well supplied regime, paired",
+  "section": "identifiability"
+ },
+ "simulation_supplied_paired": {
   "value": 30.0,
   "route": "computed",
-  "source": "paired proteins in the best-supplied arm",
+  "source": "paired training proteins in the better-supplied arm of the well supplied regime",
   "section": "identifiability"
  },
- "simulation_fold_none": {
-  "value": 0.700517,
+ "simulation_sparse_fold_none": {
+  "value": 0.96375,
   "route": "computed",
-  "source": "how well the folding energy is recovered with no paired protein at all",
+  "source": "folding energy recovered on held-out proteins, sparse regime, none",
   "section": "identifiability"
  },
- "simulation_fold_most": {
-  "value": 0.851712,
+ "simulation_sparse_func_none": {
+  "value": 0.847858,
   "route": "computed",
-  "source": "and with the most paired proteins",
+  "source": "functional energy recovered there, sparse regime, none",
   "section": "identifiability"
  },
- "simulation_func_none": {
-  "value": 0.556484,
+ "simulation_sparse_corr_none": {
+  "value": 0.369607,
   "route": "computed",
-  "source": "the functional energy with none",
+  "source": "and how collinear the two recovered energies are, sparse regime, none",
   "section": "identifiability"
  },
- "simulation_func_most": {
-  "value": 0.713721,
+ "simulation_sparse_fold_paired": {
+  "value": 0.986264,
   "route": "computed",
-  "source": "and with the most",
+  "source": "folding energy recovered on held-out proteins, sparse regime, paired",
   "section": "identifiability"
  },
- "simulation_corr_none": {
-  "value": 0.557374,
+ "simulation_sparse_func_paired": {
+  "value": 0.841633,
   "route": "computed",
-  "source": "how collinear the recovered energies are with none, which is the failure mode",
+  "source": "functional energy recovered there, sparse regime, paired",
   "section": "identifiability"
  },
- "simulation_corr_most": {
-  "value": 0.175931,
+ "simulation_sparse_corr_paired": {
+  "value": 0.325743,
   "route": "computed",
-  "source": "and with the most, falling monotonically in between",
+  "source": "and how collinear the two recovered energies are, sparse regime, paired",
+  "section": "identifiability"
+ },
+ "simulation_sparse_paired": {
+  "value": 12.0,
+  "route": "computed",
+  "source": "paired training proteins in the better-supplied arm of the sparse regime",
   "section": "identifiability"
  },
  "identifiability_paired_significant": {
@@ -1908,13 +1980,13 @@
   "section": "published"
  },
  "claims_total": {
-  "value": 322,
+  "value": 334,
   "route": "computed",
   "source": "numbers the manuscript's registry holds",
   "section": "provenance"
  },
  "claims_computed": {
-  "value": 293,
+  "value": 305,
   "route": "computed",
   "source": "recomputed from stored artefacts on every rebuild",
   "section": "provenance"
