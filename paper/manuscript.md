@@ -38,7 +38,8 @@ wins all {{kras_fitness_tests}} tests the data support — one abundance assay a
 the same way. Across
 {{held_out_paired_proteins}} held-out proteins measured both ways the folding axis holds in every case
 and the functional axis in {{held_out_functional_significant}}. Positions the model calls functionally
-costly are enriched {{enrichment_functional:.1f}}-fold for annotated functional residues, an advantage
+costly are enriched {{enrichment_functional:.1f}}-fold for annotated functional residues at the
+quartile cut used throughout (the direction holds across cuts, the figure does not), an advantage
 over burial-and-conservation classes that holds on the functional axis and not on the folding one, and
 on an approved chaperone's own response list the functional
 energy ranks responders at {{gla_auroc_functional:.2f}} AUROC, ahead of a zero-shot language model's
@@ -124,7 +125,19 @@ What works is restricting the readout's training to proteins measured *both* way
 falls to {{identifiability_paired_correlation:.2f}} with the functional energy intact, and it is this
 configuration — not the one with the lowest correlation — that predicts measured binding best
 ({{identifiability_paired_func_binding:.2f}} against {{identifiability_all_func_binding:.2f}} when every
-protein is used). This section's binding figure is the correlation with the *mean* of KRAS's six partner
+protein is used).
+
+Two things keep that from being a clean win, and both are measurable here. The first is that lower is
+only better down to the truth, and the truth is known on this protein: KRAS's *measured* folding and
+binding energies correlate at {{measured_collinearity:.2f}}. The configuration we ship sits at
+{{identifiability_paired_correlation:.2f}}, still some three times more collinear than the quantities it
+is estimating, so what the restriction buys is a move towards the right answer and not an arrival at
+it. The second is that across the {{cv_configurations}} arms this criterion tracks how many proteins the
+readout sees almost perfectly (Spearman {{collinearity_size_rho:.2f}}, p = {{collinearity_size_p:.3f}}),
+and the arm we keep is the smallest. We cannot separate "least degenerate" from "least fitted" with
+these seven points, and a reader should hold the choice that loosely: the restriction is defensible
+because the alternative collapses the two energies into one, not because the criterion has been
+validated against anything. This section's binding figure is the correlation with the *mean* of KRAS's six partner
 energies, which is one number per variant and so can be compared between configurations; elsewhere the
 paper reports the median of the six per-partner correlations, which is the per-measurement quantity
 Fig. 2a plots. The two are different summaries of the same data and are not interchangeable, so each is
@@ -203,8 +216,13 @@ corpus — and they begin to matter for the folding energy ({{simulation_sparse_
 {{simulation_sparse_fold_paired:.2f}}) while the functional energy and the collinearity barely move
 ({{simulation_sparse_corr_none:.2f}} to {{simulation_sparse_corr_paired:.2f}}).
 
-Neither regime reproduces what the real model does, where restricting the readout to paired proteins
-takes the collinearity from {{cv_collinearity_everything:.2f}} to {{cv_collinearity_published:.2f}}. So
+The sparse regime also shows the failure mode a collinearity criterion cannot see. There the two
+energies really are correlated at {{simulation_sparse_truth:.2f}}, and the fit recovers them at
+{{simulation_sparse_corr_none:.2f}} — it *understates* the collinearity by half. A rule that prefers
+the arm with the lowest correlation would prefer that fit, and would be preferring the one that has
+lost the structure rather than the one that has found it. Neither regime reproduces what the real model
+does, where restricting the readout to paired proteins takes the collinearity from
+{{cv_collinearity_everything:.2f}} to {{cv_collinearity_published:.2f}}. So
 the simulation does not support the claim it was built for, and we report it because of what that
 localises: the collinearity this section is about is not forced by the readout's structure, which a
 well-specified model escapes without any paired protein. It comes from fitting that structure to real
@@ -216,7 +234,9 @@ choice argued from the exam is a design choice argued in the wrong place. The sa
 on the training side, by holding out one paired training protein at a time and measuring the two energies
 there. It gives the same answer: with the readout as published the two energies correlate
 {{cv_collinearity_published:.3f}} on a held-out training protein, and with every one of the
-{{cv_proteins_everything}} proteins in the training table allowed into the readout they correlate
+{{cv_proteins_everything}} entries in the training table allowed into the readout — the
+{{corpus_human_proteins}} human proteins and the {{mega_scale_domains}} mega-scale domains, which every
+arm keeps in any case — they correlate
 {{cv_collinearity_everything:.3f}} (p = {{cv_collinearity_everything_p:.4f}} paired over the
 {{cv_folds}} proteins). The collapse is not a KRAS accident.
 
@@ -257,7 +277,9 @@ independent — {{kras_significant_of_seven}} of the seven gaps remain significa
 {{kras_significant_bonferroni}} survive a Bonferroni correction over the seven tests (Fig. 2a). That
 correction is arithmetic within one protein and should be read as such: the seven measurements are six
 partners of one library plus its folding energy, their measured values correlate with one another at a
-median {{kras_partner_correlation:.2f}}, and the number of independent experiments behind them is
+median {{kras_all_pairs_correlation:.2f}} over all twenty-one pairs and
+{{kras_partner_correlation:.2f}} among the six binding ones, and the number of independent experiments
+behind them is
 nearer two — one abundance-type readout and one binding-type — than seven. The same standard this paper
 applies to the other decomposition's ten measurements applies here, and with the protein as the unit
 KRAS is n = 1. What the seven buy is not seven validations but a check that the result does not depend
@@ -462,6 +484,15 @@ classes cannot sit on opposite sides of 1. Where a single score *can* be compare
 drug's pocket inside its own protein — the functional energy places the pocket ahead of ESM-2's log-odds
 in {{pockets_beating_esm2}} of {{pockets_compared_with_esm2}} pockets.
 
+One number here is a choice rather than a measurement. A position counts as costly when it is in the
+worst quarter of an energy within its own protein, and a quarter is a default: tightening it to a tenth
+raises the functional enrichment to {{quantile_tight:.1f}}-fold and loosening it to a median split
+lowers it to {{quantile_loose:.2f}}. The *direction* survives up to a cut of
+{{quantile_direction_holds:.1f}}, which is the claim to keep; the figure of
+{{enrichment_functional:.1f}} is tied to the quarter and should be read that way. The structural
+class's depletion is thinner still than the enrichment: it rests on
+{{annotated_in_structural}} annotated positions.
+
 Fisher's test treats the {{site_map_positions:,}} positions as independent and they are
 {{site_map_proteins}} proteins' worth, so the figure to weigh is not its p-value but how far the effect
 moves when any one protein is dropped. The annotations sit on only
@@ -490,9 +521,9 @@ one: its functional class is enriched {{control_trivial_functional:.2f}}-fold ag
 ({{control_trivial_structural:.2f}}-fold) where ours is ({{control_ours_structural:.2f}}-fold). Those
 p-values come from a within-protein permutation that keeps each protein's class sizes and shuffles
 which positions carry them, rather than from the Fisher test this section has just said not to trust:
-ours is depleted at p = {{permuted_ours_structural_p:.4f}} and the baseline's at
-p = {{permuted_trivial_structural_p:.2f}}, while both functional classes are enriched at
-p = {{permuted_ours_functional_p:.4f}}.
+ours is depleted at the smallest p two thousand draws can return, below
+{{permutation_floor:.4f}}, and the baseline's at p = {{permuted_trivial_structural_p:.2f}}, while both
+functional classes are enriched below that same floor.
 
 That comparison flatters the decomposition, and the reason is in how the classes are built. A position
 is *structural* when the folding axis calls it costly **and the functional axis does not**, so the
@@ -1062,8 +1093,8 @@ been ingested by then; the rule, applied afterwards to the whole corpus, identif
 subset of the {{paired_training_proteins}} and all of them meet the rule, but which
 {{paired_training_proteins_published}} they are is a matter of ingestion order rather than of the
 criterion. The four the model does not use are compared with it directly in Results, where adding them
-does not help, and no fit in this paper implements the rule over all
-{{paired_training_proteins}}.
+does not help, and no *shipped* fit implements the rule over all {{paired_training_proteins}} — the
+cross-validation does, in two of its arms, and neither is the model the rest of this paper uses.
 
 That restriction is severe and the manuscript should state its size rather than leave it to be inferred.
 The rows left after it are the rows the model is trained on — not a separate readout layer fitted over a

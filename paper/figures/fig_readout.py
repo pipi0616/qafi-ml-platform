@@ -150,6 +150,20 @@ def panel_identifiability(ax) -> None:
                 color=style.FUNCTIONAL,
                 va="center",
             )
+    # Where the two measured energies actually sit, so that "lower is better" has a floor on the axis
+    # rather than only in the text.
+    import json as _json
+
+    measured = _json.loads(Path("paper/results.json").read_text())["measured_collinearity"]["value"]
+    ax.axvline(measured, color=style.FUNCTIONAL, linewidth=1.2, linestyle=(0, (4, 2)), zorder=1)
+    ax.text(
+        measured + 0.015,
+        -0.62,
+        f"measured on KRAS: {measured:.2f}",
+        fontsize=6.5,
+        color=style.FUNCTIONAL,
+        va="center",
+    )
     ax.set_yticks(y)
     ax.set_yticklabels([labels[c] for c in table.configuration])
     ax.set_xlim(0, 1.25)

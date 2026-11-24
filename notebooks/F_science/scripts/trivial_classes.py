@@ -127,6 +127,47 @@ def permutation_test(draws: int = 2000) -> None:
     print(f"wrote {OUT}/enrichment_permutation.parquet")
 
 
+def quantile_sweep() -> None:
+    """The enrichment against the quantile that defines the classes, which is a default nobody set.
+
+    `position_classes` calls the worst quarter of each energy costly. A quarter is a choice, and the
+    headline enrichment is a strong function of it: tightening it concentrates the class on the most
+    costly positions and raises the odds ratio. The direction survives a wide range and the number does
+    not, so the number should not be quoted without the range.
+
+    Writes data/sites/quantile_sweep.parquet.
+    """
+    positions = pd.read_parquet(OUT / "positions.parquet")
+    annotated = non_metal_sites()
+    rows = []
+    for quantile in (0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50):
+        classed = positions.assign(
+            position_is=positions.groupby("uniprot_id", group_keys=False)[["fold_cost", "func_cost"]].apply(
+                lambda part, q=quantile: pd.Series(
+                    sites.position_classes(part.fold_cost, part.func_cost, q), index=part.index
+                )
+            )
+        )
+        table = sites.enrichment(classed, annotated).set_index("position_is")
+        rows.append(
+            {
+                "quantile": quantile,
+                "functional": float(table.loc["functional", "odds ratio"]),
+                "structural": float(table.loc["structural", "odds ratio"]),
+                "annotated in the functional class": int(table.loc["functional", "annotated"]),
+                "annotated in the structural class": int(table.loc["structural", "annotated"]),
+            }
+        )
+        latest = rows[-1]
+        print(
+            f"  q={quantile:.2f}: functional {latest['functional']:6.2f}x, "
+            f"structural {latest['structural']:.2f}x"
+        )
+
+    pd.DataFrame(rows).to_parquet(OUT / "quantile_sweep.parquet", index=False)
+    print(f"wrote {OUT}/quantile_sweep.parquet")
+
+
 def main() -> None:
     ours = pd.read_parquet(OUT / "positions.parquet")
     annotated = non_metal_sites()
@@ -203,6 +244,7 @@ def main() -> None:
     print(f"\nwrote {OUT}/trivial_classes.parquet")
     leave_one_protein_out()
     permutation_test()
+    quantile_sweep()
 
 
 if __name__ == "__main__":

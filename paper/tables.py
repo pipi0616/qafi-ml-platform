@@ -236,22 +236,36 @@ def identifiability_simulation() -> None:
     if not path.exists():
         print("simulation not on disk; skipped")
         return
-    frame = pd.read_parquet(path).groupby("paired proteins").mean(numeric_only=True)
-    frame = frame.drop(columns=["seed"]).reset_index()
+    # Grouped by regime as well as by paired count: the two regimes run at different sizes, so merging
+    # their zero-paired arms would average two runs into a row corresponding to neither.
+    frame = (
+        pd.read_parquet(path)
+        .groupby(["regime", "paired proteins"])
+        .mean(numeric_only=True)
+        .drop(columns=["seed"])
+        .reset_index()
+    )
     write(
         "s9_identifiability_simulation",
-        "Table S9 · Recovering two energies that are known, by how many proteins are measured both ways",
+        "Table S9 · Recovering two energies that are known, on proteins the fit never saw",
         frame.rename(
             columns={
+                "regime": "Regime",
                 "paired proteins": "Proteins measured both ways",
+                "training proteins": "Training proteins",
                 "folding recovered": "Folding energy recovered",
                 "functional recovered": "Functional energy recovered",
                 "the two recovered energies' correlation": "Correlation between the two",
+                "true correlation": "Correlation in the truth",
+                "training loss": "Training loss",
             }
         ).round(3),
-        "Sixty proteins of four hundred variants each, two energies drawn per variant and read out "
-        "through the model's own folded and folded-and-functional functions, three seeds averaged. "
-        "Recovery is Spearman against the energies that generated the data.",
+        "One network with two heads maps features to both energies; each protein's assay type decides "
+        "which readout its rows pass through; recovery is Spearman against the energies that generated "
+        "the data, on twenty proteins the fit never saw. Three seeds averaged. The well-supplied regime "
+        "is 60 training proteins of 300 variants, the sparse one 12 of 150. The truth's own collinearity "
+        "differs between the regimes, so the two are not comparable with one another -- each is read "
+        "against its own zero-paired row.",
     )
 
 

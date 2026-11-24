@@ -38,7 +38,8 @@ wins all 7 tests the data support — one abundance assay and
 the same way. Across
 3 held-out proteins measured both ways the folding axis holds in every case
 and the functional axis in 2. Positions the model calls functionally
-costly are enriched 6.3-fold for annotated functional residues, an advantage
+costly are enriched 6.3-fold for annotated functional residues at the
+quartile cut used throughout (the direction holds across cuts, the figure does not), an advantage
 over burial-and-conservation classes that holds on the functional axis and not on the folding one, and
 on an approved chaperone's own response list the functional
 energy ranks responders at 0.76 AUROC, ahead of a zero-shot language model's
@@ -124,7 +125,19 @@ What works is restricting the readout's training to proteins measured *both* way
 falls to 0.66 with the functional energy intact, and it is this
 configuration — not the one with the lowest correlation — that predicts measured binding best
 (0.41 against 0.36 when every
-protein is used). This section's binding figure is the correlation with the *mean* of KRAS's six partner
+protein is used).
+
+Two things keep that from being a clean win, and both are measurable here. The first is that lower is
+only better down to the truth, and the truth is known on this protein: KRAS's *measured* folding and
+binding energies correlate at 0.19. The configuration we ship sits at
+0.66, still some three times more collinear than the quantities it
+is estimating, so what the restriction buys is a move towards the right answer and not an arrival at
+it. The second is that across the 7 arms this criterion tracks how many proteins the
+readout sees almost perfectly (Spearman 0.92, p = 0.003),
+and the arm we keep is the smallest. We cannot separate "least degenerate" from "least fitted" with
+these seven points, and a reader should hold the choice that loosely: the restriction is defensible
+because the alternative collapses the two energies into one, not because the criterion has been
+validated against anything. This section's binding figure is the correlation with the *mean* of KRAS's six partner
 energies, which is one number per variant and so can be compared between configurations; elsewhere the
 paper reports the median of the six per-partner correlations, which is the per-measurement quantity
 Fig. 2a plots. The two are different summaries of the same data and are not interchangeable, so each is
@@ -203,8 +216,13 @@ corpus — and they begin to matter for the folding energy (0.96 to
 0.99) while the functional energy and the collinearity barely move
 (0.37 to 0.33).
 
-Neither regime reproduces what the real model does, where restricting the readout to paired proteins
-takes the collinearity from 0.83 to 0.63. So
+The sparse regime also shows the failure mode a collinearity criterion cannot see. There the two
+energies really are correlated at 0.65, and the fit recovers them at
+0.37 — it *understates* the collinearity by half. A rule that prefers
+the arm with the lowest correlation would prefer that fit, and would be preferring the one that has
+lost the structure rather than the one that has found it. Neither regime reproduces what the real model
+does, where restricting the readout to paired proteins takes the collinearity from
+0.83 to 0.63. So
 the simulation does not support the claim it was built for, and we report it because of what that
 localises: the collinearity this section is about is not forced by the readout's structure, which a
 well-specified model escapes without any paired protein. It comes from fitting that structure to real
@@ -216,7 +234,9 @@ choice argued from the exam is a design choice argued in the wrong place. The sa
 on the training side, by holding out one paired training protein at a time and measuring the two energies
 there. It gives the same answer: with the readout as published the two energies correlate
 0.628 on a held-out training protein, and with every one of the
-569 proteins in the training table allowed into the readout they correlate
+569 entries in the training table allowed into the readout — the
+351 human proteins and the 218 mega-scale domains, which every
+arm keeps in any case — they correlate
 0.831 (p = 0.0002 paired over the
 13 proteins). The collapse is not a KRAS accident.
 
@@ -257,7 +277,9 @@ independent — 6 of the seven gaps remain significant, and
 4 survive a Bonferroni correction over the seven tests (Fig. 2a). That
 correction is arithmetic within one protein and should be read as such: the seven measurements are six
 partners of one library plus its folding energy, their measured values correlate with one another at a
-median 0.55, and the number of independent experiments behind them is
+median 0.46 over all twenty-one pairs and
+0.55 among the six binding ones, and the number of independent experiments
+behind them is
 nearer two — one abundance-type readout and one binding-type — than seven. The same standard this paper
 applies to the other decomposition's ten measurements applies here, and with the protein as the unit
 KRAS is n = 1. What the seven buy is not seven validations but a check that the result does not depend
@@ -462,6 +484,15 @@ classes cannot sit on opposite sides of 1. Where a single score *can* be compare
 drug's pocket inside its own protein — the functional energy places the pocket ahead of ESM-2's log-odds
 in 19 of 21 pockets.
 
+One number here is a choice rather than a measurement. A position counts as costly when it is in the
+worst quarter of an energy within its own protein, and a quarter is a default: tightening it to a tenth
+raises the functional enrichment to 15.3-fold and loosening it to a median split
+lowers it to 1.17. The *direction* survives up to a cut of
+0.5, which is the claim to keep; the figure of
+6.3 is tied to the quarter and should be read that way. The structural
+class's depletion is thinner still than the enrichment: it rests on
+6 annotated positions.
+
 Fisher's test treats the 103,744 positions as independent and they are
 118 proteins' worth, so the figure to weigh is not its p-value but how far the effect
 moves when any one protein is dropped. The annotations sit on only
@@ -490,9 +521,9 @@ one: its functional class is enriched 3.49-fold against ours at
 (0.83-fold) where ours is (0.36-fold). Those
 p-values come from a within-protein permutation that keeps each protein's class sizes and shuffles
 which positions carry them, rather than from the Fisher test this section has just said not to trust:
-ours is depleted at p = 0.0005 and the baseline's at
-p = 0.19, while both functional classes are enriched at
-p = 0.0005.
+ours is depleted at the smallest p two thousand draws can return, below
+0.0005, and the baseline's at p = 0.19, while both
+functional classes are enriched below that same floor.
 
 That comparison flatters the decomposition, and the reason is in how the classes are built. A position
 is *structural* when the folding axis calls it costly **and the functional axis does not**, so the
@@ -1062,8 +1093,8 @@ been ingested by then; the rule, applied afterwards to the whole corpus, identif
 subset of the 13 and all of them meet the rule, but which
 9 they are is a matter of ingestion order rather than of the
 criterion. The four the model does not use are compared with it directly in Results, where adding them
-does not help, and no fit in this paper implements the rule over all
-13.
+does not help, and no *shipped* fit implements the rule over all 13 — the
+cross-validation does, in two of its arms, and neither is the model the rest of this paper uses.
 
 That restriction is severe and the manuscript should state its size rather than leave it to be inferred.
 The rows left after it are the rows the model is trained on — not a separate readout layer fitted over a
@@ -1110,7 +1141,7 @@ Every number in this paper is read from an artefact in the repository, produced 
 `config/sources.toml`, by a single registry that the manuscript is rendered through: the text holds named
 placeholders, rendering fails if a name is missing, and a test fails if the text cites a number the
 registry does not hold. That is weaker than re-deriving every number from raw input on every run, and the
-difference is worth naming. Of the 346 numbers in the registry, 317 are
+difference is worth naming. Of the 359 numbers in the registry, 330 are
 recomputed from stored artefacts whenever the registry is rebuilt, 17 are quoted from
 other papers with the table they come from, and 12 are parsed out of the recorded output
 of a notebook that takes hours to run. Those last 12 are reproducible by re-running that

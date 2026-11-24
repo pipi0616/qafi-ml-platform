@@ -629,6 +629,12 @@
   "source": "the RMSE of the best constant, which is the standard deviation and not the zero we quoted",
   "section": "decomposition"
  },
+ "kras_all_pairs_correlation": {
+  "value": 0.459457,
+  "route": "computed",
+  "source": "how correlated all seven KRAS measurements are with one another, over the 21 pairs",
+  "section": "decomposition"
+ },
  "kras_partner_correlation": {
   "value": 0.54777,
   "route": "computed",
@@ -881,6 +887,12 @@
   "source": "structural class, burial and language model: p from a within-protein permutation, not from Fisher",
   "section": "sites"
  },
+ "permutation_floor": {
+  "value": 0.0005,
+  "route": "computed",
+  "source": "the smallest p two thousand permutation draws can return, which three of these reach",
+  "section": "sites"
+ },
  "control_trivial_structural_p": {
   "value": 0.261836,
   "route": "computed",
@@ -945,6 +957,36 @@
   "value": 0.400905,
   "route": "computed",
   "source": "and high end",
+  "section": "sites"
+ },
+ "quantile_tight": {
+  "value": 15.251264,
+  "route": "computed",
+  "source": "the functional enrichment at the tightest cut tried",
+  "section": "sites"
+ },
+ "quantile_tight_at": {
+  "value": 0.1,
+  "route": "computed",
+  "source": "which quantile that is",
+  "section": "sites"
+ },
+ "quantile_loose": {
+  "value": 1.169233,
+  "route": "computed",
+  "source": "and at a median split, where it nearly vanishes",
+  "section": "sites"
+ },
+ "quantile_direction_holds": {
+  "value": 0.5,
+  "route": "computed",
+  "source": "the loosest cut at which the functional class is still enriched",
+  "section": "sites"
+ },
+ "annotated_in_structural": {
+  "value": 6.0,
+  "route": "computed",
+  "source": "annotated positions the structural class contains at the quantile used, which is very few",
   "section": "sites"
  },
  "uniprot_annotated_in_map": {
@@ -1445,6 +1487,12 @@
   "source": "which is a small fraction, and the paper has to say so",
   "section": "training size"
  },
+ "mega_scale_domains": {
+  "value": 218.0,
+  "route": "computed",
+  "source": "mega-scale domains, which the readout counts alongside the human proteins",
+  "section": "training size"
+ },
  "mega_scale_rows": {
   "value": 193600.0,
   "route": "computed",
@@ -1739,6 +1787,12 @@
   "source": "and how collinear the two recovered energies are, well supplied regime, paired",
   "section": "identifiability"
  },
+ "simulation_supplied_truth": {
+  "value": 0.312864,
+  "route": "computed",
+  "source": "how collinear the two energies really are in the well supplied regime's own ground truth",
+  "section": "identifiability"
+ },
  "simulation_supplied_paired": {
   "value": 30.0,
   "route": "computed",
@@ -1781,10 +1835,34 @@
   "source": "and how collinear the two recovered energies are, sparse regime, paired",
   "section": "identifiability"
  },
+ "simulation_sparse_truth": {
+  "value": 0.651177,
+  "route": "computed",
+  "source": "how collinear the two energies really are in the sparse regime's own ground truth",
+  "section": "identifiability"
+ },
  "simulation_sparse_paired": {
   "value": 12.0,
   "route": "computed",
   "source": "paired training proteins in the better-supplied arm of the sparse regime",
+  "section": "identifiability"
+ },
+ "measured_collinearity": {
+  "value": 0.188254,
+  "route": "computed",
+  "source": "how correlated KRAS's measured folding and binding energies are, the empirical reference",
+  "section": "identifiability"
+ },
+ "collinearity_size_rho": {
+  "value": 0.918956,
+  "route": "computed",
+  "source": "how far the chosen criterion tracks how many proteins the readout sees",
+  "section": "identifiability"
+ },
+ "collinearity_size_p": {
+  "value": 0.003437,
+  "route": "computed",
+  "source": "and the p for that, over the seven arms",
   "section": "identifiability"
  },
  "identifiability_paired_significant": {
@@ -2052,13 +2130,13 @@
   "section": "published"
  },
  "claims_total": {
-  "value": 346,
+  "value": 359,
   "route": "computed",
   "source": "numbers the manuscript's registry holds",
   "section": "provenance"
  },
  "claims_computed": {
-  "value": 317,
+  "value": 330,
   "route": "computed",
   "source": "recomputed from stored artefacts on every rebuild",
   "section": "provenance"

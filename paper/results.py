@@ -827,6 +827,21 @@ def decomposition_claims() -> dict:
             "computed",
             "the RMSE of the best constant, which is the standard deviation and not the zero we quoted",
         ),
+        "kras_all_pairs_correlation": (
+            float(
+                __import__("numpy").median(
+                    [
+                        spearman(part[a], part[b])
+                        for a, b in __import__("itertools").combinations(
+                            ["folding"] + [c for c in table.columns if c.startswith("binding_")], 2
+                        )
+                        for part in [table.dropna(subset=[a, b])]
+                    ]
+                )
+            ),
+            "computed",
+            "how correlated all seven KRAS measurements are with one another, over the 21 pairs",
+        ),
         "kras_partner_correlation": (
             float(
                 pd.DataFrame({c: table[c] for c in table.columns if c.startswith("binding_")})
@@ -994,6 +1009,38 @@ def activity_data_claims() -> dict:
     }
 
 
+def _quantile_claims() -> dict:
+    """What the enrichment does as the quantile that defines the classes moves."""
+    path = SITES / "quantile_sweep.parquet"
+    if not path.exists():
+        return {}
+    table = pd.read_parquet(path).set_index("quantile")
+    enriched = table[table.functional > 1]
+    return {
+        "quantile_tight": (
+            float(table.functional.max()),
+            "computed",
+            "the functional enrichment at the tightest cut tried",
+        ),
+        "quantile_tight_at": (float(table.functional.idxmax()), "computed", "which quantile that is"),
+        "quantile_loose": (
+            float(table.loc[0.50, "functional"]),
+            "computed",
+            "and at a median split, where it nearly vanishes",
+        ),
+        "quantile_direction_holds": (
+            float(enriched.index.max()),
+            "computed",
+            "the loosest cut at which the functional class is still enriched",
+        ),
+        "annotated_in_structural": (
+            int(table.loc[0.25, "annotated in the structural class"]),
+            "computed",
+            "annotated positions the structural class contains at the quantile used, which is very few",
+        ),
+    }
+
+
 def _robustness_claims() -> dict:
     """How far the enrichment moves when any one protein is dropped, which is the honest unit here."""
     path = SITES / "enrichment_robustness.parquet"
@@ -1138,16 +1185,11 @@ def _trivial_class_claims() -> dict:
                     "computed",
                     f"{cls} class, {source}: p from a within-protein permutation, not from Fisher",
                 )
-    permutation = SITES / "enrichment_permutation.parquet"
-    if permutation.exists():
-        permuted = pd.read_parquet(permutation).set_index(["classes", "class"])
-        for label, source in [("ours", "ours"), ("trivial", "burial and language model")]:
-            for cls in ("functional", "structural"):
-                out[f"permuted_{label}_{cls}_p"] = (
-                    float(permuted.loc[(source, cls), "p"]),
-                    "computed",
-                    f"{cls} class, {source}: p from a within-protein permutation, not from Fisher",
-                )
+    out["permutation_floor"] = (
+        1 / 2000,
+        "computed",
+        "the smallest p two thousand permutation draws can return, which three of these reach",
+    )
     out["control_trivial_structural_p"] = (
         float(table.loc[("burial and language model", "structural"), "p depleted"]),
         "computed",
@@ -1229,6 +1271,7 @@ def site_claims() -> dict:
         **_trivial_class_claims(),
         **_axis_claims(),
         **_robustness_claims(),
+        **_quantile_claims(),
         "uniprot_annotated_in_map": (
             int(table.annotated.sum()),
             "computed",
@@ -1679,6 +1722,11 @@ def training_size_claims() -> dict:
             "computed",
             "which is a small fraction, and the paper has to say so",
         ),
+        "mega_scale_domains": (
+            int(table.loc["mega-scale kcal/mol rows, which every configuration keeps"].proteins),
+            "computed",
+            "mega-scale domains, which the readout counts alongside the human proteins",
+        ),
         "mega_scale_rows": (
             int(table.loc["mega-scale kcal/mol rows, which every configuration keeps"].rows),
             "computed",
@@ -1920,6 +1968,11 @@ def _simulation_claims() -> dict:
                 "computed",
                 f"and how collinear the two recovered energies are, {regime} regime, {where}",
             )
+        out[f"simulation_{label}_truth"] = (
+            float(part["true correlation"].iloc[0]),
+            "computed",
+            f"how collinear the two energies really are in the {regime} regime's own ground truth",
+        )
         out[f"simulation_{label}_paired"] = (
             int(high),
             "computed",
@@ -1988,6 +2041,44 @@ def identifiability_claims() -> dict:
         # The whole KRAS exam for every arm, so that a reader can see what choosing this configuration
         # with KRAS in view actually bought, rather than only the kept arm's score.
         **_simulation_claims(),
+        # What the two energies correlate at when both are MEASURED. The criterion that chose the
+        # shipped configuration has never been held against this, and it should be: lower is better
+        # only down to the truth, and the shipped arm is still well above it.
+        "measured_collinearity": (
+            float(
+                __import__("numpy").median(
+                    [
+                        spearman(part.folding, part[column])
+                        for kras in [pd.read_parquet(PAIRED / "kras_predictions_9.parquet")]
+                        for column in kras.columns
+                        if column.startswith("binding_")
+                        for part in [kras.dropna(subset=["folding", column])]
+                    ]
+                )
+            ),
+            "computed",
+            "how correlated KRAS's measured folding and binding energies are, the empirical reference",
+        ),
+        "collinearity_size_rho": (
+            float(
+                stats.spearmanr(
+                    pd.read_parquet(PAIRED / "cv_configurations.parquet").proteins_in_readout,
+                    pd.read_parquet(PAIRED / "cv_configurations.parquet").mean_energies_correlation,
+                ).statistic
+            ),
+            "computed",
+            "how far the chosen criterion tracks how many proteins the readout sees",
+        ),
+        "collinearity_size_p": (
+            float(
+                stats.spearmanr(
+                    pd.read_parquet(PAIRED / "cv_configurations.parquet").proteins_in_readout,
+                    pd.read_parquet(PAIRED / "cv_configurations.parquet").mean_energies_correlation,
+                ).pvalue
+            ),
+            "computed",
+            "and the p for that, over the seven arms",
+        ),
         "identifiability_paired_significant": (
             int(table.loc["paired proteins only", "significant of seven"]),
             "computed",
