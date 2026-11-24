@@ -407,6 +407,30 @@
   "source": "and the high end, so its near-zero value on KRAS is a coincidence of that protein",
   "section": "decomposition"
  },
+ "kras_fitness_esm2_folding": {
+  "value": 0.213198,
+  "route": "computed",
+  "source": "ESM-2 on the same abundance fitness, which our folding energy beats",
+  "section": "decomposition"
+ },
+ "kras_fitness_folding_esm2_p": {
+  "value": 0.014493,
+  "route": "computed",
+  "source": "and the position-level p for that lead",
+  "section": "decomposition"
+ },
+ "kras_fitness_beats_esm2": {
+  "value": 1.0,
+  "route": "computed",
+  "source": "raw-fitness tests where our energy beats ESM-2 significantly, which is the folding one",
+  "section": "decomposition"
+ },
+ "kras_fitness_esm2_ahead": {
+  "value": 6.0,
+  "route": "computed",
+  "source": "and where ESM-2 is ahead of ours, which is every binding test",
+  "section": "decomposition"
+ },
  "kras_fitness_partners_binding": {
   "value": 6.0,
   "route": "computed",
@@ -579,6 +603,12 @@
   "value": 0.437696,
   "route": "computed",
   "source": "and our functional energy's, which is lower",
+  "section": "decomposition"
+ },
+ "kras_partner_correlation": {
+  "value": 0.54777,
+  "route": "computed",
+  "source": "how correlated KRAS's six measured binding energies are with one another",
   "section": "decomposition"
  },
  "kras_calibration_slope": {
@@ -966,7 +996,7 @@
   "section": "biology"
  },
  "pockets_active_significant": {
-  "value": 8.0,
+  "value": 15.0,
   "route": "computed",
   "source": "of those, ranked significantly ahead of the rest of their protein",
   "section": "biology"
@@ -978,7 +1008,7 @@
   "section": "biology"
  },
  "pockets_allosteric_significant": {
-  "value": 3.0,
+  "value": 4.0,
   "route": "computed",
   "source": "of those, significant -- the pre-listed count below is the one to quote",
   "section": "biology"
@@ -990,7 +1020,7 @@
   "section": "biology"
  },
  "pockets_allosteric_prelisted_significant": {
-  "value": 1.0,
+  "value": 2.0,
   "route": "computed",
   "source": "of those pre-listed ones, significant",
   "section": "biology"
@@ -1031,14 +1061,38 @@
   "source": "the smallest p the null can produce here, set by how many patches a protein has",
   "section": "biology"
  },
+ "arm_rank_agreement": {
+  "value": 0.935156,
+  "route": "computed",
+  "source": "how far the two arms agree on which positions are functionally costly",
+  "section": "biology"
+ },
+ "arm_positions": {
+  "value": 13418.0,
+  "route": "computed",
+  "source": "positions that comparison covers",
+  "section": "biology"
+ },
+ "arm_other": {
+  "value": 16.0,
+  "route": "computed",
+  "source": "the rival configuration it was checked against",
+  "section": "biology"
+ },
+ "arm_quarter_agreement": {
+  "value": 0.937845,
+  "route": "computed",
+  "source": "and on which positions fall in the costliest quarter, which is what the classes use",
+  "section": "biology"
+ },
  "pockets_prelisted_significant_bonferroni": {
-  "value": 0.0,
+  "value": 12.0,
   "route": "computed",
   "source": "and the stricter correction, for readers who prefer it",
   "section": "biology"
  },
  "pockets_prelisted_significant_bh": {
-  "value": 0.0,
+  "value": 16.0,
   "route": "computed",
   "source": "of those, significant after Benjamini-Hochberg over the pre-listed family",
   "section": "biology"
@@ -1425,6 +1479,12 @@
   "value": 0.0945,
   "route": "computed",
   "source": "one-sided p for that gap, both scores resampled on the same variants",
+  "section": "chaperone"
+ },
+ "gla_auroc_other_arm": {
+  "value": 0.755722,
+  "route": "computed",
+  "source": "the same ranking under the rival readout configuration, as a check on arm selection",
   "section": "chaperone"
  },
  "gla_gap_over_baseline": {
@@ -1842,13 +1902,13 @@
   "section": "published"
  },
  "claims_total": {
-  "value": 311,
+  "value": 321,
   "route": "computed",
   "source": "numbers the manuscript's registry holds",
   "section": "provenance"
  },
  "claims_computed": {
-  "value": 282,
+  "value": 292,
   "route": "computed",
   "source": "recomputed from stored artefacts on every rebuild",
   "section": "provenance"

@@ -25,8 +25,8 @@ a protein a mutation broke. We predict two: the free energy cost to folding and 
 for a protein with no measurements of its own. The architecture encodes which energy each kind of
 experiment can see — an abundance assay reads the folded fraction alone, an activity assay reads folding
 and function together — so the split is pinned by the measurements rather than fitted freely, and it is
-poorly conditioned without proteins measured both ways — a simulation on energies that are known
-shows the recovery and the collinearity both improving monotonically with how many there are. On held-out KRAS,
+degenerate per variant without proteins measured both ways, and a simulation on energies that are known
+shows recovery and collinearity both improving monotonically with how many there are. On held-out KRAS,
 whose folding and six binding free energies were inferred in kcal/mol under a related thermodynamic
 model, the matching energy tracks
 its own measurement in all seven comparisons, {{kras_significant_of_seven}} significantly when whole
@@ -156,6 +156,16 @@ accuracy, by a small margin separation, and that tally. We chose it for the firs
 are about the first, but a reader who wants the most accurate folding energy should take a different
 arm, and the supplementary table gives all {{cv_configurations}}.
 
+That raises a fair worry, since every result after this section is computed with the arm we chose. It is
+answerable, because the rival arm's weights are cached: rescoring the
+{{arm_positions:,}} positions of the pocket proteins under the {{arm_other}}-protein readout agrees with
+the shipped one at Spearman {{arm_rank_agreement:.3f}} on which positions are functionally costly, and
+puts {{arm_quarter_agreement:.1%}} of them in the same costliest quarter — the quantity the position
+classes and the pocket ranks are both built from. The chaperone list moves as little: AUROC
+{{gla_auroc_functional:.3f}} under the shipped arm and {{gla_auroc_other_arm:.3f}} under the rival. The
+arms differ in how collinear their two energies are, which is what the comparison above is about; they
+do not differ in what they call functionally costly.
+
 The second is that neither arm is accurate in absolute terms. On this metric — the correlation with the
 mean of KRAS's six measured binding energies — a zero-shot ESM-2 log-odds score reaches
 {{identifiability_esm2_binding:.3f}} and AlphaMissense {{identifiability_am_binding:.3f}}, both ahead of
@@ -174,15 +184,23 @@ Everything so far is an argument from data whose true energies nobody knows, whi
 quantity that is *unidentifiable* from one that is merely badly conditioned. A simulation can, because
 there the truth is set by hand. Drawing two energies per variant, pushing them through this model's own
 readout — an abundance assay sees the folded fraction, an activity assay sees folded-and-functional —
-and fitting the split back gives the answer in one curve. With no protein measured both ways the
-energies are still partly recovered, at {{simulation_fold_none:.2f}} and
-{{simulation_func_none:.2f}} Spearman against the truth, so the problem is conditioning rather than a
-degeneracy that no amount of data could break. What paired proteins buy is exactly what the real data
-suggested: with {{simulation_paired_most}} of them the recovery rises to
-{{simulation_fold_most:.2f}} and {{simulation_func_most:.2f}}, and the correlation between the two
-recovered energies — the failure the real data shows as collinearity — falls from
-{{simulation_corr_none:.2f}} to {{simulation_corr_most:.2f}}, monotonically in between. We therefore say
-badly conditioned rather than unidentifiable, and the fix is the same either way.
+and fitting the split back gives a clear curve and one honest limit.
+
+With {{simulation_paired_most}} proteins measured both ways the recovery reaches
+{{simulation_fold_most:.2f}} and {{simulation_func_most:.2f}} Spearman against the truth, and the
+correlation between the two recovered energies — the failure the real data shows as collinearity —
+falls from {{simulation_corr_none:.2f}} with none to {{simulation_corr_most:.2f}}, monotonically in
+between. That is what paired proteins buy, measured against energies that are known rather than
+inferred, and it is the same shape the real data shows.
+
+The limit is at the other end of the curve. With no paired protein the fit is *exact* — the training
+loss reaches zero — because a variant seen only through an activity assay has one observation and two
+unknowns. Every point on that degenerate manifold explains the data equally well, so the
+{{simulation_fold_none:.2f}} and {{simulation_func_none:.2f}} the optimiser lands on is a property of
+where it started, not of the data: changing the initialisation moves them by up to 0.09. The
+simulation therefore shows what paired data buys and does not show that the unpaired problem is merely
+ill-conditioned. Per variant it is exactly degenerate, and we say so rather than the weaker thing we
+first wrote.
 
 The rest of this section is measured on KRAS, which is a locked test protein, and a design
 choice argued from the exam is a design choice argued in the wrong place. The same question can be asked
@@ -227,8 +245,14 @@ all seven, the matching predicted energy correlates better with the measurement 
 (median {{kras_binding_func_energy:.3f}} against {{kras_binding_fold_energy:.3f}}). Resampling whole
 positions rather than individual substitutions — the nineteen substitutions at one position are not
 independent — {{kras_significant_of_seven}} of the seven gaps remain significant, and
-{{kras_significant_bonferroni}} survive a Bonferroni correction over the seven tests, which is the
-number a cautious reader should hold on to (Fig. 2a).
+{{kras_significant_bonferroni}} survive a Bonferroni correction over the seven tests (Fig. 2a). That
+correction is arithmetic within one protein and should be read as such: the seven measurements are six
+partners of one library plus its folding energy, their measured values correlate with one another at a
+median {{kras_partner_correlation:.2f}}, and the number of independent experiments behind them is
+nearer two — one abundance-type readout and one binding-type — than seven. The same standard this paper
+applies to the other decomposition's ten measurements applies here, and with the protein as the unit
+KRAS is n = 1. What the seven buy is not seven validations but a check that the result does not depend
+on which partner is asked.
 
 That caveat is worth removing rather than carrying, and it can be: the same MaveDB release deposits
 the library's *raw* fitness alongside the inferred energies — KRAS's abundancePCA and the six
@@ -240,7 +264,15 @@ shows beyond abundance follows the functional energy. (Scoring the abundance ass
 partner's shared variants would report one number {{kras_fitness_partners_binding}} times, which is the
 pseudo-replication this paper objects to elsewhere.) The matching energy wins
 {{kras_fitness_right_direction}} of the {{kras_fitness_tests}} and wins significantly
-{{kras_fitness_significant}} times, on a median of {{kras_fitness_variants:,}} variants each. The folding energy reaches
+{{kras_fitness_significant}} times, on a median of {{kras_fitness_variants:,}} variants each.
+
+The same table carries ESM-2, as Tables S3 and S4 do, and the pattern there is the one the rest of this
+paper reports: our folding energy beats the free score on the abundance assay
+({{kras_fitness_folding_median:.3f}} against {{kras_fitness_esm2_folding:.3f}},
+p = {{kras_fitness_folding_esm2_p:.3f}}), and ESM-2 is ahead of our functional energy on
+{{kras_fitness_esm2_ahead}} of the {{kras_fitness_partners_binding}} binding assays. Winning seven tests
+here means each energy beats *the other energy*, which is a statement about coherence; on accuracy the
+folding half wins and the functional half does not. The folding energy reaches
 {{kras_fitness_folding_median:.3f}} against measured abundance where the functional energy reaches
 {{kras_fitness_folding_wrong:.3f}}, and the functional energy reaches
 {{kras_fitness_functional_median:.3f}} against the binding residual where the folding energy reaches
@@ -472,20 +504,24 @@ overstates them: controlling the false discovery rate across the pre-listed fami
 {{pockets_prelisted_significant_bh}}, and Bonferroni leaves
 {{pockets_prelisted_significant_bonferroni}}.
 
-A second correction matters more, and it cuts deeper. That test compares a pocket's residues with the
-rest of its protein as though they were that many independent positions, and a pocket is the most
-spatially correlated set of residues one could choose: they touch each other and share a burial regime.
-The null that respects this draws *patches* instead — every compact set of the same size in the same
-protein, a seed residue with its nearest neighbours by alpha-carbon distance, enumerated rather than
-sampled. A random patch sits at percentile {{pockets_spatial_patch_median:.2f}}, near the middle as it
-should. Against that null, {{pockets_spatial_significant}} of the {{pockets_spatial_tested}} pre-listed
-pockets remain significant where the residue-level test called {{pockets_spatial_as_published}}
-significant. The eight active-site pockets that survive are the strongest eight, and the one allosteric
-pocket that survives is MEK1's. We report this as the test to believe and the earlier one as what a
-conventional analysis would have said. One caveat belongs with it: the smallest p this null can return
-is one patch in a protein's length, {{pockets_spatial_best_p:.3f}} here, so it cannot support a
-false-discovery correction over {{pockets_prelisted}} tests and we do not attempt one — the comparison
-to read is pocket against patch, not a corrected tally. A further
+Those tallies are what a conventional analysis gives, and we do not believe them. That test compares a
+pocket's residues with the rest of its protein as though they were that many independent positions, and
+a pocket is the most spatially correlated set of residues one could choose: they touch each other and
+share a burial regime. The null that respects this draws *patches* instead — every compact set of the
+same size in the same protein, a seed residue with its nearest neighbours by alpha-carbon distance,
+enumerated rather than sampled. A random patch sits at percentile
+{{pockets_spatial_patch_median:.2f}}, systematically below the midpoint in every one of the
+{{pockets_spatial_tested}} proteins, which is itself why this is the right null: a compact set of
+residues is more functionally costly than a scattered one before any pocket is considered.
+
+Against that null, {{pockets_spatial_significant}} of the {{pockets_spatial_tested}} pre-listed pockets
+remain significant where the residue-level test called {{pockets_spatial_as_published}} significant. The
+eight active-site pockets that survive are the strongest eight and the one allosteric pocket is MEK1's.
+No correction is applied to this family and none can be: the smallest p the null can return is one patch
+in a protein's length, {{pockets_spatial_best_p:.3f}} here, which no procedure over
+{{pockets_prelisted}} tests would pass. So the two families are reported separately and neither is
+combined with the other — the comparison to read is pocket against patch, uncorrected, and the
+residue-level tallies above stand only as what the usual test would have claimed. A further
 {{pockets_exploratory}} pockets were examined after the fact, two of them significant; including those
 would raise the allosteric tally to {{pockets_allosteric_significant}} of {{pockets_allosteric}}, which
 is why we keep them separate.
@@ -567,8 +603,9 @@ significant; it is not, and the difference between those two readings was seed n
 section needs is only that the four do not help, and that is what the data support.
 
 {{cv_configurations}} readout configurations were compared by leaving one paired
-protein out at a time, {{cv_seeds}} models averaged per fold — on training proteins only, so that the
-locked test set is never used to choose a configuration. The one the model uses does not separate best
+protein out at a time, {{cv_seeds}} models averaged per fold — on training proteins only. That is what
+this exam contributes: it is an assessment the locked test set plays no part in. It is not how the
+configuration was chosen, which was done with KRAS in view, as the section above states. The one the model uses does not separate best
 ({{cv_published_separation:.3f}}): the leading alternative is ahead by
 {{cv_best_alternative_difference:.3f}}, which is not a significant difference
 (p = {{cv_best_alternative_p:.2f}}), and the whole spread between configurations
@@ -694,9 +731,10 @@ the ordering transfers, the absolute scale does not.
 for Swiss-Prot active and binding sites; above 1 is enrichment, below 1 depletion. (b) The same classes
 against ligand, peptide and nucleic-acid contacts from co-crystal structures, which are denser and
 independently derived. (c) Active-site and (d) allosteric pockets of marketed drugs, each ranked within
-its own protein by functional cost, where 0.5 is random. A filled mark survives a false-discovery
-correction across all {{pockets_prelisted}} pockets named before the analysis was run; pockets added
-afterwards are drawn for completeness, never filled and never counted in the panel titles.
+its own protein by functional cost, where 0.5 is random. A filled mark is a pocket that beats its own
+protein's compact patches at p < 0.05, uncorrected, which is the test the text argues for; pockets added
+after the analysis was run are drawn in italics for completeness, never filled and never counted in the
+panel titles.
 
 **Figure 4 · Which variants a pharmacological chaperone rescues.** (a) Ranking α-galactosidase A's
 labelled substitutions by each score, nothing fitted, with 95% bootstrap intervals over whole

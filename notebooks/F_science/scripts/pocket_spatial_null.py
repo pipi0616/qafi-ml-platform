@@ -48,6 +48,8 @@ def alpha_carbons(path: Path) -> pd.DataFrame:
 
 def main() -> None:
     pockets = pd.read_parquet(OUT / "drug_pockets.parquet")
+    if "p_spatial" in pockets and pockets.p.round(6).equals(pockets.p_spatial.round(6)):
+        raise SystemExit("drug_pockets.parquet's p column holds the spatial p; rerun fig_site_map.py first")
     # The pockets are ranked inside their own proteins, which are not the 118 of the site map; the
     # chapter keeps their per-position costs in a separate table and this has to read the same one.
     positions = pd.read_parquet(OUT / "pocket_targets.parquet")
@@ -89,6 +91,8 @@ def main() -> None:
                 "random patch median": float(np.median(drawn)),
                 "patches": int(len(drawn)),
                 "p spatial": float(np.mean(drawn <= observed)),
+                # The residue-level p, read from the column that holds only that. An earlier version
+                # read a column the figure later overwrote, so this number depended on run order.
                 "p as published": float(row.p),
             }
         )

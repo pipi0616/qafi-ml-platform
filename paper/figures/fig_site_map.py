@@ -253,7 +253,7 @@ def panel_pockets(ax, rows: pd.DataFrame, kind: str, note: str, legend: bool, cu
     for i, row in enumerate(group.itertuples()):
         y = ROWS - 1 - i
         prelisted = bool(listed[i])
-        significant = prelisted and row.p <= cut
+        significant = prelisted and float(getattr(row, "p_spatial", float("nan"))) <= cut
         ax.plot([0.5, row.percentile], [y, y], color=style.GRID, linewidth=1.5, zorder=2)
         ax.scatter(
             row.percentile,
@@ -424,8 +424,13 @@ def main() -> None:
     # size in its own protein, not against that protein's other residues taken one at a time.
     spatial = Path("data/sites/pocket_spatial_null.parquet")
     if spatial.exists():
+        # A separate column, never the `p` one. Overwriting `p` here made the artefact mean two
+        # different things depending on which script ran last, and silently turned the registry's
+        # residue-level counts into the patch-null counts.
         against_patches = pd.read_parquet(spatial).set_index("pocket")["p spatial"].to_dict()
-        pockets = pockets.assign(p=pockets.pocket.map(against_patches).fillna(pockets.p))
+        pockets = pockets.assign(p_spatial=pockets.pocket.map(against_patches))
+    else:
+        pockets = pockets.assign(p_spatial=np.nan)
     prelisted = pockets[pockets["listed in advance"]]
     cut = 0.05
     for ax, kind, label, legend in [
@@ -437,7 +442,7 @@ def main() -> None:
             ax,
             pockets,
             kind,
-            f"{label} pockets · {int((group.p <= cut).sum())} of {len(group)} beat"
+            f"{label} pockets · {int((group.p_spatial <= cut).sum())} of {len(group)} beat"
             f"\ntheir protein's own patches",
             legend=legend,
             cut=cut,

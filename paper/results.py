@@ -32,6 +32,7 @@ sys.path.insert(0, "src")
 
 PAIRED = Path("data/mavedb_paired")
 STABILITY = Path("data/stability")
+FABRY = Path("data/fabry")
 SITES = Path("data/sites")
 NOTEBOOKS = Path("notebooks/F_science")
 OUTPUT = Path("paper/results.json")
@@ -577,6 +578,26 @@ def _kras_fitness_claims() -> dict:
     folding = table[table.test.str.startswith("abundance")]
     functional = table[~table.test.str.startswith("abundance")]
     return {
+        "kras_fitness_esm2_folding": (
+            float(table[table.test.str.startswith("abundance")].esm2.iloc[0]),
+            "computed",
+            "ESM-2 on the same abundance fitness, which our folding energy beats",
+        ),
+        "kras_fitness_folding_esm2_p": (
+            float(table[table.test.str.startswith("abundance")].esm2_p.iloc[0]),
+            "computed",
+            "and the position-level p for that lead",
+        ),
+        "kras_fitness_beats_esm2": (
+            int((table.esm2_p < 0.05).sum()),
+            "computed",
+            "raw-fitness tests where our energy beats ESM-2 significantly, which is the folding one",
+        ),
+        "kras_fitness_esm2_ahead": (
+            int((table.esm2 > table.right_energy).sum()),
+            "computed",
+            "and where ESM-2 is ahead of ours, which is every binding test",
+        ),
         "kras_fitness_partners_binding": (
             int((~table.test.str.startswith("abundance")).sum()),
             "computed",
@@ -777,6 +798,17 @@ def decomposition_claims() -> dict:
             float(functional.right_energy.median()),
             "computed",
             "and our functional energy's, which is lower",
+        ),
+        "kras_partner_correlation": (
+            float(
+                pd.DataFrame({c: table[c] for c in table.columns if c.startswith("binding_")})
+                .corr(method="spearman")
+                .where(lambda m: m < 1)
+                .stack()
+                .median()
+            ),
+            "computed",
+            "how correlated KRAS's six measured binding energies are with one another",
         ),
         "kras_calibration_slope": (
             float(
@@ -1228,6 +1260,30 @@ def _spatial_null_claims() -> dict:
     }
 
 
+def _arm_robustness_claims() -> dict:
+    """Whether the downstream results depend on which readout configuration was shipped."""
+    path = SITES / "arm_robustness.parquet"
+    if not path.exists():
+        return {}
+    row = pd.read_parquet(path).iloc[0]
+    out = {
+        "arm_rank_agreement": (
+            float(row.rank_agreement),
+            "computed",
+            "how far the two arms agree on which positions are functionally costly",
+        ),
+        "arm_positions": (int(row.positions), "computed", "positions that comparison covers"),
+        "arm_other": (int(row.arm), "computed", "the rival configuration it was checked against"),
+    }
+    if "quarter_agreement" in row:
+        out["arm_quarter_agreement"] = (
+            float(row.quarter_agreement),
+            "computed",
+            "and on which positions fall in the costliest quarter, which is what the classes use",
+        )
+    return out
+
+
 def biology_claims() -> dict:
     """The position classes against annotation the model never saw: contacts and drugged pockets."""
     biolip_path = SITES / "enrichment_biolip.parquet"
@@ -1290,6 +1346,7 @@ def biology_claims() -> dict:
             "pockets named before the analysis was run",
         ),
         **_spatial_null_claims(),
+        **_arm_robustness_claims(),
         "pockets_prelisted_significant_bonferroni": (
             int(
                 (
@@ -1658,6 +1715,17 @@ def chaperone_claims() -> dict:
             float(against_esm2.p_one_sided),
             "computed",
             "one-sided p for that gap, both scores resampled on the same variants",
+        ),
+        "gla_auroc_other_arm": (
+            float(
+                pd.read_parquet(FABRY / "ranking_16.parquet")
+                .set_index("score")
+                .loc["our functional energy", "auroc"]
+            )
+            if (FABRY / "ranking_16.parquet").exists()
+            else float("nan"),
+            "computed",
+            "the same ranking under the rival readout configuration, as a check on arm selection",
         ),
         "gla_gap_over_baseline": (
             float(_gla_gap(comparison, "rsalor").gap),

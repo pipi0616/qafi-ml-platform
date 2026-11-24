@@ -189,6 +189,8 @@ def kras_fitness() -> None:
                 "positions": "Positions",
                 "right_energy": "Matching energy",
                 "wrong_energy": "The other energy",
+                "esm2": "ESM-2 log-odds",
+                "esm2_p": "p, matching energy vs ESM-2",
                 "p_one_sided": "p",
             }
         ).round(3),

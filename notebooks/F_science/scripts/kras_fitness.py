@@ -78,8 +78,10 @@ def main() -> None:
     scores = scores_from_dump(set(catalogue.urn))
     print(f"\nread {len(scores)} of them from the dump")
 
+    # ESM-2 comes along, because Tables S3 and S4 carry it and a test offered as the cleanest one in
+    # the paper should not be the only one without the free baseline beside it.
     predictions = pd.read_parquet(PREDICTIONS)[
-        ["position", "ref_aa", "alt_aa", "predicted_fold", "predicted_func"]
+        ["position", "ref_aa", "alt_aa", "predicted_fold", "predicted_func", "esm_delta"]
     ]
 
     # The blocks are separate libraries of one protein, so a partner's fitness is their concatenation;
@@ -137,6 +139,10 @@ def main() -> None:
             "positions": alone.position.nunique(),
             "right_energy": float(stats.spearmanr(alone.abundance, alone.predicted_fold).statistic),
             "wrong_energy": float(stats.spearmanr(alone.abundance, alone.predicted_func).statistic),
+            "esm2": float(stats.spearmanr(alone.abundance, alone.esm_delta).statistic),
+            "esm2_p": validation.bootstrap_gap(
+                alone, "abundance", "predicted_fold", "esm_delta", group="position"
+            )["p"],
             "p_one_sided": folding["p"],
         }
     )
@@ -164,6 +170,10 @@ def main() -> None:
                     "positions": both.position.nunique(),
                     "right_energy": float(stats.spearmanr(both[measured_column], both[right]).statistic),
                     "wrong_energy": float(stats.spearmanr(both[measured_column], both[wrong]).statistic),
+                    "esm2": float(stats.spearmanr(both[measured_column], both.esm_delta).statistic),
+                    "esm2_p": validation.bootstrap_gap(
+                        both, measured_column, right, "esm_delta", group="position"
+                    )["p"],
                     "p_one_sided": result["p"],
                 }
             )

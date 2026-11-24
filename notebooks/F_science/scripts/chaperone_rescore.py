@@ -191,11 +191,21 @@ def paired_test(table: pd.DataFrame, better: str, worse: str, by_position: bool 
 
 
 def main() -> None:
+    # A configuration can be named, so that the result can be checked under an arm other than the one
+    # the paper ships. Every downstream result existing for one arm only is a fair thing to ask about.
     comparison = pd.read_parquet(PAIRED / "model_comparison.parquet")
-    model_name = str(comparison.sort_values("proteins").iloc[0].model)
+    model_name = sys.argv[1] if len(sys.argv) > 1 else str(comparison.sort_values("proteins").iloc[0].model)
+    other = model_name != str(comparison.sort_values("proteins").iloc[0].model)
     print(f"scoring with the readout trained on {model_name} paired proteins")
     leakage_check()
     table = scored_variants(model_name)
+    if other:
+        # A robustness run does not overwrite the artefacts the manuscript reads.
+        table.to_parquet(FABRY / f"rescored_{model_name}.parquet", index=False)
+        ranked = ranking(table)
+        ranked.to_parquet(FABRY / f"ranking_{model_name}.parquet", index=False)
+        print(ranked.round(3).to_string(index=False))
+        return
     table.to_parquet(FABRY / "rescored.parquet", index=False)
 
     ranked = ranking(table)
