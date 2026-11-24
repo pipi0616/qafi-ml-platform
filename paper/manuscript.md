@@ -254,8 +254,8 @@ applies to the other decomposition's ten measurements applies here, and with the
 KRAS is n = 1. What the seven buy is not seven validations but a check that the result does not depend
 on which partner is asked.
 
-That caveat is worth removing rather than carrying, and it can be: the same MaveDB release deposits
-the library's *raw* fitness alongside the inferred energies — KRAS's abundancePCA and the six
+Figure 2a cannot shed that caveat, but a second test can stand beside it without one: the same MaveDB
+release deposits the library's *raw* fitness alongside the inferred energies — KRAS's abundancePCA and the six
 bindingPCA assays, in three sequence blocks each. Scored against those, with no inferred quantity
 anywhere in the comparison, the decomposition holds. The experiments support
 {{kras_fitness_tests}} tests, not more: the abundance assay is one experiment and is scored once, and
@@ -328,7 +328,7 @@ excluded and obtained the same rows and, to within run-to-run noise, the same nu
 check on the plumbing rather than an ablation, and we report it as such. The {{crx_relatives_in_training}}
 relatives would matter to a model fitted on the whole table, and this one is not.
 
-### One score answers both questions the same way
+### A single score has one answer, but two numbers leaning apart is not the claim
 
 The claim is not that these energies are more accurate than a good single predictor; it is that a single
 predictor cannot be asked the question at all. Call a predictor's *preference* on a protein how much
@@ -423,7 +423,7 @@ computed on the {{doubles_ceiling_rows:,}} doubles whose components were both me
 predictor is scored on all {{doubles_total:,}}; on the matched subset ours scores
 {{doubles_ours_matched:.3f}}, so the distance to the ceiling is larger than the column suggests.
 
-### The classes match annotations the model was never trained on
+### The functional class matches annotations the model was never trained on
 
 Averaging each position's nineteen substitutions and taking the top quarter of each energy sorts every
 position into structural, functional, both, or tolerant. Against Swiss-Prot's annotated residues — the
@@ -774,14 +774,15 @@ What this work adds is not a more accurate score. On folding stability our model
 specialised architectures it is benchmarked against (Table 1), and on predicting KRAS's binding a
 general pathogenicity predictor does better. What it adds is an output that can be *asked which
 mechanism is broken*, for a protein nobody has measured, and evidence that the answer is right often
-enough to be useful: on the one protein where both energies have been measured, on three more measured
-two ways, against independent structural annotation, and on an approved drug's own response list.
+enough to be useful: on the one protein where both energies have been measured and on that protein's
+raw fitness, on three more measured two ways, against independent structural annotation, and on an
+approved drug's own response list.
 
-The method's boundaries are visible in the same results, and three of them are worth stating plainly.
+The method's boundaries are visible in the same results, and are worth stating plainly.
 
 The absolute scale does not transfer. On a protein outside the training distribution the folding energy
-in kcal/mol loses to predicting zero, so the units are the training set's units and the claims are about
-ordering.
+in kcal/mol loses to the best constant, so the units are the training set's units and the claims are
+about ordering.
 
 The allosteric pockets are the weakest external check, and SHP2 is the wrong test rather than a clean
 failure: SHP099 binds the autoinhibited state and mutations in that tunnel *activate* SHP2, so a model
@@ -825,8 +826,12 @@ escapes this, including the published decompositions we compare against, but it 
 numbers describe performance on a protein whose family the representation has seen, which is the
 realistic case and not the hardest one.
 
-The survey makes the next step concrete rather than aspirational. More proteins will not come from the
-existing corpus — we counted. They will come from experiments of a particular shape: the same variant
+The survey makes the next step concrete rather than aspirational. More *human* proteins will not come
+from the existing corpus — we counted, and the count is of the {{mavedb_human_current}} human sets of the
+{{mavedb_score_sets:,}} in the release. Nothing in the readout requires a human protein, and the
+mega-scale rows that supply its kcal/mol anchor are not human, so a non-human paired library would
+count; none was surveyed here and that is a gap in the survey rather than a claim about the world. The
+proteins that would help will come from experiments of a particular shape: the same variant
 library measured for abundance and for activity, as ddPCA does. A dozen such experiments on unrelated
 proteins would do more for this method than any amount of architecture.
 
