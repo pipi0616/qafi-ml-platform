@@ -435,7 +435,12 @@ benchmark of 20 held-out domains our summed singles reach
 and not the median-per-domain convention of Table 1 — fourth of nine entries, behind SPURS'
 0.59 predicting doubles directly, MutateEverything's 0.54
 and SPURS' 0.52 summed, ahead of ThermoMPNN's
-0.45 (Supplementary Fig. S1a). One caveat belongs with that table: the
+0.45 (Supplementary Fig. S1a). That figure is comparable with the
+published ones because it is scored on the rows they are scored on, and those rows are not all double
+mutants: 2,399 of them (10.9%) carry a synonymous second
+substitution, which the benchmark counts and which is easier to predict. On the
+rows that really are double mutants our summed singles reach 0.474, and that is
+the number to hold if the question is double mutants rather than the leaderboard. One caveat belongs with that table: the
 row usually quoted as the additive ceiling, 0.744 from summing measured singles, is
 computed on the 17,920 doubles whose components were both measured, while every
 predictor is scored on all 22,081; on the matched subset ours scores
@@ -481,8 +486,12 @@ those two features, on the same 103,744 positions and judged against the same
 annotations, are the baseline. On the four classes it gets the functional half and not the structural
 one: its functional class is enriched 3.49-fold against ours at
 6.33, and its structural class is not significantly depleted
-(0.83-fold, p = 0.26) where ours is
-(0.36-fold, p = 0.004).
+(0.83-fold) where ours is (0.36-fold). Those
+p-values come from a within-protein permutation that keeps each protein's class sizes and shuffles
+which positions carry them, rather than from the Fisher test this section has just said not to trust:
+ours is depleted at p = 0.0005 and the baseline's at
+p = 0.19, while both functional classes are enriched at
+p = 0.0005.
 
 That comparison flatters the decomposition, and the reason is in how the classes are built. A position
 is *structural* when the folding axis calls it costly **and the functional axis does not**, so the
@@ -1099,7 +1108,7 @@ Every number in this paper is read from an artefact in the repository, produced 
 `config/sources.toml`, by a single registry that the manuscript is rendered through: the text holds named
 placeholders, rendering fails if a name is missing, and a test fails if the text cites a number the
 registry does not hold. That is weaker than re-deriving every number from raw input on every run, and the
-difference is worth naming. Of the 334 numbers in the registry, 305 are
+difference is worth naming. Of the 341 numbers in the registry, 312 are
 recomputed from stored artefacts whenever the registry is rebuilt, 17 are quoted from
 other papers with the table they come from, and 12 are parsed out of the recorded output
 of a notebook that takes hours to run. Those last 12 are reproducible by re-running that

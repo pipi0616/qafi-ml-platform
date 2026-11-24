@@ -74,6 +74,59 @@ def leave_one_protein_out() -> None:
     print(f"wrote {OUT}/enrichment_robustness.parquet")
 
 
+def permutation_test(draws: int = 2000) -> None:
+    """The enrichment at a unit the paper does not disown, for ours and for the baseline.
+
+    Fisher's exact test treats 103,744 positions as independent and the paper says so two paragraphs
+    before resting a comparison on its p-values. A within-protein permutation keeps each protein's
+    class sizes and shuffles which positions carry them, so the null respects both the clustering and
+    the fact that proteins differ in how much they are annotated.
+
+    Writes data/sites/enrichment_permutation.parquet.
+    """
+    rng = np.random.default_rng(0)
+    annotated = non_metal_sites()
+    marked = set(zip(annotated.uniprot_id, annotated.position, strict=True))
+    ours = pd.read_parquet(OUT / "positions.parquet")
+    trivial = pd.read_parquet(OUT / "trivial_classes_positions.parquet")
+
+    rows = []
+    for label, frame in [("ours", ours), ("burial and language model", trivial)]:
+        frame = frame.assign(
+            annotated=[(u, p) in marked for u, p in zip(frame.uniprot_id, frame.position, strict=True)]
+        )
+        groups = [part for _, part in frame.groupby("uniprot_id", sort=False)]
+        for name in ("functional", "structural"):
+            observed = frame.loc[frame.position_is == name, "annotated"].mean()
+            null = np.empty(draws)
+            for draw in range(draws):
+                shares = [
+                    part.annotated.to_numpy()[rng.permutation(len(part))][
+                        (part.position_is == name).to_numpy()
+                    ]
+                    for part in groups
+                ]
+                kept = np.concatenate([s for s in shares if len(s)])
+                null[draw] = kept.mean()
+            side = (null >= observed).mean() if name == "functional" else (null <= observed).mean()
+            rows.append(
+                {
+                    "classes": label,
+                    "class": name,
+                    "annotated share": float(observed),
+                    "null share": float(null.mean()),
+                    "p": float((side * draws + 1) / (draws + 1)),
+                }
+            )
+            print(
+                f"  {label:26s} {name:11s} observed {observed:.5f} "
+                f"null {null.mean():.5f} p {rows[-1]['p']:.4f}"
+            )
+
+    pd.DataFrame(rows).to_parquet(OUT / "enrichment_permutation.parquet", index=False)
+    print(f"wrote {OUT}/enrichment_permutation.parquet")
+
+
 def main() -> None:
     ours = pd.read_parquet(OUT / "positions.parquet")
     annotated = non_metal_sites()
@@ -98,6 +151,7 @@ def main() -> None:
     # buried position already has a low relative accessibility and a conserved one low log-odds.
     trivial = residues.assign(fake_fold=residues.rsa, fake_func=mean_odds)
     classes = sites.classify(trivial, fold="fake_fold", func="fake_func")
+    classes.to_parquet(OUT / "trivial_classes_positions.parquet", index=False)
     print(f"control built on {len(classes):,} positions of {classes.uniprot_id.nunique()} proteins")
 
     rows = []
@@ -148,6 +202,7 @@ def main() -> None:
     result.to_parquet(OUT / "trivial_classes.parquet", index=False)
     print(f"\nwrote {OUT}/trivial_classes.parquet")
     leave_one_protein_out()
+    permutation_test()
 
 
 if __name__ == "__main__":

@@ -435,7 +435,12 @@ benchmark of 20 held-out domains our summed singles reach
 and not the median-per-domain convention of Table 1 — fourth of nine entries, behind SPURS'
 {{spurs_doubles:.2f}} predicting doubles directly, MutateEverything's {{mutate_everything_doubles:.2f}}
 and SPURS' {{spurs_doubles_additive:.2f}} summed, ahead of ThermoMPNN's
-{{thermompnn_doubles_additive:.2f}} (Supplementary Fig. S1a). One caveat belongs with that table: the
+{{thermompnn_doubles_additive:.2f}} (Supplementary Fig. S1a). That figure is comparable with the
+published ones because it is scored on the rows they are scored on, and those rows are not all double
+mutants: {{doubles_synonymous:,}} of them ({{doubles_synonymous_share:.1%}}) carry a synonymous second
+substitution, which the benchmark counts and which is easier to predict. On the
+rows that really are double mutants our summed singles reach {{doubles_ours_genuine:.3f}}, and that is
+the number to hold if the question is double mutants rather than the leaderboard. One caveat belongs with that table: the
 row usually quoted as the additive ceiling, {{doubles_ceiling:.3f}} from summing measured singles, is
 computed on the {{doubles_ceiling_rows:,}} doubles whose components were both measured, while every
 predictor is scored on all {{doubles_total:,}}; on the matched subset ours scores
@@ -481,8 +486,12 @@ those two features, on the same {{site_map_positions:,}} positions and judged ag
 annotations, are the baseline. On the four classes it gets the functional half and not the structural
 one: its functional class is enriched {{control_trivial_functional:.2f}}-fold against ours at
 {{control_ours_functional:.2f}}, and its structural class is not significantly depleted
-({{control_trivial_structural:.2f}}-fold, p = {{control_trivial_structural_p:.2f}}) where ours is
-({{control_ours_structural:.2f}}-fold, p = {{control_ours_structural_p:.3f}}).
+({{control_trivial_structural:.2f}}-fold) where ours is ({{control_ours_structural:.2f}}-fold). Those
+p-values come from a within-protein permutation that keeps each protein's class sizes and shuffles
+which positions carry them, rather than from the Fisher test this section has just said not to trust:
+ours is depleted at p = {{permuted_ours_structural_p:.4f}} and the baseline's at
+p = {{permuted_trivial_structural_p:.2f}}, while both functional classes are enriched at
+p = {{permuted_ours_functional_p:.4f}}.
 
 That comparison flatters the decomposition, and the reason is in how the classes are built. A position
 is *structural* when the folding axis calls it costly **and the functional axis does not**, so the

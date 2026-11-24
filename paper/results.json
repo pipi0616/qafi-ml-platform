@@ -857,6 +857,30 @@
   "source": "and how much more depleted our structural class is",
   "section": "sites"
  },
+ "permuted_ours_functional_p": {
+  "value": 0.0005,
+  "route": "computed",
+  "source": "functional class, ours: p from a within-protein permutation, not from Fisher",
+  "section": "sites"
+ },
+ "permuted_ours_structural_p": {
+  "value": 0.0005,
+  "route": "computed",
+  "source": "structural class, ours: p from a within-protein permutation, not from Fisher",
+  "section": "sites"
+ },
+ "permuted_trivial_functional_p": {
+  "value": 0.0005,
+  "route": "computed",
+  "source": "functional class, burial and language model: p from a within-protein permutation, not from Fisher",
+  "section": "sites"
+ },
+ "permuted_trivial_structural_p": {
+  "value": 0.190905,
+  "route": "computed",
+  "source": "structural class, burial and language model: p from a within-protein permutation, not from Fisher",
+  "section": "sites"
+ },
  "control_trivial_structural_p": {
   "value": 0.261836,
   "route": "computed",
@@ -1245,6 +1269,24 @@
   "value": 0.743721,
   "route": "computed",
   "source": "summing the measured singles, on the rows that have them",
+  "section": "stability"
+ },
+ "doubles_synonymous": {
+  "value": 2399.0,
+  "route": "computed",
+  "source": "benchmark rows whose second component is a synonymous substitution",
+  "section": "stability"
+ },
+ "doubles_synonymous_share": {
+  "value": 0.108645,
+  "route": "computed",
+  "source": "what fraction of the benchmark that is",
+  "section": "stability"
+ },
+ "doubles_ours_genuine": {
+  "value": 0.474076,
+  "route": "computed",
+  "source": "our summed singles on the rows that really are double mutants",
   "section": "stability"
  },
  "doubles_ours_matched": {
@@ -1980,13 +2022,13 @@
   "section": "published"
  },
  "claims_total": {
-  "value": 334,
+  "value": 341,
   "route": "computed",
   "source": "numbers the manuscript's registry holds",
   "section": "provenance"
  },
  "claims_computed": {
-  "value": 305,
+  "value": 312,
   "route": "computed",
   "source": "recomputed from stored artefacts on every rebuild",
   "section": "provenance"

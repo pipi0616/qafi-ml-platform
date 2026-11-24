@@ -1128,6 +1128,26 @@ def _trivial_class_claims() -> dict:
         "computed",
         "and how much more depleted our structural class is",
     )
+    permutation = SITES / "enrichment_permutation.parquet"
+    if permutation.exists():
+        permuted = pd.read_parquet(permutation).set_index(["classes", "class"])
+        for label, source in [("ours", "ours"), ("trivial", "burial and language model")]:
+            for cls in ("functional", "structural"):
+                out[f"permuted_{label}_{cls}_p"] = (
+                    float(permuted.loc[(source, cls), "p"]),
+                    "computed",
+                    f"{cls} class, {source}: p from a within-protein permutation, not from Fisher",
+                )
+    permutation = SITES / "enrichment_permutation.parquet"
+    if permutation.exists():
+        permuted = pd.read_parquet(permutation).set_index(["classes", "class"])
+        for label, source in [("ours", "ours"), ("trivial", "burial and language model")]:
+            for cls in ("functional", "structural"):
+                out[f"permuted_{label}_{cls}_p"] = (
+                    float(permuted.loc[(source, cls), "p"]),
+                    "computed",
+                    f"{cls} class, {source}: p from a within-protein permutation, not from Fisher",
+                )
     out["control_trivial_structural_p"] = (
         float(table.loc[("burial and language model", "structural"), "p depleted"]),
         "computed",
@@ -1517,6 +1537,26 @@ def stability_claims() -> dict:
             spearman(both_measured.ddg, both_measured.measured_additive),
             "computed",
             "summing the measured singles, on the rows that have them",
+        ),
+        # About a ninth of the benchmark's "doubles" carry a synonymous component, which the benchmark
+        # counts and which are easier to predict. The comparable figure is the one on all rows, since
+        # that is what the published entries are scored on; the figure on genuine doubles is lower and
+        # is the one a reader should hold if they care about double mutants rather than about the
+        # leaderboard.
+        "doubles_synonymous": (
+            int(doubles.synonymous.sum()),
+            "computed",
+            "benchmark rows whose second component is a synonymous substitution",
+        ),
+        "doubles_synonymous_share": (
+            float(doubles.synonymous.mean()),
+            "computed",
+            "what fraction of the benchmark that is",
+        ),
+        "doubles_ours_genuine": (
+            spearman(doubles[~doubles.synonymous].ddg, doubles[~doubles.synonymous].ours_additive),
+            "computed",
+            "our summed singles on the rows that really are double mutants",
         ),
         "doubles_ours_matched": (
             spearman(both_measured.ddg, both_measured.ours_additive),
