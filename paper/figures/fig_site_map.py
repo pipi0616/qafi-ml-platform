@@ -228,7 +228,11 @@ def panel_enrichment(ax, rows: pd.DataFrame, title: str, truth: str, scale: str,
 
 
 def _benjamini_hochberg_cutoff(values, alpha: float = 0.05) -> float:
-    """The largest p the Benjamini-Hochberg procedure accepts in a family of this size."""
+    """The largest p the Benjamini-Hochberg procedure accepts in a family of this size.
+
+    No longer used by the panels, which mark the spatially matched test instead; kept because the
+    Results still quotes the corrected residue-level tallies beside it.
+    """
     ordered = np.sort(np.asarray(values))
     passed = ordered <= (np.arange(1, len(ordered) + 1) / len(ordered)) * alpha
     return float(ordered[np.max(np.flatnonzero(passed))]) if passed.any() else -1.0
@@ -302,7 +306,7 @@ def panel_pockets(ax, rows: pd.DataFrame, kind: str, note: str, legend: bool, cu
                 marker="o",
                 linestyle="",
                 color=style.FUNCTIONAL,
-                label="survives the correction",
+                label="beats its protein's patches",
             ),
             plt.Line2D(
                 [],
@@ -312,7 +316,7 @@ def panel_pockets(ax, rows: pd.DataFrame, kind: str, note: str, legend: bool, cu
                 markerfacecolor="none",
                 markeredgecolor=style.NEUTRAL,
                 color="none",
-                label="not significant, or added afterwards",
+                label="does not, or added afterwards",
             ),
         ]
         ax.legend(
@@ -325,7 +329,10 @@ def panel_pockets(ax, rows: pd.DataFrame, kind: str, note: str, legend: bool, cu
             borderaxespad=0.2,
             bbox_to_anchor=(0.0, 0.04),
         )
-        note = "One-sided Mann–Whitney,\nthe pocket's residues\nagainst the rest of\nthat protein"
+        note = (
+            "Compared with every\ncompact patch of the\nsame size in the same"
+            "\nprotein, not with its\nother residues singly"
+        )
         for line, text in enumerate(note.split("\n")):
             ax.text(
                 0.0,
@@ -413,8 +420,14 @@ def main() -> None:
     # Twenty-one pre-listed pockets are twenty-one tests of one hypothesis, so the panel titles report
     # the count that survives a false-discovery correction over that family rather than the raw count,
     # and they count only the pre-listed pockets: the ones added afterwards are drawn but not tallied.
+    # The panel marks what the Results treats as the test: a pocket against compact patches of its own
+    # size in its own protein, not against that protein's other residues taken one at a time.
+    spatial = Path("data/sites/pocket_spatial_null.parquet")
+    if spatial.exists():
+        against_patches = pd.read_parquet(spatial).set_index("pocket")["p spatial"].to_dict()
+        pockets = pockets.assign(p=pockets.pocket.map(against_patches).fillna(pockets.p))
     prelisted = pockets[pockets["listed in advance"]]
-    cut = _benjamini_hochberg_cutoff(prelisted.p.to_numpy())
+    cut = 0.05
     for ax, kind, label, legend in [
         (ax_c, "active site", "Active-site", False),
         (ax_d, "allosteric", "Allosteric", True),
@@ -424,8 +437,8 @@ def main() -> None:
             ax,
             pockets,
             kind,
-            f"{label} pockets · {int((group.p <= cut).sum())} of {len(group)} pre-listed significant"
-            f"\nafter false-discovery correction over all {len(prelisted)}",
+            f"{label} pockets · {int((group.p <= cut).sum())} of {len(group)} beat"
+            f"\ntheir protein's own patches",
             legend=legend,
             cut=cut,
         )

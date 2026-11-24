@@ -163,6 +163,7 @@ def competitor() -> None:
                 "our_func": "Our functional",
                 "their_fold": "Their folding",
                 "their_dark": "Their second term",
+                "their_total": "Their combined prediction",
                 "esm2": "ESM-2",
             }
         ).round(3),
@@ -193,6 +194,60 @@ def kras_fitness() -> None:
         ).round(3),
         "The abundancePCA and bindingPCA fitness of the same library, three sequence blocks each, "
         "scaled per block and averaged. Whole positions are resampled, as elsewhere.",
+    )
+
+
+def pocket_spatial_null() -> None:
+    """Each pre-listed pocket against compact patches of its own size in its own protein."""
+    path = Path("data/sites/pocket_spatial_null.parquet")
+    if not path.exists():
+        print("spatial null not on disk; skipped")
+        return
+    frame = pd.read_parquet(path)
+    frame = frame[frame["listed in advance"]].drop(columns=["listed in advance"])
+    write(
+        "s8_pocket_spatial_null",
+        "Table S8 · Drug pockets against a spatially matched null",
+        frame.rename(
+            columns={
+                "pocket": "Pocket",
+                "kind": "Kind",
+                "residues": "Residues",
+                "observed percentile": "Pocket percentile",
+                "random patch median": "Median patch percentile",
+                "patches": "Patches compared",
+                "p spatial": "p, against patches",
+                "p as published": "p, residue-level test",
+            }
+        ).round(3),
+        "Zero is the functionally costliest end of a protein's own ranking. Every residue of the "
+        "protein seeds one patch, so the null is enumerated rather than sampled and the smallest p it "
+        "can return is one patch in the protein's length.",
+    )
+
+
+def identifiability_simulation() -> None:
+    """Recovery of energies that are known, which is what the real data cannot measure."""
+    path = Path("data/mavedb_paired/identifiability_simulation.parquet")
+    if not path.exists():
+        print("simulation not on disk; skipped")
+        return
+    frame = pd.read_parquet(path).groupby("paired proteins").mean(numeric_only=True)
+    frame = frame.drop(columns=["seed"]).reset_index()
+    write(
+        "s9_identifiability_simulation",
+        "Table S9 · Recovering two energies that are known, by how many proteins are measured both ways",
+        frame.rename(
+            columns={
+                "paired proteins": "Proteins measured both ways",
+                "folding recovered": "Folding energy recovered",
+                "functional recovered": "Functional energy recovered",
+                "the two recovered energies' correlation": "Correlation between the two",
+            }
+        ).round(3),
+        "Sixty proteins of four hundred variants each, two energies drawn per variant and read out "
+        "through the model's own folded and folded-and-functional functions, three seeds averaged. "
+        "Recovery is Spearman against the energies that generated the data.",
     )
 
 
@@ -235,6 +290,8 @@ def main() -> None:
     held_out()
     competitor()
     kras_fitness()
+    pocket_spatial_null()
+    identifiability_simulation()
     soft_numbers()
     print(f"wrote the tables to {TABLES}")
 

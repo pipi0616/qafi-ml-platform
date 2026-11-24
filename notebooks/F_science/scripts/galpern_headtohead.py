@@ -55,9 +55,15 @@ def their_energies() -> pd.DataFrame:
         usecols=["uniprot", "position", "wt_aa", "mut_aa", "de_fold", "de_dark"],
     )
     # Ours are positive = favourable; theirs are positive = costly.
-    return table.assign(their_fold=-table.de_fold, their_dark=-table.de_dark).drop(
-        columns=["de_fold", "de_dark"]
-    )
+    # Their second term is a residual of an evolutionary score after a physical folding term is taken
+    # out, and is not meant to be read alone -- it correlates negatively with measured folding. Their
+    # *combined* prediction is the fair thing to put beside our functional energy on an activity assay,
+    # since an activity assay sees folding and function together, so it is carried too.
+    return table.assign(
+        their_fold=-table.de_fold,
+        their_dark=-table.de_dark,
+        their_total=-(table.de_fold + table.de_dark),
+    ).drop(columns=["de_fold", "de_dark"])
 
 
 def check_on_kras(theirs: pd.DataFrame, models) -> pd.DataFrame:
@@ -89,6 +95,7 @@ def check_on_kras(theirs: pd.DataFrame, models) -> pd.DataFrame:
                 "our_func": rho(g.measured, g.predicted_func),
                 "their_fold": rho(g.measured, g.their_fold),
                 "their_dark": rho(g.measured, g.their_dark),
+                "their_total": rho(g.measured, g.their_total),
                 "esm2": rho(g.measured, g.esm_delta),
             }
         )
@@ -148,6 +155,7 @@ def main() -> None:
                     "our_func": rho(g.label, g.predicted_func),
                     "their_fold": rho(g.label, g.their_fold),
                     "their_dark": rho(g.label, g.their_dark),
+                    "their_total": rho(g.label, g.their_total),
                     "esm2": rho(g.label, g.esm_delta),
                 }
             )
@@ -171,6 +179,11 @@ def main() -> None:
         f"  our functional energy {activity.our_func.median():.3f} vs their dark energy "
         f"{activity.their_dark.median():.3f} (median over {len(activity)} assays; "
         f"we win {int((activity.our_func > activity.their_dark).sum())} of {len(activity)})"
+    )
+    print(
+        f"  against their combined prediction instead: ours {activity.our_func.median():.3f} vs "
+        f"{activity.their_total.median():.3f} (we win "
+        f"{int((activity.our_func > activity.their_total).sum())} of {len(activity)})"
     )
 
     table.insert(0, "model", which)

@@ -120,6 +120,27 @@ def main() -> None:
         .reset_index()
     )
     rows = []
+
+    # The abundance assay is one experiment, so it is one test. Running it once per partner -- on that
+    # partner's shared variants -- would report the same number six times on overlapping subsets, which
+    # is the pseudo-replication this paper objects to when the other decomposition's measurements are
+    # counted. It is scored once, on every variant it shares with the predictions.
+    alone = abundance.merge(predictions, on=["position", "ref_aa", "alt_aa"]).dropna()
+    folding = validation.bootstrap_gap(
+        alone, "abundance", "predicted_fold", "predicted_func", group="position"
+    )
+    rows.append(
+        {
+            "partner": "abundancePCA (one assay)",
+            "test": "abundance ~ folding energy",
+            "variants": len(alone),
+            "positions": alone.position.nunique(),
+            "right_energy": float(stats.spearmanr(alone.abundance, alone.predicted_fold).statistic),
+            "wrong_energy": float(stats.spearmanr(alone.abundance, alone.predicted_func).statistic),
+            "p_one_sided": folding["p"],
+        }
+    )
+
     for partner, group in fitness[fitness.reads == "binding"].groupby("partner"):
         binding = group.groupby(["position", "ref_aa", "alt_aa"]).unit.mean().rename("binding").reset_index()
         both = (
@@ -132,7 +153,6 @@ def main() -> None:
             continue
         both["function"] = sites.beyond_abundance(both.abundance, both.binding)
         for what, measured_column, right, wrong in [
-            ("abundance ~ folding energy", "abundance", "predicted_fold", "predicted_func"),
             ("binding beyond abundance ~ functional energy", "function", "predicted_func", "predicted_fold"),
         ]:
             result = validation.bootstrap_gap(both, measured_column, right, wrong, group="position")

@@ -174,6 +174,30 @@ def shared_both_ways(minimum: int = 500, side: str | None = "train") -> pd.DataF
     return table[table.variants >= minimum]
 
 
+def _survey_count_claims() -> dict:
+    """The threshold's count by the survey's own route, and how it moves with the threshold."""
+    counts = PAIRED / "survey_counts.parquet"
+    sweep = PAIRED / "threshold_sweep.parquet"
+    if not counts.exists() or not sweep.exists():
+        return {}
+    table = pd.read_parquet(counts)
+    moves = pd.read_parquet(sweep).set_index("threshold").proteins
+    return {
+        "survey_paired_both_ways": (
+            int(table["clears the threshold"].sum()),
+            "computed",
+            "proteins clearing the threshold counted from the survey's own variant tables",
+        ),
+        "survey_curated": (len(table), "computed", "curated proteins with both readouts in that table"),
+        "threshold_at_200": (
+            int(moves.loc[200]),
+            "computed",
+            "how many proteins a 200-variant rule would admit",
+        ),
+        "threshold_at_1000": (int(moves.loc[1000]), "computed", "and a 1,000-variant rule"),
+    }
+
+
 def dataset_claims() -> dict:
     sets = pd.read_parquet(PAIRED / "score_sets.parquet")
     candidates = pd.read_parquet(PAIRED / "candidates.parquet")
@@ -234,6 +258,7 @@ def dataset_claims() -> dict:
             "computed",
             "locked test proteins the clustering covers",
         ),
+        **_survey_count_claims(),
         "paired_both_ways": (
             len(shared_both_ways(side=None)),
             "computed",
@@ -552,6 +577,11 @@ def _kras_fitness_claims() -> dict:
     folding = table[table.test.str.startswith("abundance")]
     functional = table[~table.test.str.startswith("abundance")]
     return {
+        "kras_fitness_partners_binding": (
+            int((~table.test.str.startswith("abundance")).sum()),
+            "computed",
+            "binding assays of this library, each a separate experiment and so a separate test",
+        ),
         "kras_fitness_partners": (
             int(table.partner.nunique()) - 0,
             "computed",
@@ -991,6 +1021,21 @@ def _trivial_pair_claims() -> dict:
             "tests of the held-out paired-protein exam the trivial pair passes",
         ),
         "trivial_pair_tests": (len(tests), "computed", "tests in that exam"),
+        "trivial_pair_folding_passes": (
+            int((folding.p_one_sided < 0.05).sum()),
+            "computed",
+            "folding-axis tests the untrained pair passes, which is where it fails",
+        ),
+        "trivial_pair_functional_passes": (
+            int((tests[~tests.test.str.startswith("abundance")].p_one_sided < 0.05).sum()),
+            "computed",
+            "functional-axis tests it passes, which is all of them",
+        ),
+        "trivial_pair_functional_median": (
+            float(tests[~tests.test.str.startswith("abundance")].right_feature.median()),
+            "computed",
+            "the untrained entropy against the activity residual, median over the held-out proteins",
+        ),
         "trivial_pair_folding_median": (
             float(folding.right_feature.median()),
             "computed",
@@ -1147,6 +1192,42 @@ def _benjamini_hochberg(values, alpha: float = 0.05) -> int:
     return int(np.max(np.flatnonzero(passed)) + 1) if passed.any() else 0
 
 
+def _spatial_null_claims() -> dict:
+    """The pockets again, against a null that knows their residues are neighbours."""
+    path = SITES / "pocket_spatial_null.parquet"
+    if not path.exists():
+        return {}
+    table = pd.read_parquet(path)
+    listed = table[table["listed in advance"]]
+    return {
+        "pockets_spatial_tested": (
+            len(listed),
+            "computed",
+            "pre-listed pockets whose protein has a structure, so a spatial null can be built",
+        ),
+        "pockets_spatial_significant": (
+            int((listed["p spatial"] < 0.05).sum()),
+            "computed",
+            "of those, significant against compact patches of the same size in the same protein",
+        ),
+        "pockets_spatial_as_published": (
+            int((listed["p as published"] < 0.05).sum()),
+            "computed",
+            "and how many the published residue-level test calls significant, for comparison",
+        ),
+        "pockets_spatial_patch_median": (
+            float(listed["random patch median"].median()),
+            "computed",
+            "where a random compact patch sits in its protein's ranking, which is near the middle",
+        ),
+        "pockets_spatial_best_p": (
+            float(listed["p spatial"].min()),
+            "computed",
+            "the smallest p the null can produce here, set by how many patches a protein has",
+        ),
+    }
+
+
 def biology_claims() -> dict:
     """The position classes against annotation the model never saw: contacts and drugged pockets."""
     biolip_path = SITES / "enrichment_biolip.parquet"
@@ -1208,6 +1289,7 @@ def biology_claims() -> dict:
             "computed",
             "pockets named before the analysis was run",
         ),
+        **_spatial_null_claims(),
         "pockets_prelisted_significant_bonferroni": (
             int(
                 (
@@ -1639,6 +1721,48 @@ def chaperone_claims() -> dict:
     }
 
 
+def _simulation_claims() -> dict:
+    """Recovery of energies that are known, as a function of how many proteins are measured both ways."""
+    path = PAIRED / "identifiability_simulation.parquet"
+    if not path.exists():
+        return {}
+    table = pd.read_parquet(path).groupby("paired proteins").mean(numeric_only=True)
+    least, most = table.index.min(), table.index.max()
+    return {
+        "simulation_paired_most": (int(most), "computed", "paired proteins in the best-supplied arm"),
+        "simulation_fold_none": (
+            float(table.loc[least, "folding recovered"]),
+            "computed",
+            "how well the folding energy is recovered with no paired protein at all",
+        ),
+        "simulation_fold_most": (
+            float(table.loc[most, "folding recovered"]),
+            "computed",
+            "and with the most paired proteins",
+        ),
+        "simulation_func_none": (
+            float(table.loc[least, "functional recovered"]),
+            "computed",
+            "the functional energy with none",
+        ),
+        "simulation_func_most": (
+            float(table.loc[most, "functional recovered"]),
+            "computed",
+            "and with the most",
+        ),
+        "simulation_corr_none": (
+            float(table.loc[least, "the two recovered energies' correlation"]),
+            "computed",
+            "how collinear the recovered energies are with none, which is the failure mode",
+        ),
+        "simulation_corr_most": (
+            float(table.loc[most, "the two recovered energies' correlation"]),
+            "computed",
+            "and with the most, falling monotonically in between",
+        ),
+    }
+
+
 def identifiability_claims() -> dict:
     """Why the readout is fitted on paired proteins, measured on held-out KRAS."""
     path = PAIRED / "identifiability.parquet"
@@ -1698,6 +1822,7 @@ def identifiability_claims() -> dict:
         ),
         # The whole KRAS exam for every arm, so that a reader can see what choosing this configuration
         # with KRAS in view actually bought, rather than only the kept arm's score.
+        **_simulation_claims(),
         "identifiability_paired_significant": (
             int(table.loc["paired proteins only", "significant of seven"]),
             "computed",
@@ -1770,6 +1895,19 @@ def competitor_claims() -> dict:
         # The comparison table has always carried an ESM-2 column and the prose quoted only the two
         # decompositions. A reader looking at Supplementary Fig. S2 sees this immediately, so the text
         # has to say it.
+        # Their second term is a residual and is not meant to be read alone. Their combined prediction
+        # is what an activity assay should be compared against, since such an assay sees folding and
+        # function together, and against that the result is even rather than one-sided.
+        "galpern_total_functional": (
+            float(activity.their_total.median()),
+            "computed",
+            "their combined prediction on the same activity and binding measurements, median",
+        ),
+        "galpern_total_wins": (
+            int((activity.our_func > activity.their_total).sum()),
+            "computed",
+            "of those measurements, how many our functional energy is closer on",
+        ),
         "galpern_esm2_functional": (
             float(activity.esm2.median()),
             "computed",

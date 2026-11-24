@@ -65,6 +65,30 @@
   "source": "locked test proteins the clustering covers",
   "section": "dataset"
  },
+ "survey_paired_both_ways": {
+  "value": 16.0,
+  "route": "computed",
+  "source": "proteins clearing the threshold counted from the survey's own variant tables",
+  "section": "dataset"
+ },
+ "survey_curated": {
+  "value": 19.0,
+  "route": "computed",
+  "source": "curated proteins with both readouts in that table",
+  "section": "dataset"
+ },
+ "threshold_at_200": {
+  "value": 17.0,
+  "route": "computed",
+  "source": "how many proteins a 200-variant rule would admit",
+  "section": "dataset"
+ },
+ "threshold_at_1000": {
+  "value": 13.0,
+  "route": "computed",
+  "source": "and a 1,000-variant rule",
+  "section": "dataset"
+ },
  "paired_both_ways": {
   "value": 16.0,
   "route": "computed",
@@ -383,38 +407,44 @@
   "source": "and the high end, so its near-zero value on KRAS is a coincidence of that protein",
   "section": "decomposition"
  },
- "kras_fitness_partners": {
+ "kras_fitness_partners_binding": {
   "value": 6.0,
+  "route": "computed",
+  "source": "binding assays of this library, each a separate experiment and so a separate test",
+  "section": "decomposition"
+ },
+ "kras_fitness_partners": {
+  "value": 7.0,
   "route": "computed",
   "source": "KRAS binding partners whose raw fitness is deposited alongside the inferred energies",
   "section": "decomposition"
  },
  "kras_fitness_tests": {
-  "value": 12.0,
+  "value": 7.0,
   "route": "computed",
   "source": "tests that raw fitness supports, two per partner",
   "section": "decomposition"
  },
  "kras_fitness_right_direction": {
-  "value": 12.0,
+  "value": 7.0,
   "route": "computed",
   "source": "of those, how many the matching energy wins",
   "section": "decomposition"
  },
  "kras_fitness_significant": {
-  "value": 11.0,
+  "value": 6.0,
   "route": "computed",
   "source": "and how many it wins significantly, resampling whole positions",
   "section": "decomposition"
  },
  "kras_fitness_folding_median": {
-  "value": 0.309544,
+  "value": 0.303761,
   "route": "computed",
   "source": "the folding energy against measured abundance fitness, median over partners",
   "section": "decomposition"
  },
  "kras_fitness_folding_wrong": {
-  "value": 0.095217,
+  "value": 0.087748,
   "route": "computed",
   "source": "and the functional energy on the same rows, which is where it should not win",
   "section": "decomposition"
@@ -432,7 +462,7 @@
   "section": "decomposition"
  },
  "kras_fitness_variants": {
-  "value": 2638.0,
+  "value": 2821.0,
   "route": "computed",
   "source": "variants each partner's test runs on, median",
   "section": "decomposition"
@@ -465,6 +495,24 @@
   "value": 6.0,
   "route": "computed",
   "source": "tests in that exam",
+  "section": "decomposition"
+ },
+ "trivial_pair_folding_passes": {
+  "value": 1.0,
+  "route": "computed",
+  "source": "folding-axis tests the untrained pair passes, which is where it fails",
+  "section": "decomposition"
+ },
+ "trivial_pair_functional_passes": {
+  "value": 3.0,
+  "route": "computed",
+  "source": "functional-axis tests it passes, which is all of them",
+  "section": "decomposition"
+ },
+ "trivial_pair_functional_median": {
+  "value": 0.413496,
+  "route": "computed",
+  "source": "the untrained entropy against the activity residual, median over the held-out proteins",
   "section": "decomposition"
  },
  "trivial_pair_folding_median": {
@@ -918,7 +966,7 @@
   "section": "biology"
  },
  "pockets_active_significant": {
-  "value": 15.0,
+  "value": 8.0,
   "route": "computed",
   "source": "of those, ranked significantly ahead of the rest of their protein",
   "section": "biology"
@@ -930,7 +978,7 @@
   "section": "biology"
  },
  "pockets_allosteric_significant": {
-  "value": 4.0,
+  "value": 3.0,
   "route": "computed",
   "source": "of those, significant -- the pre-listed count below is the one to quote",
   "section": "biology"
@@ -942,7 +990,7 @@
   "section": "biology"
  },
  "pockets_allosteric_prelisted_significant": {
-  "value": 2.0,
+  "value": 1.0,
   "route": "computed",
   "source": "of those pre-listed ones, significant",
   "section": "biology"
@@ -953,14 +1001,44 @@
   "source": "pockets named before the analysis was run",
   "section": "biology"
  },
+ "pockets_spatial_tested": {
+  "value": 21.0,
+  "route": "computed",
+  "source": "pre-listed pockets whose protein has a structure, so a spatial null can be built",
+  "section": "biology"
+ },
+ "pockets_spatial_significant": {
+  "value": 9.0,
+  "route": "computed",
+  "source": "of those, significant against compact patches of the same size in the same protein",
+  "section": "biology"
+ },
+ "pockets_spatial_as_published": {
+  "value": 17.0,
+  "route": "computed",
+  "source": "and how many the published residue-level test calls significant, for comparison",
+  "section": "biology"
+ },
+ "pockets_spatial_patch_median": {
+  "value": 0.464724,
+  "route": "computed",
+  "source": "where a random compact patch sits in its protein's ranking, which is near the middle",
+  "section": "biology"
+ },
+ "pockets_spatial_best_p": {
+  "value": 0.004931,
+  "route": "computed",
+  "source": "the smallest p the null can produce here, set by how many patches a protein has",
+  "section": "biology"
+ },
  "pockets_prelisted_significant_bonferroni": {
-  "value": 12.0,
+  "value": 0.0,
   "route": "computed",
   "source": "and the stricter correction, for readers who prefer it",
   "section": "biology"
  },
  "pockets_prelisted_significant_bh": {
-  "value": 16.0,
+  "value": 0.0,
   "route": "computed",
   "source": "of those, significant after Benjamini-Hochberg over the pre-listed family",
   "section": "biology"
@@ -1469,6 +1547,48 @@
   "source": "what a readout trained on every protein reaches there instead",
   "section": "identifiability"
  },
+ "simulation_paired_most": {
+  "value": 30.0,
+  "route": "computed",
+  "source": "paired proteins in the best-supplied arm",
+  "section": "identifiability"
+ },
+ "simulation_fold_none": {
+  "value": 0.700517,
+  "route": "computed",
+  "source": "how well the folding energy is recovered with no paired protein at all",
+  "section": "identifiability"
+ },
+ "simulation_fold_most": {
+  "value": 0.851712,
+  "route": "computed",
+  "source": "and with the most paired proteins",
+  "section": "identifiability"
+ },
+ "simulation_func_none": {
+  "value": 0.556484,
+  "route": "computed",
+  "source": "the functional energy with none",
+  "section": "identifiability"
+ },
+ "simulation_func_most": {
+  "value": 0.713721,
+  "route": "computed",
+  "source": "and with the most",
+  "section": "identifiability"
+ },
+ "simulation_corr_none": {
+  "value": 0.557374,
+  "route": "computed",
+  "source": "how collinear the recovered energies are with none, which is the failure mode",
+  "section": "identifiability"
+ },
+ "simulation_corr_most": {
+  "value": 0.175931,
+  "route": "computed",
+  "source": "and with the most, falling monotonically in between",
+  "section": "identifiability"
+ },
  "identifiability_paired_significant": {
   "value": 6.0,
   "route": "computed",
@@ -1536,9 +1656,21 @@
   "section": "competitor"
  },
  "galpern_functional_ours": {
-  "value": 0.350033,
+  "value": 0.349146,
   "route": "computed",
   "source": "our functional energy against activity and binding measurements, median",
+  "section": "competitor"
+ },
+ "galpern_total_functional": {
+  "value": 0.330905,
+  "route": "computed",
+  "source": "their combined prediction on the same activity and binding measurements, median",
+  "section": "competitor"
+ },
+ "galpern_total_wins": {
+  "value": 5.0,
+  "route": "computed",
+  "source": "of those measurements, how many our functional energy is closer on",
   "section": "competitor"
  },
  "galpern_esm2_functional": {
@@ -1548,7 +1680,7 @@
   "section": "competitor"
  },
  "galpern_esm2_ahead": {
-  "value": 8.0,
+  "value": 9.0,
   "route": "computed",
   "source": "of those measurements, how many ESM-2 ranks better than our functional energy does",
   "section": "competitor"
@@ -1710,13 +1842,13 @@
   "section": "published"
  },
  "claims_total": {
-  "value": 289,
+  "value": 311,
   "route": "computed",
   "source": "numbers the manuscript's registry holds",
   "section": "provenance"
  },
  "claims_computed": {
-  "value": 260,
+  "value": 282,
   "route": "computed",
   "source": "recomputed from stored artefacts on every rebuild",
   "section": "provenance"

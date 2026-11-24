@@ -56,9 +56,9 @@ def funnel_counts() -> list[tuple[str, int]]:
         ("human, current, protein-coding", len(sets)),
         ("proteins with both readouts", candidates.uniprot_id.nunique()),
         ("after curating on what was measured", len(curated)),
-        (f"≥{MIN_SHARED} variants under both, anywhere", everywhere),
-        (f"≥{MIN_SHARED} and on the training side", folds.protein.nunique()),
-        ("used by the model here", len(results.published_paired())),
+        (f"≥{MIN_SHARED} variants under both, anywhere *", everywhere),
+        (f"≥{MIN_SHARED} and on the training side *", folds.protein.nunique()),
+        ("used by the model here *", len(results.published_paired())),
     ]
 
 
@@ -77,7 +77,11 @@ def panel_funnel(ax) -> None:
     ax.set_yticklabels([label for label, _ in steps])
     ax.set_xscale("log")
     ax.set_xlim(5, 9000)
-    ax.set_xlabel("count (log scale)")
+    ax.set_xlabel(
+        "count (log scale)\n"
+        "* counted from the model's label tables, not from the survey: the step is not a filter.\n"
+        "It drops four proteins the survey sees and adds PTEN, whose activity assay the survey cannot."
+    )
     ax.set_title("What a survey of the public corpus leaves", loc="left")
     style.frame(ax)
 

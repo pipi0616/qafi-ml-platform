@@ -34,6 +34,9 @@ def rows() -> pd.DataFrame:
         axis=np.where(functional, "functional", "folding"),
         ours=np.where(functional, table.our_func, table.our_fold),
         theirs=np.where(functional, table.their_dark, table.their_fold),
+        # Their second term is a residual; on an activity row their combined prediction is the
+        # comparison that is actually fair, and the text reports both, so the panel must show both.
+        combined=np.where(functional, table.their_total, table.their_fold),
         label=[f"{p} · {m[:30]}" for p, m in zip(table.protein, table.measurement, strict=True)],
     ).sort_values(["axis", "ours"], ascending=[True, True])
 
@@ -50,6 +53,17 @@ def main() -> None:
             row.ours, yi, s=38, color=style.FOLDING if row.axis == "folding" else style.FUNCTIONAL, zorder=4
         )
         ax.scatter(row.esm2, yi, s=26, marker="D", color=style.LANGUAGE_MODEL, zorder=3)
+        if row.axis == "functional":
+            ax.scatter(
+                row.combined,
+                yi,
+                s=30,
+                marker="s",
+                facecolor="none",
+                edgecolor=style.COMPETITOR,
+                linewidth=1.2,
+                zorder=3,
+            )
     ax.axvline(0, color=style.MUTED, linewidth=0.8, zorder=1)
     ax.set_yticks(y)
     ax.set_yticklabels(frame.label, fontsize=7)
@@ -63,6 +77,16 @@ def main() -> None:
         plt.Line2D([], [], marker="o", linestyle="", color=style.FUNCTIONAL, label="our functional energy"),
         plt.Line2D(
             [], [], marker="o", linestyle="", color=style.COMPETITOR, label="their corresponding term"
+        ),
+        plt.Line2D(
+            [],
+            [],
+            marker="s",
+            linestyle="",
+            markerfacecolor="none",
+            markeredgecolor=style.COMPETITOR,
+            color="none",
+            label="their combined prediction",
         ),
         plt.Line2D([], [], marker="D", linestyle="", color=style.LANGUAGE_MODEL, label="ESM-2 log-odds"),
     ]
