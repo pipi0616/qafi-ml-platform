@@ -1,4 +1,4 @@
-# Supplementary Note 1
+# S1 Text
 
 Every analysis the Results summarises is given here in full, with the comparisons that bound it. The
 Results states what each analysis supports; this note states how far it can be pushed, which arm or
@@ -39,7 +39,7 @@ published readout is 6th of the 7 arms, getting
 published readout wins on is the collinearity of the two energies and the KRAS exam; what it loses on is
 accuracy, a small margin of separation, and that tally. It was chosen for the first and the paper's
 claims are about the first, but a reader who wants the most accurate folding energy should take a
-different arm, and Table S2 gives all 7.
+different arm, and S2 Table gives all 7.
 
 ### What the collinearity criterion can and cannot establish
 
@@ -61,7 +61,7 @@ against anything.
 Two summaries of KRAS binding appear in this work and they are not interchangeable. The identifiability
 comparison uses the correlation with the *mean* of KRAS's six partner energies, which is one number per
 variant and so can be compared between configurations; elsewhere the paper reports the median of the six
-per-partner correlations, which is the per-measurement quantity Fig. 2a plots. Each is used consistently
+per-partner correlations, which is the per-measurement quantity Fig 2a plots. Each is used consistently
 within its own comparison and neither is quoted against the other.
 
 ### The accuracy trade
@@ -134,7 +134,7 @@ from 0.83 to 0.63. What the simulation
 localises is therefore the source of the problem: the collinearity is not forced by the readout's
 structure, which a well-specified model escapes without any paired protein. It comes from fitting that
 structure to real features and real assays, where the shared map is approximate and the data are thin.
-The case for restricting the readout rests on the measurements and not on a principle. Table S9 reports
+The case for restricting the readout rests on the measurements and not on a principle. S9 Table reports
 both regimes.
 
 ### The scope of the negative result
@@ -186,7 +186,7 @@ across the inferred energies the right energy wins 7 of
 On accuracy the two axes differ, as they do throughout. Our folding energy beats a free ESM-2 score on
 the abundance assay (0.304 against 0.213,
 p = 0.014), and ESM-2 is ahead of our functional energy on
-6 of the 6 binding assays. Table S7 has the
+6 of the 6 binding assays. S7 Table has the
 full table.
 
 On the inferred energies the same pattern holds: AlphaMissense predicts KRAS's measured binding better
@@ -211,10 +211,10 @@ Regressing predicted on measured folding energy on KRAS gives a slope of
 0.73 and a root-mean-square distance from the diagonal of
 0.89 kcal/mol, where predicting a flat zero for every variant scores
 0.75 and the *best* constant, the measured mean, scores
-0.55 (Fig. 2d). In absolute units, on a protein outside its
+0.55 (Fig 2d). In absolute units, on a protein outside its
 training distribution, the model loses to a constant by a wider margin than the comparison with zero
 suggests. We therefore make no claim for the absolute scale beyond the benchmark it was fitted on, where
-the error is 0.74 kcal/mol (Table S11).
+the error is 0.74 kcal/mol (S11 Table).
 
 ---
 
@@ -272,7 +272,7 @@ cannot supply because they carry no absolute anchor. We assume 0.8 and 1.0 kcal/
 flat in that choice — at 2.0 kcal/mol, where the model's own parameter initialises, the two figures fall
 to 0.638 and 0.731 — while the fitness route
 it is compared with does not move at all, because a monotone link is fitted either way. The comparison
-therefore reads one way only in the assumption's favour, and Table S10 is the sweep, so a reader can see
+therefore reads one way only in the assumption's favour, and S10 Table is the sweep, so a reader can see
 where it turns.
 
 ### Why the raw contrast is not the claim
@@ -284,7 +284,7 @@ that ends in a saturating curve, so the two routes differ by a link function and
 The comparison that isolates the link is to give the fitness sum a monotone one, fitted out of fold so
 that no double mutant is scored by a curve that saw it. Given that, the fitness sum reaches
 0.791 and 0.854 — ahead of
-the energies on both assays (Supplementary Fig. S1b). Rescaled onto the fitness scale the energies reach
+the energies on both assays (S1 Figb). Rescaled onto the fitness scale the energies reach
 0.676 and 0.701.
 
 Ordering settles it more simply, because a monotone link cannot change a rank correlation and so neither
@@ -418,12 +418,12 @@ significant. No correction is applied to the patch family and none can be: the s
 return is one patch in a protein's length, 0.005 here, which no procedure over
 21 tests would pass. The two families are therefore reported separately and neither is
 combined with the other — the comparison to read is pocket against patch, uncorrected, and the
-residue-level tallies stand only as what the usual test would have claimed. Table S8 gives both for every
+residue-level tallies stand only as what the usual test would have claimed. S8 Table gives both for every
 pocket.
 
 A further 3 pockets were examined after the fact, two of them significant;
 including those would raise the allosteric tally to 4 of
-8, which is why they are kept separate and drawn in italics in Fig. 3.
+8, which is why they are kept separate and drawn in italics in Fig 3.
 
 SHP2 is the clearest failure among them and is also the wrong test rather than a clean one. Its
 allosteric tunnel sits at percentile 0.504 where random is 0.5, at
@@ -456,7 +456,7 @@ assay this model trains on, the lipid-phosphatase screen, is one of those: it is
 the census can see at all. PTEN does reach the candidate list, through its abundance assays and two
 further sets *titled* as activity, and is then correctly dropped at curation because those two turn out
 to be imaging of GFP-tagged protein, which is an abundance readout under an activity title. The net
-effect is that the census cannot pair a protein the model does pair. Fig. 5b shows PTEN above the
+effect is that the census cannot pair a protein the model does pair. Fig 5b shows PTEN above the
 threshold because that panel is counted from the model's own label tables rather than from the census.
 
 KRAS is the mirror image and we count it no better. Its abundancePCA and six bindingPCA assays are in
@@ -478,7 +478,7 @@ so the conclusion does not depend on how the extra rows are weighed.
 2 of the paired training proteins are supervised in part by
 conformation-dependent antibody selections. The inconsistency between the census and the model's own
 training table is worth naming: the census applies this rule and excludes the insulin receptor's
-equivalent antibody sets (Table S1), while the model's training table, assembled earlier, keeps CCR5's
+equivalent antibody sets (S1 Table), while the model's training table, assembled earlier, keeps CCR5's
 and CXCR4's. We did not rebuild the model to match, because refitting the readout without them leaves
 the held-out results where they were — 6 of 7 KRAS gaps
 significant as published, 6 without them, with the binding axis at
@@ -489,7 +489,7 @@ robustness check and not a validation of the assumption.
 
 ## N1.9 Folding stability in kcal/mol
 
-### Table S11 · Folding stability on the published mega-scale split
+### S11 Table · Folding stability on the published mega-scale split
 
 28,172 mutations of 28 held-out domains, scored with the split
 published alongside ThermoMPNN so that the rows sit beside the published ones without re-running them.

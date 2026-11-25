@@ -50,6 +50,27 @@ def mapped(seed=0):
     return pd.DataFrame(rows)
 
 
+def test_one_protein_on_its_own_is_labelled_the_same_way():
+    """A batch can hold a single protein, and labelling must not change shape when it does.
+
+    Scoring the proteome batches proteins by residue count, so a protein longer than the batch budget
+    arrives alone. Labelling through ``groupby.apply`` returned a two-column frame for a single group
+    and a labelled series for several, which raised rather than mislabelling -- but only in a run that
+    had already spent hours embedding.
+    """
+    table = mapped()
+    alone = sites.classify(table[table.uniprot_id == "P1"], quantile=0.1)
+    together = sites.classify(table, quantile=0.1)
+
+    assert alone.position_is.notna().all()
+    label = alone.set_index("position").position_is
+    assert label[5] == sites.STRUCTURAL
+    assert label[9] == sites.FUNCTIONAL
+    # Thresholds are per protein, so P1's labels cannot depend on P2 being there.
+    both = together[together.uniprot_id == "P1"].set_index("position").position_is
+    assert label.equals(both)
+
+
 def test_positions_are_labelled_by_which_energy_they_cost():
     out = sites.classify(mapped(), quantile=0.1)
 

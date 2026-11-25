@@ -1,0 +1,3 @@
+# Competing interests
+
+The authors have declared that no competing interests exist.

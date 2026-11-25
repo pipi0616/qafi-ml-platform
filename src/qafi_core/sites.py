@@ -123,9 +123,16 @@ def classify(
         .reset_index()
         .rename(columns={fold: "fold_cost", func: "func_cost"})
     )
-    by_position["position_is"] = by_position.groupby("uniprot_id", group_keys=False)[
-        ["fold_cost", "func_cost"]
-    ].apply(lambda p: pd.Series(position_classes(p.fold_cost, p.func_cost, quantile), index=p.index))
+    # Per protein, and concatenated rather than assigned through groupby.apply: with a single protein
+    # that returns a frame of two columns instead of one labelled series, which is the shape a
+    # proteome-scale run hits whenever one long protein fills a batch on its own.
+    labelled = [
+        pd.Series(position_classes(part.fold_cost, part.func_cost, quantile), index=part.index)
+        for _, part in by_position.groupby("uniprot_id", sort=False)
+    ]
+    by_position["position_is"] = (
+        pd.concat(labelled) if labelled else pd.Series(dtype=object, index=by_position.index)
+    )
     return by_position
 
 

@@ -28,15 +28,16 @@ experiments rather than architecture the binding constraint on this class of met
 We are explicit about scope. The contribution is an output that can be asked which mechanism is broken,
 not a more accurate score: on folding stability the model is behind specialised architectures, and on
 the functional axis a free zero-shot language-model score is level with ours. The limitations are
-collected in one section and the detailed analyses behind every result, including the comparisons that
+collected in one section, and the detailed analyses behind every result, including the comparisons that
 bound them, are in a supplementary note.
 
 Every number in the manuscript is produced from a stored artefact by a single registry that the text is
-rendered through; a test fails if the text cites a number the registry does not hold, and the twelve
-numbers parsed from a notebook's recorded output rather than recomputed are listed in the supplement as
-the softest in the paper.
+rendered through; a test fails if the text cites a number the registry does not hold, and the numbers
+parsed from a notebook's recorded output rather than recomputed are listed in the supplement as the
+softest in the paper.
 
-We have no competing interests to declare, and the manuscript is not under consideration elsewhere.
+The work has not been posted as a preprint, is not under consideration elsewhere, and we have no
+competing interests to declare.
 
 Yours sincerely,
 

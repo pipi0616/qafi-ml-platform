@@ -20,35 +20,31 @@ ORCID: Shaopei Ye 0009-0006-3598-0469; Peng Chen 0009-0001-1105-6638
 
 ## Abstract
 
-Variant effect predictors return one number per substitution, and one number cannot say *which* part of
-a protein a mutation broke. We predict two: the free energy cost to folding and the cost to function,
-for proteins with no measurements of their own. The method is a thermodynamic readout over a shared
-predictor — an abundance assay reads the folded fraction alone, an activity assay reads folding and
-function together, a kcal/mol measurement reads the folding energy itself — so assays of different kinds
-train one model and the split between the two energies is pinned by the measurements rather than fitted
-freely. We identify what makes the split recoverable: proteins measured both ways. Trained on every
-protein the two energies are barely distinguishable from each other (correlated
-0.85 on a held-out protein, against
-0.19 for that protein's measured energies); restricting the readout to paired
-proteins brings them to 0.66 with the functional energy intact,
-where two standard remedies fail. On held-out KRAS, whose
-folding and six binding free energies are available in kcal/mol, the matching energy tracks its own
-measurement in all seven comparisons, 6 significantly when whole positions
-are resampled and 4 after correcting for seven tests; against the same
-library's *raw* fitness, where nothing in the comparison is inferred, the matching energy wins all
-7 tests the data support, 6 significantly. Across
-3 held-out proteins measured both ways the folding axis holds in every case
-and the functional axis in 2, and the two energies lean in opposite
-directions on the same protein, which no single score can do. Positions the functional energy calls
-costly are enriched 6.3-fold for annotated functional residues and
-4.5-fold for co-crystal contacts; marketed drugs' pockets rank above compact
-patches of their own protein in 9 of 21 cases; and
-on an approved chaperone's own response list the functional energy reaches
-0.76 AUROC with nothing fitted. Because free energies add, summed single mutants
-predict doubles through a link fixed by the physics before any double mutant is seen. Finally, we census
-the public corpus: of 2,777 score sets, about 16 human
-proteins carry both readouts on the same variants, which makes paired experiments rather than
-architecture the binding constraint on this class of method.
+Variant effect predictors return one number per substitution, and one number cannot say *which* part
+of a protein a mutation broke. We predict two for proteins with no measurements of their own: the
+free energy cost to folding and the cost to function. A thermodynamic readout over a shared
+predictor does it: an abundance assay reads the folded fraction alone, an activity assay reads
+folding and function together, a kcal/mol measurement reads the folding energy itself. Assays of
+different kinds therefore train one model, and the split is pinned by the measurements rather than
+fitted freely. We identify what makes that split recoverable: proteins whose same variants are
+measured both ways. Trained on every protein the two energies are barely distinguishable (correlated
+0.85 on a held-out protein, against 0.19
+for that protein's measured energies); restricting the readout to paired proteins gives
+0.66 with the functional energy intact, where two standard
+remedies fail. On held-out KRAS, whose seven free energies are in kcal/mol, the matching energy
+tracks its own measurement in all seven comparisons, 6 significantly
+under a position-level bootstrap, and against that library's raw fitness it wins all
+7 tests the data support. On 3 further held-out
+proteins the folding axis holds in every case and the functional axis in
+2, and the two energies lean opposite ways on the same protein,
+which no single score can do. Positions the functional energy calls costly are enriched
+6.3-fold for annotated functional residues and
+4.5-fold for co-crystal contacts, drug pockets beat compact patches of their
+own protein in 9 of 21 cases, and an approved
+chaperone's response list is ranked at 0.76 AUROC with nothing fitted. A
+census of 2,777 public score sets finds 16 human
+proteins measured both ways, making the experiments rather than the architecture the binding
+constraint.
 
 ---
 

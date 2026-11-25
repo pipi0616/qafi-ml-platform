@@ -20,35 +20,31 @@ ORCID: Shaopei Ye 0009-0006-3598-0469; Peng Chen 0009-0001-1105-6638
 
 ## Abstract
 
-Variant effect predictors return one number per substitution, and one number cannot say *which* part of
-a protein a mutation broke. We predict two: the free energy cost to folding and the cost to function,
-for proteins with no measurements of their own. The method is a thermodynamic readout over a shared
-predictor — an abundance assay reads the folded fraction alone, an activity assay reads folding and
-function together, a kcal/mol measurement reads the folding energy itself — so assays of different kinds
-train one model and the split between the two energies is pinned by the measurements rather than fitted
-freely. We identify what makes the split recoverable: proteins measured both ways. Trained on every
-protein the two energies are barely distinguishable from each other (correlated
-{{identifiability_all_correlation:.2f}} on a held-out protein, against
-{{measured_collinearity:.2f}} for that protein's measured energies); restricting the readout to paired
-proteins brings them to {{identifiability_paired_correlation:.2f}} with the functional energy intact,
-where two standard remedies fail. On held-out KRAS, whose
-folding and six binding free energies are available in kcal/mol, the matching energy tracks its own
-measurement in all seven comparisons, {{kras_significant_of_seven}} significantly when whole positions
-are resampled and {{kras_significant_bonferroni}} after correcting for seven tests; against the same
-library's *raw* fitness, where nothing in the comparison is inferred, the matching energy wins all
-{{kras_fitness_tests}} tests the data support, {{kras_fitness_significant}} significantly. Across
-{{held_out_paired_proteins}} held-out proteins measured both ways the folding axis holds in every case
-and the functional axis in {{held_out_functional_significant}}, and the two energies lean in opposite
-directions on the same protein, which no single score can do. Positions the functional energy calls
-costly are enriched {{enrichment_functional:.1f}}-fold for annotated functional residues and
-{{biolip_functional:.1f}}-fold for co-crystal contacts; marketed drugs' pockets rank above compact
-patches of their own protein in {{pockets_spatial_significant}} of {{pockets_spatial_tested}} cases; and
-on an approved chaperone's own response list the functional energy reaches
-{{gla_auroc_functional:.2f}} AUROC with nothing fitted. Because free energies add, summed single mutants
-predict doubles through a link fixed by the physics before any double mutant is seen. Finally, we census
-the public corpus: of {{mavedb_score_sets:,}} score sets, about {{paired_proteins_either_side}} human
-proteins carry both readouts on the same variants, which makes paired experiments rather than
-architecture the binding constraint on this class of method.
+Variant effect predictors return one number per substitution, and one number cannot say *which* part
+of a protein a mutation broke. We predict two for proteins with no measurements of their own: the
+free energy cost to folding and the cost to function. A thermodynamic readout over a shared
+predictor does it: an abundance assay reads the folded fraction alone, an activity assay reads
+folding and function together, a kcal/mol measurement reads the folding energy itself. Assays of
+different kinds therefore train one model, and the split is pinned by the measurements rather than
+fitted freely. We identify what makes that split recoverable: proteins whose same variants are
+measured both ways. Trained on every protein the two energies are barely distinguishable (correlated
+{{identifiability_all_correlation:.2f}} on a held-out protein, against {{measured_collinearity:.2f}}
+for that protein's measured energies); restricting the readout to paired proteins gives
+{{identifiability_paired_correlation:.2f}} with the functional energy intact, where two standard
+remedies fail. On held-out KRAS, whose seven free energies are in kcal/mol, the matching energy
+tracks its own measurement in all seven comparisons, {{kras_significant_of_seven}} significantly
+under a position-level bootstrap, and against that library's raw fitness it wins all
+{{kras_fitness_tests}} tests the data support. On {{held_out_paired_proteins}} further held-out
+proteins the folding axis holds in every case and the functional axis in
+{{held_out_functional_significant}}, and the two energies lean opposite ways on the same protein,
+which no single score can do. Positions the functional energy calls costly are enriched
+{{enrichment_functional:.1f}}-fold for annotated functional residues and
+{{biolip_functional:.1f}}-fold for co-crystal contacts, drug pockets beat compact patches of their
+own protein in {{pockets_spatial_significant}} of {{pockets_spatial_tested}} cases, and an approved
+chaperone's response list is ranked at {{gla_auroc_functional:.2f}} AUROC with nothing fitted. A
+census of {{mavedb_score_sets:,}} public score sets finds {{paired_proteins_either_side}} human
+proteins measured both ways, making the experiments rather than the architecture the binding
+constraint.
 
 ---
 
