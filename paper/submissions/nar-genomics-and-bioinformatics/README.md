@@ -3,10 +3,10 @@
 Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun
 `paper/submissions.py`, or the three folders will stop agreeing with each other.
 
-- manuscript.md — 14,727 words, sections in this journal's order
+- manuscript.md — 10,714 words, sections in this journal's order
 - cover_letter.md — replace «date» before sending
 - figures/ — 7 files, PDF for submission and PNG for preview
-- supplementary/ — 10 tables
+- supplementary/ — Supplementary Note 1 and 10 tables
 
 Journal-specific notes:
 - Methods precede Results, as the journal's format requires.

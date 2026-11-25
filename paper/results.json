@@ -2063,7 +2063,7 @@
   "source": "SPURS predicting doubles directly, SPURS Supplementary Table 4",
   "section": "published"
  },
- "doubles_published_spurs_(doubles_directly)": {
+ "doubles_published_spurs_doubles_directly": {
   "value": 0.59,
   "route": "published",
   "source": "SPURS (doubles directly) on the double-mutant benchmark, SPURS Supplementary Table 4",

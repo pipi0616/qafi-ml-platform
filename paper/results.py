@@ -2281,7 +2281,9 @@ def published_claims() -> dict:
             "SPURS predicting doubles directly, SPURS Supplementary Table 4",
         ),
         **{
-            f"doubles_published_{name.lower().replace('-', '_').replace(' ', '_')}": (
+            # A published entry's name becomes a claim key, and a key with a bracket in it cannot be
+            # cited: the template's placeholder syntax would not match it.
+            f"doubles_published_{re.sub(r'_+', '_', re.sub(r'[^a-z0-9]', '_', name.lower())).strip('_')}": (
                 value,
                 "published",
                 f"{name} on the double-mutant benchmark, SPURS Supplementary Table 4",

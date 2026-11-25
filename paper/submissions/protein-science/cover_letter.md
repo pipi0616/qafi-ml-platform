@@ -6,27 +6,35 @@ We are submitting "Two free energies instead of one score: predicting what a mut
 
 Variant effect predictors return one number per substitution, and one number cannot say which part of a
 protein a mutation broke. We predict two free energies — the cost to folding and the cost to function —
-for proteins with no measurements of their own, by building into the model the fact that an abundance
-assay sees folding alone while an activity assay sees folding and function together. The split is
-therefore pinned by the measurements rather than fitted freely.
+for proteins with no measurements of their own. The method is a thermodynamic readout placed over a
+shared predictor: an abundance assay sees folding alone, an activity assay sees folding and function
+together, a kcal/mol measurement sees the folding energy itself. Experiments that cannot be put on a
+common scale therefore train one model, and the split between the two energies is pinned by the
+measurements rather than fitted freely.
 
-We want to be plain about what the paper does and does not claim, because we think the honest version is
-the more useful one. On folding stability our model is behind the specialised architectures it is
-benchmarked against, and on predicting one protein's binding a free zero-shot language-model score does
-better than our functional energy. What the decomposition adds is an output that can be asked which
-mechanism is broken, and we test that on the one protein where both energies have been measured, on that
-protein's raw fitness, on three further proteins measured both ways, against structural annotation the
-model never saw, and on an approved drug's own response list.
+The paper makes four contributions. The readout itself, which any predictor with a residue
+representation could be fitted through. An identifiability result: an activity assay fixes only the
+product of the two energies, and we show the consequence is not a wide posterior but a collapse into one
+number, that it is resolved by proteins whose same variants are measured both ways, and that neither a
+sparsity penalty nor more data substitutes for that — which turns a modelling question into an
+experimental specification. External validation of each energy on proteins the fit never saw: against
+seven measured free energies in kcal/mol and against the same library's raw fitness, against three
+further proteins measured both ways, against Swiss-Prot annotation and co-crystal contacts the model is
+never trained on, against the pockets of marketed drugs under a spatially matched null, and against an
+approved chaperone's own list of which patients' variants respond. And a census of the public corpus
+showing that about a dozen human proteins carry both readouts on the same variants, which makes paired
+experiments rather than architecture the binding constraint on this class of method.
 
-The paper also reports a negative result we believe is worth publishing on its own: we surveyed the whole
-public MaveDB corpus and found that only about sixteen human proteins carry both readouts on at least
-five hundred of the same variants. The constraint on this method is the experiments that exist, not the
-modelling, and we say which experiment would lift it.
+We are explicit about scope. The contribution is an output that can be asked which mechanism is broken,
+not a more accurate score: on folding stability the model is behind specialised architectures, and on
+the functional axis a free zero-shot language-model score is level with ours. The limitations are
+collected in one section and the detailed analyses behind every result, including the comparisons that
+bound them, are in a supplementary note.
 
 Every number in the manuscript is produced from a stored artefact by a single registry that the text is
 rendered through; a test fails if the text cites a number the registry does not hold, and the twelve
-numbers that are parsed from a notebook's recorded output rather than recomputed are listed in the
-supplement as the softest in the paper.
+numbers parsed from a notebook's recorded output rather than recomputed are listed in the supplement as
+the softest in the paper.
 
 We have no competing interests to declare, and the manuscript is not under consideration elsewhere.
 

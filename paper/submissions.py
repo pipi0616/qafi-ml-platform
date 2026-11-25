@@ -21,6 +21,7 @@ import shutil
 from pathlib import Path
 
 RENDERED = Path("paper/manuscript_rendered.md")
+NOTE = Path("paper/supplementary_note_rendered.md")
 FIGURES = Path("paper/figures")
 TABLES = Path("paper/tables")
 OUT = Path("paper/submissions")
@@ -54,7 +55,7 @@ JOURNALS = {
         "notes": [
             "Methods follow the Discussion, as the journal requires.",
             "An Author Summary replaces nothing; it is written for a reader outside the field.",
-            "No length limit applies, so the caveats are kept in full.",
+            "No length limit applies; the detailed analyses are still in the note, for readability.",
         ],
     },
     "protein-science": {
@@ -91,19 +92,21 @@ AUTHOR_SUMMARY = """## Author Summary
 A mutation can break a protein in two quite different ways: it can stop the chain folding into shape, or
 it can leave the shape intact and ruin the part that does the work. The distinction decides what to do
 next — a protein that is merely unstable can sometimes be rescued by a drug that holds it together,
-while one with a broken active site cannot — but the computational tools that predict mutation effects
-return a single number, which cannot tell the two apart.
+while one with a broken active site cannot — but tools that predict mutation effects return a single
+number, which cannot tell the two apart.
 
 We predict two numbers instead, one for each kind of damage, for proteins nobody has measured. What
-makes this possible is not a larger model but a constraint taken from the experiments themselves:
-assays that count how much protein a cell keeps can only see the folding cost, while assays that
-measure activity see both costs at once. Building that into the model pins the split to the
-measurements rather than leaving it to be fitted freely.
+makes this possible is a constraint taken from the experiments themselves: assays that count how much
+protein a cell keeps can only see the folding cost, while assays that measure activity see both costs at
+once. Writing that into the model lets experiments of different kinds train one predictor and pins the
+split to the measurements. We also show which experiments are required for the split to be recoverable
+at all, and test both numbers on proteins the model never saw — against free energies in kcal/mol,
+against structural annotation, against the pockets of marketed drugs, and against an approved drug\'s own
+list of which patients respond.
 
-We then measured what limits the approach instead of asserting it, and the answer is the data: across
-the entire public corpus of mutation experiments, only about sixteen human proteins have been measured
-both ways on the same variants. The honest conclusion is that this method is waiting on experiments of
-a particular shape, not on better modelling."""
+Finally, we counted how many experiments of the needed shape exist: across the whole public corpus,
+about a dozen human proteins have been measured both ways on the same variants. That makes the limit on
+this kind of method an experimental one, and says exactly which experiment would lift it."""
 
 SIGNIFICANCE = """## Significance Statement
 
@@ -120,27 +123,35 @@ We are submitting "{title}" for consideration at {journal}.
 
 Variant effect predictors return one number per substitution, and one number cannot say which part of a
 protein a mutation broke. We predict two free energies — the cost to folding and the cost to function —
-for proteins with no measurements of their own, by building into the model the fact that an abundance
-assay sees folding alone while an activity assay sees folding and function together. The split is
-therefore pinned by the measurements rather than fitted freely.
+for proteins with no measurements of their own. The method is a thermodynamic readout placed over a
+shared predictor: an abundance assay sees folding alone, an activity assay sees folding and function
+together, a kcal/mol measurement sees the folding energy itself. Experiments that cannot be put on a
+common scale therefore train one model, and the split between the two energies is pinned by the
+measurements rather than fitted freely.
 
-We want to be plain about what the paper does and does not claim, because we think the honest version is
-the more useful one. On folding stability our model is behind the specialised architectures it is
-benchmarked against, and on predicting one protein's binding a free zero-shot language-model score does
-better than our functional energy. What the decomposition adds is an output that can be asked which
-mechanism is broken, and we test that on the one protein where both energies have been measured, on that
-protein's raw fitness, on three further proteins measured both ways, against structural annotation the
-model never saw, and on an approved drug's own response list.
+The paper makes four contributions. The readout itself, which any predictor with a residue
+representation could be fitted through. An identifiability result: an activity assay fixes only the
+product of the two energies, and we show the consequence is not a wide posterior but a collapse into one
+number, that it is resolved by proteins whose same variants are measured both ways, and that neither a
+sparsity penalty nor more data substitutes for that — which turns a modelling question into an
+experimental specification. External validation of each energy on proteins the fit never saw: against
+seven measured free energies in kcal/mol and against the same library\'s raw fitness, against three
+further proteins measured both ways, against Swiss-Prot annotation and co-crystal contacts the model is
+never trained on, against the pockets of marketed drugs under a spatially matched null, and against an
+approved chaperone\'s own list of which patients\' variants respond. And a census of the public corpus
+showing that about a dozen human proteins carry both readouts on the same variants, which makes paired
+experiments rather than architecture the binding constraint on this class of method.
 
-The paper also reports a negative result we believe is worth publishing on its own: we surveyed the whole
-public MaveDB corpus and found that only about sixteen human proteins carry both readouts on at least
-five hundred of the same variants. The constraint on this method is the experiments that exist, not the
-modelling, and we say which experiment would lift it.
+We are explicit about scope. The contribution is an output that can be asked which mechanism is broken,
+not a more accurate score: on folding stability the model is behind specialised architectures, and on
+the functional axis a free zero-shot language-model score is level with ours. The limitations are
+collected in one section and the detailed analyses behind every result, including the comparisons that
+bound them, are in a supplementary note.
 
 Every number in the manuscript is produced from a stored artefact by a single registry that the text is
 rendered through; a test fails if the text cites a number the registry does not hold, and the twelve
-numbers that are parsed from a notebook's recorded output rather than recomputed are listed in the
-supplement as the softest in the paper.
+numbers parsed from a notebook\'s recorded output rather than recomputed are listed in the supplement as
+the softest in the paper.
 
 We have no competing interests to declare, and the manuscript is not under consideration elsewhere.
 
@@ -167,7 +178,7 @@ def assemble(journal: str, spec: dict, front: str, body: dict[str, str]) -> str:
     # Everything after Methods travels together as back matter, in the order the manuscript has it.
     # The table and the figure captions belong with the Results that cite them, not after the Methods.
     tail = ["Supplementary material", "References", "Data and code availability", "Acknowledgements"]
-    display = ["Table 1 · Folding stability in kcal/mol, on the published mega-scale split", "Figures"]
+    display = ["Figures"]
     out = [front.rstrip(), ""]
     for name in spec["order"]:
         if name == "front":
@@ -222,6 +233,8 @@ def main() -> None:
                     shutil.copy(source, folder / "figures" / f"{label}{suffix}")
         for table in sorted(TABLES.glob("s*.md")):
             shutil.copy(table, folder / "supplementary" / table.name)
+        if NOTE.exists():
+            shutil.copy(NOTE, folder / "supplementary" / "supplementary_note_1.md")
 
         words = len((folder / "manuscript.md").read_text().split())
         (folder / "README.md").write_text(
@@ -231,7 +244,7 @@ def main() -> None:
             f"- manuscript.md — {words:,} words, sections in this journal's order\n"
             f"- cover_letter.md — replace «date» before sending\n"
             f"- figures/ — {len(FIGURE_ORDER)} files, PDF for submission and PNG for preview\n"
-            f"- supplementary/ — {len(list(TABLES.glob('s*.md')))} tables\n\n"
+            f"- supplementary/ — Supplementary Note 1 and {len(list(TABLES.glob('s*.md')))} tables\n\n"
             f"Journal-specific notes:\n"
             + "".join(f"- {note}\n" for note in spec["notes"])
             + f"\nStill to supply: the repository URL and the archived release DOI in Data and code\n"

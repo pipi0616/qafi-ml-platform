@@ -24,7 +24,11 @@ def registry() -> dict:
 
 
 def test_every_number_the_manuscript_cites_is_in_the_registry():
-    template = (ROOT / "paper" / "manuscript.md").read_text()
+    template = "".join(
+        (ROOT / "paper" / name).read_text()
+        for name in ("manuscript.md", "supplementary_note.md")
+        if (ROOT / "paper" / name).exists()
+    )
     cited = {match.group(1) for match in PLACEHOLDER.finditer(template)}
     missing = sorted(cited - set(registry()))
     assert not missing, f"the manuscript cites claims nothing computes: {missing}"
@@ -73,7 +77,15 @@ def test_no_result_is_typed_into_the_template():
     list -- so those lines are excluded by name rather than by pattern, which keeps the exclusion
     visible and small.
     """
-    template = Path("paper/manuscript.md").read_text().splitlines()
+    template = (
+        Path("paper/manuscript.md").read_text()
+        + "\n"
+        + (
+            Path("paper/supplementary_note.md").read_text()
+            if Path("paper/supplementary_note.md").exists()
+            else ""
+        )
+    ).splitlines()
     allowed = ("doi:", "bioRxiv", "Zenodo", "zenodo", "p < 0.05", "weight decay", "2nd-to-98th")
     offenders = []
     for number, line in enumerate(template, 1):
