@@ -19,8 +19,8 @@ matching energy wins significantly on {{identifiability_paired_significant}} und
 readout, {{identifiability_all_significant}} with every protein in it,
 {{identifiability_unpinned_significant}} with the two-step fit undone and
 {{identifiability_l1_significant}} under the L1 penalty. The ranking is not close, and the collinearity
-half of it is reproduced on held-out *training* proteins (N1.1, below), which is the part of the
-argument that owes nothing to KRAS.
+half of it is reproduced on held-out *training* proteins, under "Separation statistics on the training
+side" below, which is the part of the argument that owes nothing to KRAS.
 
 The headline is nonetheless sensitive to the choice of arm. Refitting on the
 {{paired_training_proteins_published}} published paired proteins plus the {{added_paired_proteins}}

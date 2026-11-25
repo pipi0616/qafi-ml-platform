@@ -19,8 +19,8 @@ matching energy wins significantly on 6 under the published
 readout, 2 with every protein in it,
 1 with the two-step fit undone and
 1 under the L1 penalty. The ranking is not close, and the collinearity
-half of it is reproduced on held-out *training* proteins (N1.1, below), which is the part of the
-argument that owes nothing to KRAS.
+half of it is reproduced on held-out *training* proteins, under "Separation statistics on the training
+side" below, which is the part of the argument that owes nothing to KRAS.
 
 The headline is nonetheless sensitive to the choice of arm. Refitting on the
 9 published paired proteins plus the 7

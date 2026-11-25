@@ -260,12 +260,14 @@ model's positional entropy are untrained and lean apart further on KRAS than our
 to, and the two axes answer that differently. On the folding axis the decomposition is clearly ahead:
 burial passes {{trivial_pair_folding_passes}} of the three held-out tests where the folding energy
 passes all three, at a median {{trivial_pair_folding_median:.3f}} against measured abundance where the
-folding energy reaches {{paired_folding_median:.3f}}. On the functional axis untrained positional
-entropy is level with us ({{trivial_pair_functional_passes}} of three at a median
-{{trivial_pair_functional_median:.3f}} against our {{paired_functional_median:.3f}}). The functional
-energy's case is therefore that it is the term a thermodynamic readout *defines*, with the units and
-the additivity that follow and with an axis a conservation score does not have, rather than that it is
-the more accurate number; the next three sections are about what that definition buys.
+folding energy reaches {{paired_folding_median:.3f}}. On the functional axis it is not. Untrained positional
+entropy passes {{trivial_pair_functional_passes}} of the three tests where our functional energy passes
+two, and we are ahead on the median ({{paired_functional_median:.3f}} against
+{{trivial_pair_functional_median:.3f}}), so the two are level at best. The functional energy's case is
+therefore that it is the term a thermodynamic readout *defines*, with the units and the additivity that
+follow and with an axis a conservation score does not have, rather than that it is the more accurate
+number. Supplementary Note 1 gives both comparisons test by test, and the sections that follow are
+about what that definition buys.
 
 ### The energies are additive, so the decomposition predicts combinations
 
