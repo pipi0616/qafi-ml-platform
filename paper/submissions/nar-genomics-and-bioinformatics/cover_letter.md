@@ -22,7 +22,7 @@ seven measured free energies in kcal/mol and against the same library's raw fitn
 further proteins measured both ways, against Swiss-Prot annotation and co-crystal contacts the model is
 never trained on, against the pockets of marketed drugs under a spatially matched null, and against an
 approved chaperone's own list of which patients' variants respond. And a census of the public corpus
-showing that about a dozen human proteins carry both readouts on the same variants, which makes paired
+showing that about sixteen human proteins carry both readouts on the same variants, which makes paired
 experiments rather than architecture the binding constraint on this class of method.
 
 We are explicit about scope. The contribution is an output that can be asked which mechanism is broken,

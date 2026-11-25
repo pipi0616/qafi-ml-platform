@@ -27,9 +27,11 @@ predictor — an abundance assay reads the folded fraction alone, an activity as
 function together, a kcal/mol measurement reads the folding energy itself — so assays of different kinds
 train one model and the split between the two energies is pinned by the measurements rather than fitted
 freely. We identify what makes the split recoverable: proteins measured both ways. Trained on every
-protein the two energies collapse into one (correlated 0.85 on a
-held-out protein); restricting the readout to paired proteins separates them
-(0.66) where two standard remedies fail. On held-out KRAS, whose
+protein the two energies are barely distinguishable from each other (correlated
+0.85 on a held-out protein, against
+0.19 for that protein's measured energies); restricting the readout to paired
+proteins brings them to 0.66 with the functional energy intact,
+where two standard remedies fail. On held-out KRAS, whose
 folding and six binding free energies are available in kcal/mol, the matching energy tracks its own
 measurement in all seven comparisons, 6 significantly when whole positions
 are resampled and 4 after correcting for seven tests; against the same
@@ -97,9 +99,9 @@ decomposition on measurements they share.
 
 **A census of the experiments that make this possible.** Because the identifiability result makes paired
 data the binding constraint, we surveyed the entire public corpus to say how much of it exists, which
-proteins it covers, and what a new experiment of the right shape would add. The answer — about a dozen
-human proteins — is a result about the field rather than about this model, and it sets the agenda for
-anything built this way.
+proteins it covers, and what a new experiment of the right shape would add. The answer —
+16 human proteins — is a result about the field rather than about this
+model, and it sets the agenda for anything built this way.
 
 ---
 
@@ -431,7 +433,8 @@ and the functional gap 0.035, the folding axis holds across folds
 
 We take this as a useful negative result, and state it narrowly: within this model, adding the paired
 proteins that exist does not help, because the experiment that makes the decomposition identifiable —
-one library measured for both abundance and activity — has been done for about a dozen human proteins.
+one library measured for both abundance and activity — has been done for 16
+human proteins, 13 of them where a model could train on it.
 The constraint on this class of method is the experiments, not the architecture.
 
 ### Head-to-head with the other published decomposition
@@ -879,9 +882,9 @@ pipeline pins. Page or table numbers are given where a specific value was taken 
    design. *Nature* (2023). Data: Zenodo 7992926. — the kcal/mol training and benchmark set.
 2. **Dieckhaus, H. et al.** Transfer learning to leverage larger datasets for improved prediction of
    protein stability changes. *PNAS* **121**(6):e2314853121 (2024). — ThermoMPNN; its published split is
-   reused here. Table 1 quotes its pooled Spearman and its RMSE from this paper's own Table 1, and its
-   median-per-domain figure from SPURS, which re-ran it; the two sources are mixed because neither paper
-   reports all three.
+   reused here. Table S11 quotes its pooled Spearman and its RMSE from this paper's own Table 1, and
+   its median-per-domain figure from SPURS, which re-ran it; the two sources are mixed because neither
+   paper reports all three.
 3. **Li, Y. & Luo, Y.** SPURS. *Nature Communications* **17**:891 (2025), Supplementary Tables 1 and 4.
    — the stronger stability predictor, and the double-mutant benchmark.
 4. **Faure, A. J. et al.** Mapping the energetic and allosteric landscapes of protein binding domains.

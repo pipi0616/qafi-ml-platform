@@ -34,8 +34,10 @@ sys.path.insert(0, str(Path(__file__).parents[3] / "databricks" / "src"))
 
 from lakehouse import language_model as lm  # noqa: E402
 
-from qafi_core import sites  # noqa: E402
-from qafi_core import energy  # noqa: E402
+from qafi_core import (
+    energy,  # noqa: E402
+    sites,  # noqa: E402
+)
 
 MODELS = Path("data/models")
 PAIRED = Path("data/mavedb_paired")
@@ -66,6 +68,11 @@ def main() -> None:
     parser.add_argument("--arm", default="9", help="which cached readout to score with")
     parser.add_argument("--variants", action="store_true", help="also write the per-substitution table")
     parser.add_argument("--budget", type=int, default=BATCH_RESIDUES)
+    parser.add_argument(
+        "--model",
+        default=None,
+        help="a local folder holding the pinned language model, instead of the Hugging Face cache",
+    )
     args = parser.parse_args()
 
     models = energy.load(PAIRED / f"energy_models_{args.arm}.pt")
@@ -88,7 +95,7 @@ def main() -> None:
     if args.variants:
         variants_dir.mkdir(parents=True, exist_ok=True)
 
-    network, tokenizer = lm.load()
+    network, tokenizer = lm.load(args.model, revision=None) if args.model else lm.load()
     started = time.time()
     done_residues = 0
     for part, proteins in enumerate(groups):
