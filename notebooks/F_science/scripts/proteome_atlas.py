@@ -22,8 +22,10 @@ also data/proteome/two_energy/variants/part-*.parquet, one row per substitution.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import sys
 import time
+import tomllib
 from pathlib import Path
 
 import pandas as pd
@@ -44,6 +46,22 @@ PAIRED = Path("data/mavedb_paired")
 OUT = Path("data/proteome/two_energy")
 RESIDUES = MODELS / "proteome_residues.parquet"
 BATCH_RESIDUES = 40_000
+
+
+def checked(folder: Path) -> str:
+    """A local weights folder, verified against the digest config/sources.toml pins for this revision.
+
+    A resumed download can finish at the right length with the wrong bytes, and wrong weights would
+    change every language-model feature silently rather than failing, so this is checked before a run
+    that takes hours. Hashing 2.6 GB costs about ten seconds.
+    """
+    manifest = tomllib.loads(Path("config/sources.toml").read_text())
+    want = next(d for d in manifest["dataset"] if d["name"] == "esm2-650m")["sha256"]
+    for name, digest in want.items():
+        got = hashlib.sha256((folder / name).read_bytes()).hexdigest()
+        if got != digest:
+            raise SystemExit(f"{folder / name} is not the pinned revision: {got} != {digest}")
+    return str(folder)
 
 
 def batches(lengths: pd.Series, budget: int) -> list[list[str]]:
@@ -95,7 +113,7 @@ def main() -> None:
     if args.variants:
         variants_dir.mkdir(parents=True, exist_ok=True)
 
-    network, tokenizer = lm.load(args.model, revision=None) if args.model else lm.load()
+    network, tokenizer = lm.load(checked(Path(args.model)), revision=None) if args.model else lm.load()
     started = time.time()
     done_residues = 0
     for part, proteins in enumerate(groups):

@@ -124,6 +124,11 @@ name = "esm2-650m"
 version = "08e4846e537177426273712802403f7ba8261b6c"  # the Hugging Face commit of facebook/esm2_t33_650M_UR50D
 refresh = "manual"  # a new model changes every language-model feature
 what = "ESM-2 protein language model, 650 million parameters (MIT licence): weights, configuration and tokenizer (notebook 07e)"
+# The weights decide every language-model feature in this work, and a resumed download can finish at
+# the right length with the wrong bytes, so the digest Hugging Face publishes for this revision is
+# recorded here and checked after a fetch. Nothing else in this file needs one: the rest are
+# version-pinned archives whose own publishers check them.
+sha256 = { "model.safetensors" = "a08adabb949fa67ad3c14b509d04fd60368b35007b0095e3358f81200c4f4db0" }
 urls = [
     "https://huggingface.co/facebook/esm2_t33_650M_UR50D/resolve/{version}/config.json",
     "https://huggingface.co/facebook/esm2_t33_650M_UR50D/resolve/{version}/model.safetensors",
