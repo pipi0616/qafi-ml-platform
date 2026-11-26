@@ -3,33 +3,45 @@
 Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun
 `paper/submissions.py`, or the three folders will stop agreeing with each other.
 
-- manuscript.md — 10,763 words, sections in this journal's order
-- cover_letter.md — replace «date» before sending
+- manuscript.md — 10,505 words in the file, 8,599 of running text, sections in
+  this journal's order
+- cover_letter.md — replace «date», and name 6 reviewers before sending
 - figures/ — 7 files, PDF for submission and PNG for preview
 - supplementary/ — the supplementary note and 10 tables
-- data_availability.md, financial_disclosure.md, competing_interests.md,
-  author_contributions.md — the statements that belong outside the manuscript file
+- data_availability.md, author_contributions.md — the statements this journal takes
+  in its submission system rather than in the manuscript file
 
-Checked against: nothing — the guidelines could not be read.
+Checked against: the detailed instructions for authors, read in full.
 
 Applied:
-- A Significance Statement precedes the Introduction.
-- Methods are titled 'Materials and Methods' and follow the Discussion.
+- Article type: Methods and Applications, whose format is the same as a Full-Length Article -- 'new methods and approaches that are expected to have broad applicability', illustrated by specific examples, with the software available from a stated website.
+- The abstract is capped at 250 words, not the 300 PLOS allows, so this folder uses a separately rendered 250-word abstract. Both are filled from the same registry.
+- A 50-to-75-word statement of the work's importance, written for a broader audience, follows the abstract; the one here is checked against that range.
+- Four to ten keywords are required and follow the significance statement.
+- Running title of 50 characters or less, which is tighter than PLOS's 70.
+- Section order is the journal's: Abstract and keywords, Introduction, Results, Discussion, Materials and Methods (which the guidelines state explicitly follows the Discussion), Supplementary Material, Acknowledgments, References, Tables, Figure legends, Figures.
+- Tables are numbered with Roman numerals and grouped after the References; the manuscript's table cross-references are renumbered to match.
+- A Supplementary Material section follows Materials and Methods and names the files, and the same description is repeated on the title page, which is what the checklist asks for.
+- The conflict-of-interest statement goes at the end of the manuscript file, not in the submission system.
+- An AI disclosure statement is required in the manuscript: what was used, which parts it affected, and how its output was verified.
+- The title page carries the running title and the counts of manuscript pages, supplementary pages, tables and figures, which are filled in once the file is converted.
+- A cover letter is mandatory and must carry a significance synopsis, at least six suggested reviewers with e-mail addresses, and a note of each one's expertise; a submission without it is returned.
+- Citations in the body are preferred as author-year. The manuscript names its sources in prose and carries a numbered list, which Free Format Submission explicitly allows at initial submission: 'manuscripts using other formats may be submitted'.
+- A PDF of text and figures is accepted for initial submission; Word or LaTeX plus TIFF or EPS is required only on acceptance.
+- Data sharing is mandated and a data availability statement is selected in the submission system, so it is a separate file here.
+- CRediT contributions are mandatory and cannot be changed after acceptance.
 
-**Not verified — check these on the journal's own page before submitting:**
-- every mechanical requirement: Wiley returned HTTP 403 for the author-guidelines page, so nothing in this folder was read off an official page
-- the article types, and any length limit for a full research article
-- the abstract word limit, and whether a Significance Statement is wanted at all and at what length (the 61-word one here is a guess at the usual fifty to a hundred)
-- the required section order and section names
-- reference style: the list here is the manuscript's own numbered style, unchecked
-- figure formats, dpi, width and colour policy
-- supplementary naming and format rules
-- accepted manuscript formats, and whether a single-file PDF submission is allowed
-- where the data, funding, conflict-of-interest and contribution statements must sit
-- whether a cover letter is required, the preprint policy, and the APC
+**Over this journal's length guidance.** It asks that a published article not exceed about 5,000 words of text; the running text here is 8,599. The wording is 'about' and 'should', and the five figures are inside the ten display items allowed, so this is a revision-stage negotiation rather than a bar to submission -- but it is the one thing about this folder that does not fit, and the two other journals in this set state no length limit at all.
 
-Still to supply: the repository URL and the archived release DOI in data_availability.md,
-the funders in financial_disclosure.md, the Acknowledgements, and the author
-contributions.
+This journal numbers main-text tables with Roman numerals. The manuscript has no main-text table -- the comparison that was one is now a supplementary table -- so there is nothing to renumber; the supplementary tables keep S1 to S11.
+
+**This journal asks for something the manuscript does not yet carry:**
+- a telephone number and a fax number for the corresponding author, which the title page and the checklist both ask for and the manuscript does not carry
+- manufacturer names and addresses for any brand-name product named in the text
+
+Still to supply: the repository URL and the archived release DOI in the data availability
+statement, the funders, the Acknowledgements text, the author contributions, and the
+suggested reviewers. The AI disclosure states what was actually done and needs the
+authors' confirmation before it is sent.
 
 The manuscript quotes 359 registered numbers.

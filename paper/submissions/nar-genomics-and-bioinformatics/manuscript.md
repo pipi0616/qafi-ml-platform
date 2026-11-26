@@ -20,33 +20,20 @@ ORCID: Shaopei Ye 0009-0006-3598-0469; Peng Chen 0009-0001-1105-6638
 
 ## Abstract
 
-Variant effect predictors return one number per substitution, and one number cannot say *which* part
-of a protein a mutation broke. We predict two for proteins with no measurements of their own: the
-free energy cost to folding and the cost to function. A thermodynamic readout over a shared
-predictor does it: an abundance assay reads the folded fraction alone, an activity assay reads
-folding and function together, a kcal/mol measurement reads the folding energy itself. Assays of
-different kinds therefore train one model, and the split is pinned by the measurements rather than
-fitted freely. We identify what makes that split recoverable: proteins whose same variants are
-measured both ways. Trained on every protein the two energies are barely distinguishable (correlated
-0.85 on a held-out protein, against 0.19
-for that protein's measured energies); restricting the readout to paired proteins gives
-0.66 with the functional energy intact, where two standard
-remedies fail. On held-out KRAS, whose seven free energies are in kcal/mol, the matching energy
-tracks its own measurement in all seven comparisons, 6 significantly
-under a position-level bootstrap, and against that library's raw fitness it wins all
-7 tests the data support. On 3 further held-out
-proteins the folding axis holds in every case and the functional axis in
-2, and the two energies lean opposite ways on the same protein,
-which no single score can do. Positions the functional energy calls costly are enriched
-6.3-fold for annotated functional residues and
-4.5-fold for co-crystal contacts, drug pockets beat compact patches of their
-own protein in 9 of 21 cases, and an approved
-chaperone's response list is ranked at 0.76 AUROC with nothing fitted. A
-census of 2,777 public score sets finds 16 human
-proteins measured both ways, making the experiments rather than the architecture the binding
-constraint.
-
----
+Variant effect predictors return one number per substitution, and cannot say which part of a protein a
+mutation broke. We predict two for proteins with no measurements of their own: the free energy costs
+to folding and to function. A thermodynamic readout over a shared predictor does it: an abundance
+assay reads the folded fraction alone, an activity assay reads both costs together, and a measurement
+in kcal/mol reads the folding energy itself. Assays of different kinds therefore train one model, with
+the split pinned by the measurements rather than fitted freely. We identify what makes the split
+recoverable: proteins whose same variants are measured both ways. Trained on every protein the two
+energies collapse together; restricting the readout to those paired proteins separates them with the
+functional energy intact. On a held-out protein with seven free energies known in kcal/mol, each
+energy tracks its own measurement in every comparison. On 3 further
+held-out proteins the folding axis holds in every case, and within one protein the two energies lean
+opposite ways, which no single score can do. A census of 2,777 public score sets
+finds 16 such human proteins, making the experiments rather than the
+architecture the binding constraint.
 
 ## Introduction
 
@@ -101,7 +88,7 @@ model, and it sets the agenda for anything built this way.
 
 ---
 
-## Materials and Methods
+## Materials and methods
 
 ### Measurements
 
@@ -845,7 +832,7 @@ screens filed among loss-of-function ones. We list the ones we excluded and why 
 
 ---
 
-## Data and code availability
+## Data availability
 
 Every input is public and is fetched by the repository's own ingestion step from the version pinned in
 `config/sources.toml`: MaveDB's release, ProteinGym, the Tsuboyama mega-scale stability set, AlphaFold
@@ -865,9 +852,46 @@ The manuscript itself is in the repository as a template whose numbers are place
 that fills them from the registry. Rendering it is the fastest way to check that a number in the text is
 the number in the artefact, and it fails rather than guessing if an artefact is missing.
 
+All novel components are open source.
+
+## Supplementary data
+
+Supplementary Data are available at NAR Genomics and Bioinformatics Online.
+
 ## Acknowledgements
 
 *(to fill in)*
+
+The relative contributions of all authors are stated in the Author contributions section below.
+
+Use of AI tools: A large language model assistant (Anthropic Claude) was used in preparing this
+work: to draft and revise the text, to write and review analysis code, and to check the manuscript
+against the claim registry. It was not used to generate data or results. Every number in the
+manuscript and in the supplementary note is computed by the accompanying code from a stored artefact
+and inserted into the text by that registry, and a test fails if the text states a result the registry
+does not hold or if a number is typed into the prose by hand, so no reported value can originate from a
+language model. The authors designed the study, ran the analyses, checked every output, and are
+responsible for the content.
+
+## Author contributions
+
+*(to fill in and confirm with the co-authors before submission.)*
+
+- Shaopei Ye — Conceptualization, Methodology, Software, Formal analysis, Investigation, Data curation,
+  Writing – original draft, Visualization
+- Lan Wang — Investigation, Validation, Writing – review & editing
+- Peng Chen — Conceptualization, Supervision, Project administration, Writing – review & editing
+
+Shaopei Ye and Lan Wang contributed equally. Peng Chen is the corresponding author.
+
+## Funding
+
+*(to fill in: funders and grant numbers for each author, or the unfunded wording "The
+author(s) received no specific funding for this work.")*
+
+## Conflict of interest
+
+The authors declare no competing interests.
 
 ## References
 
@@ -928,31 +952,5 @@ pipeline pins. Page or table numbers are given where a specific value was taken 
 
 *(Volume, page and year fields marked incomplete above should be completed against the publisher record
 before submission; each entry is pinned in `config/sources.toml` by release, DOI or accession.)*
-
----
-
-## Supplementary material
-
-Supplementary Note 1 holds the detailed version of every analysis the Results summarises: the
-arm-by-arm account of the identifiability comparison and the simulation behind it, the independence and
-calibration of the KRAS measurements, CRX and the homology split, the control analyses behind the
-annotation enrichment and its thresholds, the pocket tallies under conventional tests, the census's
-threshold sweep and blind spots, and the folding-stability benchmark (Table S11).
-
-| | |
-|---|---|
-| Table S1 | Every score set the census excluded, with the reason it was excluded |
-| Table S2 | Leave-one-protein-out comparison of every readout configuration tried |
-| Table S3 | KRAS: all seven measured free energies against both predicted energies |
-| Table S4 | The held-out proteins measured both ways, both axes |
-| Table S5 | Both decompositions on every protein and measurement they share |
-| Table S6 | The numbers parsed from a notebook's output rather than re-derived by the tests |
-| Table S7 | KRAS against its own raw fitness, with no inferred energies in the comparison |
-| Table S8 | Each drug pocket against compact patches of the same size in the same protein |
-| Table S9 | Recovering two energies that are known, by how many proteins are measured both ways |
-| Table S10 | The additivity panel against the wild-type stability it assumes |
-| Table S11 | Folding stability in kcal/mol, on the published mega-scale split |
-| Figure S1 | Additivity: the published double-mutant benchmark, and energies against fitness |
-| Figure S2 | Both decompositions on all thirteen measurements they share |
 
 ---

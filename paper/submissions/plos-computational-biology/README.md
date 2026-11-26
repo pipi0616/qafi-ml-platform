@@ -3,14 +3,15 @@
 Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun
 `paper/submissions.py`, or the three folders will stop agreeing with each other.
 
-- manuscript.md — 10,564 words, sections in this journal's order
-- cover_letter.md — replace «date» before sending
+- manuscript.md — 10,564 words in the file, 8,599 of running text, sections in
+  this journal's order
+- cover_letter.md — replace «date», and name 4 reviewers before sending
 - figures/ — 7 files, PDF for submission and PNG for preview
 - supplementary/ — the supplementary note and 10 tables
-- data_availability.md, financial_disclosure.md, competing_interests.md,
-  author_contributions.md — the statements that belong outside the manuscript file
+- data_availability.md, financial_disclosure.md, competing_interests.md, author_contributions.md — the statements this journal takes
+  in its submission system rather than in the manuscript file
 
-Checked against: the submission-guidelines, figures and supporting-information pages, fetched.
+Checked against: the submission guidelines, the figure guidelines and the supporting-information guidelines, read in full.
 
 Applied:
 - Section order is the journal's: Abstract, Author Summary, Introduction, Results, Discussion, Materials and Methods, Acknowledgments, References, then the supporting information captions last.
@@ -19,10 +20,15 @@ Applied:
 - Funding, competing interests, author contributions (CRediT) and data availability are entered in the submission system rather than the manuscript, so each is a separate file here.
 - Figure captions are kept in one block rather than after the paragraph that first cites each figure, which is what the journal asks for in the final file; move them when the manuscript is converted for the revised submission.
 - Figures: TIFF or EPS at 300-600 dpi, at most 2250 x 2625 px and 10 MB each, RGB or greyscale, Arial/Times 8-12 pt, named Fig1.tif. The PDFs here are for the single-file initial submission, which the journal accepts; figure formatting is waived until provisional acceptance.
+- No length limit, which is why this is the folder the manuscript fits without cutting.
 - Still to do by hand: double spacing and continuous line numbers in the final DOC or PDF, four suggested reviewers and suggested editors in the submission system, and a striking image if one is wanted.
 
-Still to supply: the repository URL and the archived release DOI in data_availability.md,
-the funders in financial_disclosure.md, the Acknowledgements, and the author
-contributions.
+**Not verified — check on the journal's own page before submitting:**
+- whether the journal wants a statement about the use of AI tools: its pages do not ask for one, and the statement the other two journals require is in ai_disclosure.md here rather than in the manuscript
+
+Still to supply: the repository URL and the archived release DOI in the data availability
+statement, the funders, the Acknowledgements text, the author contributions, and the
+suggested reviewers. The AI disclosure states what was actually done and needs the
+authors' confirmation before it is sent.
 
 The manuscript quotes 359 registered numbers.

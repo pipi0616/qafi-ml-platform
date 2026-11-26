@@ -18,35 +18,38 @@ ORCID: Shaopei Ye 0009-0006-3598-0469; Peng Chen 0009-0001-1105-6638
 
 ---
 
+## Title page
+
+Running title: Two free energies instead of one score (38 characters, the journal allows 50)
+
+*(to fill in once the manuscript is converted to Word: total manuscript pages and supplementary pages.)*
+
+Display items: 5 figures, no table in the main text.
+
+Supplementary material: Supplementary Note 1 (`supplementary_note_1.md`), 10 supplementary tables (`s1_excluded_score_sets.md` to `s10_additivity_sweep.md`) and 2 supplementary figures (`FigureS1`, `FigureS2`); described in the Supplementary Material section.
+
 ## Abstract
 
 Variant effect predictors return one number per substitution, and one number cannot say *which* part
 of a protein a mutation broke. We predict two for proteins with no measurements of their own: the
-free energy cost to folding and the cost to function. A thermodynamic readout over a shared
-predictor does it: an abundance assay reads the folded fraction alone, an activity assay reads
-folding and function together, a kcal/mol measurement reads the folding energy itself. Assays of
-different kinds therefore train one model, and the split is pinned by the measurements rather than
-fitted freely. We identify what makes that split recoverable: proteins whose same variants are
-measured both ways. Trained on every protein the two energies are barely distinguishable (correlated
-0.85 on a held-out protein, against 0.19
-for that protein's measured energies); restricting the readout to paired proteins gives
-0.66 with the functional energy intact, where two standard
-remedies fail. On held-out KRAS, whose seven free energies are in kcal/mol, the matching energy
-tracks its own measurement in all seven comparisons, 6 significantly
-under a position-level bootstrap, and against that library's raw fitness it wins all
-7 tests the data support. On 3 further held-out
-proteins the folding axis holds in every case and the functional axis in
-2, and the two energies lean opposite ways on the same protein,
-which no single score can do. Positions the functional energy calls costly are enriched
-6.3-fold for annotated functional residues and
-4.5-fold for co-crystal contacts, drug pockets beat compact patches of their
-own protein in 9 of 21 cases, and an approved
-chaperone's response list is ranked at 0.76 AUROC with nothing fitted. A
-census of 2,777 public score sets finds 16 human
-proteins measured both ways, making the experiments rather than the architecture the binding
-constraint.
-
----
+free energy costs to folding and to function. A thermodynamic readout over a shared predictor does
+it: an abundance assay reads the folded fraction alone, an activity assay reads folding and function
+together, a kcal/mol measurement reads the folding energy itself. Assays of different kinds therefore
+train one model, with the split pinned by the measurements rather than fitted freely. We identify what
+makes the split recoverable: proteins whose same variants are measured both ways. Trained on every
+protein the two energies barely separate (correlated 0.85 on a
+held-out protein, against 0.19 for that protein's measured energies);
+restricting the readout to paired proteins gives 0.66, the
+functional energy intact. On held-out KRAS, with seven free energies in kcal/mol, each energy tracks
+its own measurement in all seven comparisons, 6 significantly under
+a position-level bootstrap. On 3 further held-out proteins the folding axis
+holds in every case and the functional axis in 2, and the two
+energies lean opposite ways within one protein, which no single score can do. Positions the functional
+energy calls costly are enriched 6.3-fold for annotated functional residues,
+and an approved chaperone's response list is ranked at 0.76 AUROC with nothing
+fitted. A census of 2,777 public score sets finds
+16 such human proteins, making experiments rather than architecture the
+binding constraint.
 
 ## Significance Statement
 
@@ -55,6 +58,10 @@ or its function. We predict both as free energies, letting the assay type — ab
 the split so that incompatible experiments train one model; we establish which experiments make the
 split recoverable; and we validate each energy on proteins the model never saw, including a drug's own
 response list.
+
+## Keywords
+
+variant effect prediction; protein stability; free energy decomposition; deep mutational scanning; identifiability; protein function
 
 ## Introduction
 
@@ -853,25 +860,9 @@ above; and figures drawn from numbers typed by hand, now computed from the artef
 
 ---
 
-## Data and code availability
+## Supplementary Material
 
-Every input is public and is fetched by the repository's own ingestion step from the version pinned in
-`config/sources.toml`: MaveDB's release, ProteinGym, the Tsuboyama mega-scale stability set, AlphaFold
-structures, a Swiss-Prot release, BioLiP, the Protein Data Bank entries listed with the drug pockets, and
-ESM-2 650M at a fixed Hugging Face revision. No input is redistributed here and none needs to be, since
-the pinned version is what the scripts fetch.
-
-Every figure, table and number in the manuscript is produced from an intermediate artefact on disk, and
-those artefacts — the per-variant predictions, the per-fold cross-validation results, the per-pocket
-ranks, the orientation and exclusion tables, the survey's score-set listing — are the layer a reader
-needs in order to check a figure without a GPU or a week of compute. They are archived with the code
-rather than regenerated on trust: about 200 MB of Parquet, deposited at the release DOI below.
-
-*(to fill in: repository URL, archived release DOI)*
-
-The manuscript itself is in the repository as a template whose numbers are placeholders, with the script
-that fills them from the registry. Rendering it is the fastest way to check that a number in the text is
-the number in the artefact, and it fails rather than guessing if an artefact is missing.
+Supplementary Note 1 (`supplementary_note_1.md`) and 10 supplementary tables (`s1_excluded_score_sets.md` through `s10_additivity_sweep.md`) accompany this article, with two supplementary figures (`FigureS1`, `FigureS2`). The note contains the detailed version of every analysis in the Results, including the identifiability analysis arm by arm, the per-protein comparisons behind each held-out test, and the folding-stability benchmark in kcal/mol; the tables are the per-row data behind each of them.
 
 ## Acknowledgements
 
@@ -939,28 +930,17 @@ before submission; each entry is pinned in `config/sources.toml` by release, DOI
 
 ---
 
-## Supplementary material
+## Use of AI tools
 
-Supplementary Note 1 holds the detailed version of every analysis the Results summarises: the
-arm-by-arm account of the identifiability comparison and the simulation behind it, the independence and
-calibration of the KRAS measurements, CRX and the homology split, the control analyses behind the
-annotation enrichment and its thresholds, the pocket tallies under conventional tests, the census's
-threshold sweep and blind spots, and the folding-stability benchmark (Table S11).
+A large language model assistant (Anthropic Claude) was used in preparing this
+work: to draft and revise the text, to write and review analysis code, and to check the manuscript
+against the claim registry. It was not used to generate data or results. Every number in the
+manuscript and in the supplementary note is computed by the accompanying code from a stored artefact
+and inserted into the text by that registry, and a test fails if the text states a result the registry
+does not hold or if a number is typed into the prose by hand, so no reported value can originate from a
+language model. The authors designed the study, ran the analyses, checked every output, and are
+responsible for the content.
 
-| | |
-|---|---|
-| Table S1 | Every score set the census excluded, with the reason it was excluded |
-| Table S2 | Leave-one-protein-out comparison of every readout configuration tried |
-| Table S3 | KRAS: all seven measured free energies against both predicted energies |
-| Table S4 | The held-out proteins measured both ways, both axes |
-| Table S5 | Both decompositions on every protein and measurement they share |
-| Table S6 | The numbers parsed from a notebook's output rather than re-derived by the tests |
-| Table S7 | KRAS against its own raw fitness, with no inferred energies in the comparison |
-| Table S8 | Each drug pocket against compact patches of the same size in the same protein |
-| Table S9 | Recovering two energies that are known, by how many proteins are measured both ways |
-| Table S10 | The additivity panel against the wild-type stability it assumes |
-| Table S11 | Folding stability in kcal/mol, on the published mega-scale split |
-| Figure S1 | Additivity: the published double-mutant benchmark, and energies against fitness |
-| Figure S2 | Both decompositions on all thirteen measurements they share |
+## Conflict of interest
 
----
+The authors declare no competing interests.

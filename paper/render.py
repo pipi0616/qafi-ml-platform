@@ -15,11 +15,14 @@ import re
 from pathlib import Path
 
 RESULTS = Path("paper/results.json")
-# The main text and the supplementary note are rendered the same way: a number moved into the note to
-# make room in the main text is still a registered number, not a typed one.
+# The main text, the supplementary note and the shorter abstracts two of the three journals ask for
+# are all rendered the same way: a number moved into the note to make room in the main text, or kept in
+# a 200-word abstract, is still a registered number and not a typed one.
 DOCUMENTS = {
     Path("paper/manuscript.md"): Path("paper/manuscript_rendered.md"),
     Path("paper/supplementary_note.md"): Path("paper/supplementary_note_rendered.md"),
+    Path("paper/abstract_250.md"): Path("paper/abstract_250_rendered.md"),
+    Path("paper/abstract_200.md"): Path("paper/abstract_200_rendered.md"),
 }
 TEMPLATE, RENDERED = next(iter(DOCUMENTS.items()))
 PLACEHOLDER = re.compile(r"\{\{([a-z0-9_]+)(?::([^}]+))?\}\}")

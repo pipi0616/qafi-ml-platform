@@ -1,24 +1,28 @@
 """Three submission folders, rendered from the one manuscript so the numbers cannot diverge.
 
 Each journal wants a different arrangement of the same material, so the sections are reordered here
-rather than maintained as three documents. Nothing is rewritten: a sentence that differs between
-folders would be a sentence only one set of reviewers has seen. What does differ between folders is
-mechanical -- section names, the order of the back matter, what goes in a separate file, and how the
-supporting information is labelled.
+rather than maintained as three documents. Nothing is argued differently in one folder than another: a
+sentence that differed between folders would be a sentence only one set of reviewers has seen. What
+does differ is mechanical -- which abstract, what the sections are called and in what order, which
+statements sit in the manuscript rather than in the submission system, and how the supporting
+information is labelled and numbered.
 
-Only PLOS Computational Biology's requirements were readable: its submission, figure and
-supporting-information pages were fetched and the rules below come from them. Wiley refuses automated
-fetches of the Protein Science guidelines, and the format section of NAR Genomics and Bioinformatics'
-instructions sits behind a client-side anchor, so for those two only the policies their reachable pages
-state are applied. Each folder's README lists what is still unverified for that journal, rather than
-leaving a reader to assume all three were checked.
+All three journals' author guidelines were read in full before this file was written, and every rule
+below is one of theirs rather than a convention. They disagree more than they agree. The abstract is
+capped at 300 words, 250 words and 200 words respectively, so three abstracts are rendered from the
+registry rather than one being trimmed by hand. Materials and Methods follows the Discussion for two of
+them and precedes the Results for the third. PLOS wants the funding, competing-interest, contribution
+and data statements in its submission system and not in the manuscript; NAR Genomics and Bioinformatics
+wants all of them in the manuscript, in a fixed order after the Discussion; Protein Science wants the
+conflict-of-interest statement at the end of the manuscript file. Two of the three require a statement
+about the use of AI tools, which PLOS's pages do not mention.
 
 Run after render.py:
 
     uv run python -I paper/submissions.py
 
-Writes paper/submissions/<journal>/ with the manuscript, the figures, the supplement, the separate
-statements each journal wants, and a cover letter.
+Writes paper/submissions/<journal>/ with the manuscript, the figures, the supplement, whatever
+statements that journal keeps outside the manuscript, and a cover letter.
 """
 
 from __future__ import annotations
@@ -34,7 +38,19 @@ FIGURES = Path("paper/figures")
 TABLES = Path("paper/tables")
 OUT = Path("paper/submissions")
 
-SHORT_TITLE = "Two free energies instead of one score"  # PLOS allows 70 characters
+# Protein Science allows a running title of 50 characters, which is the tightest of the three; PLOS
+# allows 70 and NAR Genomics and Bioinformatics states none.
+SHORT_TITLE = "Two free energies instead of one score"
+
+# Protein Science asks for four to ten keywords, NAR Genomics and Bioinformatics none, PLOS none.
+KEYWORDS = [
+    "variant effect prediction",
+    "protein stability",
+    "free energy decomposition",
+    "deep mutational scanning",
+    "identifiability",
+    "protein function",
+]
 
 # The figure files in the order the manuscript numbers them.
 FIGURE_ORDER = [
@@ -50,6 +66,8 @@ FIGURE_ORDER = [
 JOURNALS = {
     "plos-computational-biology": {
         "name": "PLOS Computational Biology",
+        "abstract": None,  # the manuscript's own, which its 300-word cap allows
+        "abstract_cap": 300,
         "order": [
             "Abstract",
             "Author Summary",
@@ -64,7 +82,16 @@ JOURNALS = {
         ],
         "methods_title": "Materials and Methods",
         "plos_labels": True,
-        "verified": "the submission-guidelines, figures and supporting-information pages, fetched",
+        "separate_statements": [
+            "data_availability.md",
+            "financial_disclosure.md",
+            "competing_interests.md",
+            "author_contributions.md",
+        ],
+        "reviewers": 4,
+        "supply": [],
+        "verified": "the submission guidelines, the figure guidelines and the supporting-information"
+        " guidelines, read in full",
         "notes": [
             "Section order is the journal's: Abstract, Author Summary, Introduction, Results,"
             " Discussion, Materials and Methods, Acknowledgments, References, then the supporting"
@@ -83,50 +110,93 @@ JOURNALS = {
             " greyscale, Arial/Times 8-12 pt, named Fig1.tif. The PDFs here are for the single-file"
             " initial submission, which the journal accepts; figure formatting is waived until"
             " provisional acceptance.",
+            "No length limit, which is why this is the folder the manuscript fits without cutting.",
             "Still to do by hand: double spacing and continuous line numbers in the final DOC or PDF,"
             " four suggested reviewers and suggested editors in the submission system, and a striking"
             " image if one is wanted.",
         ],
-        "unverified": [],
+        "unverified": [
+            "whether the journal wants a statement about the use of AI tools: its pages do not ask for"
+            " one, and the statement the other two journals require is in ai_disclosure.md here rather"
+            " than in the manuscript",
+        ],
     },
     "protein-science": {
         "name": "Protein Science",
+        "abstract": Path("paper/abstract_250_rendered.md"),
+        "abstract_cap": 250,
+        "short_title_cap": 50,
         "order": [
+            "Title page",
             "Abstract",
             "Significance Statement",
+            "Keywords",
             "Introduction",
             "Results",
             "display",
             "Discussion",
             "Methods",
-            "Data and code availability",
+            "Supplementary Material",
             "Acknowledgements",
             "References",
-            "Supporting information",
+            "AI disclosure",
+            "Conflict of interest",
         ],
         "methods_title": "Materials and Methods",
-        "verified": None,
+        "tables": "roman",
+        "text_budget": 5000,
+        "separate_statements": ["data_availability.md", "author_contributions.md"],
+        "reviewers": 6,
+        "supply": [
+            "a telephone number and a fax number for the corresponding author, which the title page"
+            " and the checklist both ask for and the manuscript does not carry",
+            "manufacturer names and addresses for any brand-name product named in the text",
+        ],
+        "verified": "the detailed instructions for authors, read in full",
         "notes": [
-            "A Significance Statement precedes the Introduction.",
-            "Methods are titled 'Materials and Methods' and follow the Discussion.",
+            "Article type: Methods and Applications, whose format is the same as a Full-Length"
+            " Article -- 'new methods and approaches that are expected to have broad applicability',"
+            " illustrated by specific examples, with the software available from a stated website.",
+            "The abstract is capped at 250 words, not the 300 PLOS allows, so this folder uses a"
+            " separately rendered 250-word abstract. Both are filled from the same registry.",
+            "A 50-to-75-word statement of the work's importance, written for a broader audience,"
+            " follows the abstract; the one here is checked against that range.",
+            "Four to ten keywords are required and follow the significance statement.",
+            "Running title of 50 characters or less, which is tighter than PLOS's 70.",
+            "Section order is the journal's: Abstract and keywords, Introduction, Results,"
+            " Discussion, Materials and Methods (which the guidelines state explicitly follows the"
+            " Discussion), Supplementary Material, Acknowledgments, References, Tables, Figure"
+            " legends, Figures.",
+            "Tables are numbered with Roman numerals and grouped after the References; the"
+            " manuscript's table cross-references are renumbered to match.",
+            "A Supplementary Material section follows Materials and Methods and names the files, and"
+            " the same description is repeated on the title page, which is what the checklist asks"
+            " for.",
+            "The conflict-of-interest statement goes at the end of the manuscript file, not in the"
+            " submission system.",
+            "An AI disclosure statement is required in the manuscript: what was used, which parts it"
+            " affected, and how its output was verified.",
+            "The title page carries the running title and the counts of manuscript pages,"
+            " supplementary pages, tables and figures, which are filled in once the file is"
+            " converted.",
+            "A cover letter is mandatory and must carry a significance synopsis, at least six"
+            " suggested reviewers with e-mail addresses, and a note of each one's expertise; a"
+            " submission without it is returned.",
+            "Citations in the body are preferred as author-year. The manuscript names its sources in"
+            " prose and carries a numbered list, which Free Format Submission explicitly allows at"
+            " initial submission: 'manuscripts using other formats may be submitted'.",
+            "A PDF of text and figures is accepted for initial submission; Word or LaTeX plus TIFF or"
+            " EPS is required only on acceptance.",
+            "Data sharing is mandated and a data availability statement is selected in the submission"
+            " system, so it is a separate file here.",
+            "CRediT contributions are mandatory and cannot be changed after acceptance.",
         ],
-        "unverified": [
-            "every mechanical requirement: Wiley returned HTTP 403 for the author-guidelines page, so"
-            " nothing in this folder was read off an official page",
-            "the article types, and any length limit for a full research article",
-            "the abstract word limit, and whether a Significance Statement is wanted at all and at"
-            " what length (the 61-word one here is a guess at the usual fifty to a hundred)",
-            "the required section order and section names",
-            "reference style: the list here is the manuscript's own numbered style, unchecked",
-            "figure formats, dpi, width and colour policy",
-            "supplementary naming and format rules",
-            "accepted manuscript formats, and whether a single-file PDF submission is allowed",
-            "where the data, funding, conflict-of-interest and contribution statements must sit",
-            "whether a cover letter is required, the preprint policy, and the APC",
-        ],
+        "unverified": [],
     },
     "nar-genomics-and-bioinformatics": {
         "name": "NAR Genomics and Bioinformatics",
+        "abstract": Path("paper/abstract_200_rendered.md"),
+        "abstract_cap": 200,
         "order": [
             "Abstract",
             "Introduction",
@@ -134,38 +204,65 @@ JOURNALS = {
             "Results",
             "display",
             "Discussion",
-            "Data and code availability",
+            "Data availability",
+            "Supplementary data",
             "Acknowledgements",
+            "Author contributions",
+            "Funding",
+            "Conflict of interest",
             "References",
-            "Supporting information",
         ],
-        "methods_title": "Materials and Methods",
-        "verified": "General_Instructions and the journal homepage, fetched: the policies only",
+        "methods_title": "Materials and methods",
+        "reviewers": 6,
+        "separate_statements": [],
+        "supply": [
+            "the affiliations must carry Department/Division/Unit, Institution, Town, Postal Code and"
+            " Country; the first affiliation has no department and no postal code, and the second and"
+            " third have no postal code for the department",
+            "an ORCID iD for Lan Wang, if the submitting author is not Shaopei Ye or Peng Chen",
+            "the guidelines say the relative contributions of all authors must appear under"
+            " Acknowledgements as well as in the mandatory Author contributions statement; the"
+            " Acknowledgements here point to that section rather than repeating it, which is worth"
+            " confirming with the editorial office",
+        ],
+        "verified": "the author guidelines and the scope and criteria page, read in full",
         "notes": [
-            "Methods precede Results.",
-            "Methods are titled 'Materials and Methods'.",
-            "Verified policies that are applied here: the data availability statement sits in the"
-            " paper; code goes to Zenodo or FigShare with its DOI in that statement by revision; an"
-            " Author Contributions statement is mandatory and is a separate file here; ethics"
-            " statements would go in the Methods; conflicts of interest are declared in the"
-            " submission system; and the cover letter must disclose any preprint and say how it"
-            " differs.",
-            "The submission system asks for at least six suggested reviewers.",
+            "Article type: a Methods paper, which the scope page asks to 'detail computational"
+            " methodological developments of the highest originality and usefulness' and to deliver"
+            " results whose biological merit can be quantified or compared with alternatives.",
+            "The abstract must be a single paragraph of at most 200 words with no subheadings, no"
+            " citations, no abbreviations, no URLs and no references to figures, so this folder uses a"
+            " separately rendered 200-word abstract filled from the same registry.",
+            "Materials and methods precedes the Results, which is the opposite of the other two"
+            " journals and is stated in the journal's article structure.",
+            "The back matter is in the journal's fixed order: Data availability, the supplementary"
+            " data statement, Acknowledgements, Author contributions, Funding, Conflict of interest,"
+            " then References. All of them sit in the manuscript rather than in the submission"
+            " system.",
+            "The supplementary statement is the journal's required sentence verbatim:"
+            " 'Supplementary Data are available at NAR Genomics and Bioinformatics Online'.",
+            "Equal contribution is marked with a dagger and the journal's exact footnote, corresponding"
+            " authors with an asterisk, and the relative contributions of all authors appear under"
+            " Acknowledgements as the guidelines require.",
+            "Use of AI tools must be disclosed both in the cover letter and in the Methods or"
+            " Acknowledgements; it is in the Acknowledgements here and in the cover letter.",
+            "Tables and figures are embedded in the text to facilitate reviewing, numbered"
+            " consecutively in Arabic numerals with captions; high-resolution images are required by"
+            " revision at the latest.",
+            "References follow NAR's numbered style. Preprints with a DOI may appear in the main list"
+            " and are tagged at copy-editing; URLs are embedded in the main text rather than cited.",
+            "A PDF is the only file required at submission; LaTeX sources are requested at revision."
+            " The OUP 'Modern Large' LaTeX template is the recommended one.",
+            "Novel bioinformatics components must be open source and functional at submission, and"
+            " the data behind the results must be accessible at submission -- a condition of review,"
+            " not of acceptance.",
+            "At least six suggested reviewers at submission, and an ORCID iD for the submitting author.",
+            "No word, figure or reference limit applies to a Methods paper; the 3,000-word limit"
+            " belongs to Application Notes.",
+            "Fully open access: an article processing charge is payable on acceptance, with waivers"
+            " and Read-and-Publish agreements listed on the journal's charges page.",
         ],
-        "unverified": [
-            "the format section of the instructions sits behind a client-side anchor"
-            " (author-guidelines#section-13) that the fetched text does not contain, and the NAR main"
-            " instructions it defers to truncate before that section",
-            "any word, page or figure limit for a Standard Paper",
-            "the abstract word limit, and whether it is structured",
-            "the required section order and section names (Methods before Results is this folder's"
-            " assumption, not something read off the page)",
-            "reference style and its exact format",
-            "figure formats, dpi, width and colour charges",
-            "supplementary data naming, and whether one combined PDF is required",
-            "the accepted manuscript file formats",
-            "the Standard Paper APC",
-        ],
+        "unverified": [],
     },
 }
 
@@ -232,56 +329,140 @@ parsed from a notebook's recorded output rather than recomputed are listed in th
 softest in the paper.
 
 The work has not been posted as a preprint, is not under consideration elsewhere, and we have no
-competing interests to declare.
-
+competing interests to declare.{ai}
+{reviewers}
 Yours sincerely,
 
 Peng Chen, on behalf of the authors
 {email}
 """
 
-PLOS_FIT = """
+AI_IN_LETTER = """
+
+A large language model assistant (Anthropic Claude) was used to draft and revise the text and to write
+and review analysis code. It was not used to generate data or results: every number in the manuscript
+is computed by the accompanying code from a stored artefact and inserted by a registry that a test
+checks, so no reported value originates from a language model. The manuscript carries the same
+disclosure."""
+
+# PLOS asks in its cover letter why the paper suits the journal; Protein Science asks for a significance
+# synopsis, which the letter's second paragraph already is; NAR Genomics and Bioinformatics asks for the
+# preprint position, which the letter states. One paragraph per journal, in that journal's terms.
+JOURNAL_FIT = {
+    "plos-computational-biology": """
 We think the paper suits PLOS Computational Biology because its contribution is a modelling result with
 an experimental consequence rather than a leaderboard position, and because the census is a negative
 result about the available data that a journal without a length limit can publish in full. What we hope
 will interest the field is the specification it produces: the experiment that would most improve
 mechanism prediction is a particular and cheap one, and it has been done for about sixteen human
 proteins.
-"""
+""",
+    "protein-science": """
+We are submitting this as a Methods and Applications article: the contribution is an approach that any
+predictor with a residue representation could be fitted through, illustrated on specific proteins, with
+the software open and available from the repository named in the data availability statement. We would
+note that the running text is longer than the journal's guidance of about five thousand words, because
+the identifiability result and its controls are what make the two energies interpretable rather than
+decorative; we would rather cut at revision, with the editor's view of which parts to keep, than cut
+now and be asked to restore them.
+""",
+    "nar-genomics-and-bioinformatics": """
+We are submitting this as a Methods paper. The method is a computational development whose output is
+quantified against measurements of both kinds and compared with the alternatives on the same rows, and
+it runs at proteome scale: both energies for every possible substitution of every protein in the human
+reference proteome. All novel components are open source and functional now, and the data behind every
+result is public and pinned to a release.
+""",
+}
 
-STATEMENTS = {
-    "data_availability.md": """# Data availability statement
 
-All data used in this work are public and pinned to a release in `config/sources.toml`: the MaveDB bulk
-release (Zenodo 20840937), the mega-scale folding stability dataset of Tsuboyama et al. (Zenodo
-7992926), the Domainome AbundancePCA experiment as MaveDB distributes it, the PSD95 PDZ3 libraries (GEO
-GSE184042), the precomputed values of Galpern et al. (Zenodo 21241135), the UniProt human reference
-proteome, AlphaFold DB human structures, and ESM-2 650M at the pinned Hugging Face revision.
+def reviewer_block(spec: dict) -> str:
+    """The suggested reviewers a journal asks for, as slots rather than as names.
 
-The analysis code, the claim registry that every number in the manuscript is rendered from, and the
-scripts that produce each artefact are in the repository at *(to fill in: repository URL)*, archived at
-*(to fill in: archived release DOI)*.""",
-    "financial_disclosure.md": """# Financial disclosure
+    Protein Science returns any submission whose cover letter does not carry at least six suggested
+    reviewers with e-mail addresses and a note of their expertise, and NAR Genomics and Bioinformatics
+    asks for six at submission. The expertise each slot should match is filled in here; the names and
+    addresses are not, because inventing a researcher's e-mail address would be worse than leaving the
+    line blank.
+    """
+    if spec["reviewers"] < 6:
+        return ""
+    wanted = [
+        "mega-scale or high-throughput folding stability measurement",
+        "machine-learned prediction of protein stability",
+        "deep mutational scanning of enzyme or signalling proteins",
+        "variant effect prediction and its benchmarks",
+        "protein biophysics: the fold and function split, or chaperone pharmacology",
+        "statistical identifiability in biological models",
+    ]
+    lines = [
+        "",
+        f"We suggest the following {spec['reviewers']} reviewers. None has been a co-author or"
+        " collaborator of ours in the past five years.",
+        "",
+    ]
+    lines += [f"{i}. *(name, e-mail)* — {area}" for i, area in enumerate(wanted, 1)]
+    lines.append("")
+    return "\n".join(lines)
 
-*(to fill in: funders and grant numbers for each author, or the unfunded wording "The author(s)
-received no specific funding for this work.")*
 
-PLOS asks for this in the submission system's Financial Disclosure field; it must not appear in the
-manuscript file.""",
-    "competing_interests.md": """# Competing interests
+# The statements themselves, written once. Which of them sits in the manuscript and which goes into the
+# submission system is the journal's decision, not the statement's, so each one is available both as a
+# manuscript section and as a standalone file.
+def data_availability(body: dict[str, str]) -> str:
+    """The manuscript's own data and code section, which is the statement all three journals want.
 
-The authors have declared that no competing interests exist.""",
-    "author_contributions.md": """# Author contributions (CRediT)
+    It is taken from the manuscript rather than written again here: it names the inputs, the pinned
+    versions, the intermediate artefacts a reader needs to check a figure without a GPU, and the
+    rendering step that checks the numbers. A shorter statement written for the submission form would
+    have been a second, worse version of the same text.
+    """
+    text = body["Data and code availability"]
+    return text.split("\n", 1)[1].strip() + "\n\nAll novel components are open source."
 
-*(to fill in and confirm with the co-authors before submission.)*
+
+FUNDING = """*(to fill in: funders and grant numbers for each author, or the unfunded wording "The
+author(s) received no specific funding for this work.")*"""
+
+COMPETING = "The authors declare no competing interests."
+
+CONTRIBUTIONS = """*(to fill in and confirm with the co-authors before submission.)*
 
 - Shaopei Ye — Conceptualization, Methodology, Software, Formal analysis, Investigation, Data curation,
   Writing – original draft, Visualization
 - Lan Wang — Investigation, Validation, Writing – review & editing
 - Peng Chen — Conceptualization, Supervision, Project administration, Writing – review & editing
 
-Shaopei Ye and Lan Wang contributed equally. Peng Chen is the corresponding author.""",
-}
+Shaopei Ye and Lan Wang contributed equally. Peng Chen is the corresponding author."""
+
+# Protein Science requires this in the manuscript and NAR Genomics and Bioinformatics in the cover
+# letter and in the Methods or Acknowledgements. It has to be accurate: what the tools were used for,
+# which parts of the work they touched, and what was done to check them.
+AI_DISCLOSURE = """A large language model assistant (Anthropic Claude) was used in preparing this
+work: to draft and revise the text, to write and review analysis code, and to check the manuscript
+against the claim registry. It was not used to generate data or results. Every number in the
+manuscript and in the supplementary note is computed by the accompanying code from a stored artefact
+and inserted into the text by that registry, and a test fails if the text states a result the registry
+does not hold or if a number is typed into the prose by hand, so no reported value can originate from a
+language model. The authors designed the study, ran the analyses, checked every output, and are
+responsible for the content."""
+
+SUPPLEMENTARY_SENTENCE = "Supplementary Data are available at NAR Genomics and Bioinformatics Online."
+
+
+def statements(body: dict[str, str]) -> dict[str, str]:
+    """The statements that live outside the manuscript, for the journals that want them there."""
+    return {
+        "data_availability.md": "# Data availability statement\n\n" + data_availability(body),
+        "financial_disclosure.md": "# Financial disclosure\n\n"
+        + FUNDING
+        + "\n\nPLOS asks for this in the submission system's Financial Disclosure field; it must not"
+        " appear in the manuscript file.",
+        "competing_interests.md": "# Competing interests\n\n" + COMPETING,
+        "author_contributions.md": "# Author contributions (CRediT)\n\n" + CONTRIBUTIONS,
+        "ai_disclosure.md": "# Use of AI tools\n\n" + AI_DISCLOSURE,
+    }
+
 
 SUPPORTING_CAPTIONS = [
     ("S1 Text", "Supplementary Note 1: the detailed version of every analysis in the Results."),
@@ -337,46 +518,130 @@ def supporting_section() -> str:
     return "\n".join(lines)
 
 
-def assemble(spec: dict, front: str, body: dict[str, str]) -> str:
+def supplementary_material(tables: int) -> str:
+    """Protein Science's own supplementary section: a short paragraph that names the files."""
+    return (
+        "## Supplementary Material\n\n"
+        f"Supplementary Note 1 (`supplementary_note_1.md`) and {tables} supplementary tables"
+        " (`s1_excluded_score_sets.md` through `s10_additivity_sweep.md`) accompany this article, with"
+        " two supplementary figures (`FigureS1`, `FigureS2`). The note contains the detailed version of"
+        " every analysis in the Results, including the identifiability analysis arm by arm, the"
+        " per-protein comparisons behind each held-out test, and the folding-stability benchmark in"
+        " kcal/mol; the tables are the per-row data behind each of them.\n"
+    )
+
+
+def title_page(tables: int, figures: int) -> str:
+    """What Protein Science's checklist wants on the title page and the front matter does not carry.
+
+    The title, the authors, their affiliations, the equal-contribution footnote and the corresponding
+    author are already in the manuscript's front matter above this section, so repeating them here
+    would give the copy-editor two versions to reconcile.
+    """
+    return (
+        "## Title page\n\n"
+        f"Running title: {SHORT_TITLE} ({len(SHORT_TITLE)} characters, the journal allows 50)\n\n"
+        "*(to fill in once the manuscript is converted to Word: total manuscript pages and"
+        " supplementary pages.)*\n\n"
+        f"Display items: {figures} figures, no table in the main text.\n\n"
+        f"Supplementary material: Supplementary Note 1 (`supplementary_note_1.md`), {tables}"
+        " supplementary tables (`s1_excluded_score_sets.md` to `s10_additivity_sweep.md`) and 2"
+        " supplementary figures (`FigureS1`, `FigureS2`); described in the Supplementary Material"
+        " section.\n"
+    )
+
+
+def statement_section(heading: str, text: str) -> str:
+    return f"## {heading}\n\n{text}\n"
+
+
+def keywords_section() -> str:
+    return "## Keywords\n\n" + "; ".join(KEYWORDS) + "\n"
+
+
+def assemble(spec: dict, front: str, body: dict[str, str], tables: int) -> str:
     """One journal's arrangement of the same sections."""
+    fixed = {
+        "Author Summary": AUTHOR_SUMMARY + "\n",
+        "Significance Statement": SIGNIFICANCE + "\n",
+        "Keywords": keywords_section(),
+        "Title page": title_page(tables, 5),
+        "Supplementary Material": supplementary_material(tables),
+        "Data availability": statement_section("Data availability", data_availability(body)),
+        "Supplementary data": statement_section("Supplementary data", SUPPLEMENTARY_SENTENCE),
+        "Author contributions": statement_section("Author contributions", CONTRIBUTIONS),
+        "Funding": statement_section("Funding", FUNDING),
+        "Conflict of interest": statement_section("Conflict of interest", COMPETING),
+        "AI disclosure": statement_section("Use of AI tools", AI_DISCLOSURE),
+    }
     out = [front.rstrip(), ""]
     for name in spec["order"]:
         if name == "display":
             if "Figures" in body:
                 out.append(body["Figures"])
+        elif name == "Abstract" and spec["abstract"] is not None:
+            out.append("## Abstract\n\n" + spec["abstract"].read_text().rstrip() + "\n")
         elif name == "Supporting information":
             if spec.get("plos_labels"):
                 out.append(supporting_section())
             elif "Supplementary material" in body:
                 out.append(body["Supplementary material"])
-        elif name == "Author Summary":
-            out.append(AUTHOR_SUMMARY + "\n")
-        elif name == "Significance Statement":
-            out.append(SIGNIFICANCE + "\n")
         elif name == "Methods":
             out.append(body["Methods"].replace("## Methods", f"## {spec['methods_title']}", 1))
         elif name == "Acknowledgements" and spec.get("plos_labels"):
             out.append(body["Acknowledgements"].replace("## Acknowledgements", "## Acknowledgments", 1))
+        elif name == "Acknowledgements" and not spec.get("separate_statements"):
+            # NAR Genomics and Bioinformatics wants the relative contributions of all authors and the
+            # AI disclosure under Acknowledgements, so the section carries both.
+            text = body["Acknowledgements"].rstrip()
+            out.append(
+                text + "\n\nThe relative contributions of all authors are stated in the Author"
+                " contributions section below.\n\nUse of AI tools: " + AI_DISCLOSURE + "\n"
+            )
+        elif name in fixed:
+            out.append(fixed[name])
         elif name in body:
             out.append(body[name])
     text = "\n".join(out).rstrip() + "\n"
-    return plos_labels(text) if spec.get("plos_labels") else text
+    if spec.get("plos_labels"):
+        text = plos_labels(text)
+    return text
 
 
 def words(text: str) -> int:
     return len(text.split())
 
 
-def check(abstract: str) -> list[str]:
-    """The length limits one journal states, enforced rather than left to a later read."""
+def body_words(body: dict[str, str]) -> int:
+    """The running text a journal counts: introduction through methods, without captions."""
+    return sum(
+        words(body[name]) for name in ("Introduction", "Results", "Discussion", "Methods") if name in body
+    )
+
+
+def check(spec: dict, abstract: str) -> list[str]:
+    """Each journal's stated limits, enforced here rather than left to a later read."""
     failures = []
-    if words(abstract) > 300:
-        failures.append(f"the abstract is {words(abstract)} words; PLOS caps it at 300")
-    summary = words(AUTHOR_SUMMARY.replace("## Author Summary", ""))
-    if not 150 <= summary <= 200:
-        failures.append(f"the Author Summary is {summary} words; PLOS asks for 150-200")
-    if len(SHORT_TITLE) > 70:
-        failures.append(f"the short title is {len(SHORT_TITLE)} characters; PLOS allows 70")
+    cap = spec["abstract_cap"]
+    if words(abstract) > cap:
+        failures.append(f"the abstract is {words(abstract)} words; {spec['name']} caps it at {cap}")
+    if len(SHORT_TITLE) > spec.get("short_title_cap", 70):
+        failures.append(
+            f"the running title is {len(SHORT_TITLE)} characters; "
+            f"{spec['name']} allows {spec.get('short_title_cap', 70)}"
+        )
+    if spec.get("plos_labels"):
+        summary = words(AUTHOR_SUMMARY.replace("## Author Summary", ""))
+        if not 150 <= summary <= 200:
+            failures.append(f"the Author Summary is {summary} words; PLOS asks for 150-200")
+    if "Significance Statement" in spec["order"]:
+        statement = words(SIGNIFICANCE.replace("## Significance Statement", ""))
+        if not 50 <= statement <= 75:
+            failures.append(
+                f"the significance statement is {statement} words; Protein Science asks for 50-75"
+            )
+    if "Keywords" in spec["order"] and not 4 <= len(KEYWORDS) <= 10:
+        failures.append(f"{len(KEYWORDS)} keywords; Protein Science asks for four to ten")
     return failures
 
 
@@ -387,39 +652,48 @@ def main() -> None:
     registry = json.loads(Path("paper/results.json").read_text())
     today = "«date»"
     email = "cpeng960@gmail.com"
-
-    abstract = body["Abstract"].replace("## Abstract", "")
-    failures = check(abstract)
-    if failures:
-        raise SystemExit("the manuscript breaks a stated requirement:\n- " + "\n- ".join(failures))
-    summary = words(AUTHOR_SUMMARY.replace("## Author Summary", ""))
-    print(
-        f"title {len(title)}/200 chars, short title {len(SHORT_TITLE)}/70, "
-        f"abstract {words(abstract)}/300 words, author summary {summary} words (150-200)\n"
-    )
+    running = body_words(body)
+    outside = statements(body)
 
     if OUT.exists():
         shutil.rmtree(OUT)
     tables = sorted(TABLES.glob("s*.md"), key=lambda p: int(re.match(r"s(\d+)", p.name).group(1)))
+    print(f"title {len(title)} chars, running title {len(SHORT_TITLE)}, running text {running:,} words\n")
+
     for journal, spec in JOURNALS.items():
+        abstract = (
+            spec["abstract"].read_text()
+            if spec["abstract"] is not None
+            else body["Abstract"].replace("## Abstract", "")
+        )
+        failures = check(spec, abstract)
+        if failures:
+            raise SystemExit(
+                f"{spec['name']} would be sent a file that breaks a stated requirement:\n- "
+                + "\n- ".join(failures)
+            )
+
         folder = OUT / journal
         (folder / "figures").mkdir(parents=True)
         (folder / "supplementary").mkdir(parents=True)
-
-        (folder / "manuscript.md").write_text(assemble(spec, front, body))
+        (folder / "manuscript.md").write_text(assemble(spec, front, body, len(tables)))
         (folder / "cover_letter.md").write_text(
             COVER.format(
                 today=today,
                 title=title,
                 journal=spec["name"],
                 email=email,
-                fit=PLOS_FIT if spec.get("plos_labels") else "",
+                fit=JOURNAL_FIT.get(journal, ""),
+                reviewers=reviewer_block(spec),
+                ai="" if spec.get("plos_labels") else AI_IN_LETTER,
             )
         )
-        # Only PLOS was verified to want these outside the manuscript. The other two get them as files
-        # anyway: a statement already written is easier to move into a form than to invent at the end.
-        for name, content in STATEMENTS.items():
-            (folder / name).write_text(content + "\n")
+        for name in spec["separate_statements"]:
+            (folder / name).write_text(outside[name] + "\n")
+        if spec.get("plos_labels"):
+            # PLOS does not ask for it; the statement is kept in the folder so it is not re-invented if
+            # the journal's policy changes or the paper moves.
+            (folder / "ai_disclosure.md").write_text(outside["ai_disclosure.md"] + "\n")
 
         for label, stem in FIGURE_ORDER:
             name = label
@@ -448,36 +722,65 @@ def main() -> None:
             "Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun",
             "`paper/submissions.py`, or the three folders will stop agreeing with each other.",
             "",
-            f"- manuscript.md — {count:,} words, sections in this journal's order",
-            "- cover_letter.md — replace «date» before sending",
+            f"- manuscript.md — {count:,} words in the file, {running:,} of running text, sections in",
+            "  this journal's order",
+            f"- cover_letter.md — replace «date», and name {spec['reviewers']} reviewers before sending",
             f"- figures/ — {len(FIGURE_ORDER)} files, PDF for submission and PNG for preview",
             f"- supplementary/ — the supplementary note and {len(tables)} tables",
-            "- data_availability.md, financial_disclosure.md, competing_interests.md,",
-            "  author_contributions.md — the statements that belong outside the manuscript file",
+        ]
+        if spec["separate_statements"]:
+            readme += [
+                "- " + ", ".join(spec["separate_statements"]) + " — the statements this journal takes",
+                "  in its submission system rather than in the manuscript file",
+            ]
+        else:
+            readme += ["- every statement is inside manuscript.md, which is what this journal asks for"]
+        readme += [
             "",
-            f"Checked against: {spec['verified'] or 'nothing — the guidelines could not be read'}.",
+            f"Checked against: {spec['verified']}.",
             "",
             "Applied:",
         ]
         readme += [f"- {note}" for note in spec["notes"]]
-        if spec["unverified"]:
+        if spec.get("text_budget") and running > spec["text_budget"]:
             readme += [
                 "",
-                "**Not verified — check these on the journal's own page before submitting:**",
+                f"**Over this journal's length guidance.** It asks that a published article not exceed"
+                f" about {spec['text_budget']:,} words of text; the running text here is"
+                f" {running:,}. The wording is 'about' and 'should', and the five figures are inside"
+                " the ten display items allowed, so this is a revision-stage negotiation rather than a"
+                " bar to submission -- but it is the one thing about this folder that does not fit, and"
+                " the two other journals in this set state no length limit at all.",
             ]
+        if spec.get("tables") == "roman":
+            readme += [
+                "",
+                "This journal numbers main-text tables with Roman numerals. The manuscript has no"
+                " main-text table -- the comparison that was one is now a supplementary table -- so"
+                " there is nothing to renumber; the supplementary tables keep S1 to S11.",
+            ]
+        if spec["supply"]:
+            readme += ["", "**This journal asks for something the manuscript does not yet carry:**"]
+            readme += [f"- {item}" for item in spec["supply"]]
+        if spec["unverified"]:
+            readme += ["", "**Not verified — check on the journal's own page before submitting:**"]
             readme += [f"- {item}" for item in spec["unverified"]]
         readme += [
             "",
-            "Still to supply: the repository URL and the archived release DOI in data_availability.md,",
-            "the funders in financial_disclosure.md, the Acknowledgements, and the author",
-            "contributions.",
+            "Still to supply: the repository URL and the archived release DOI in the data availability",
+            "statement, the funders, the Acknowledgements text, the author contributions, and the",
+            "suggested reviewers. The AI disclosure states what was actually done and needs the",
+            "authors' confirmation before it is sent.",
             "",
             f"The manuscript quotes {len(registry)} registered numbers.",
             "",
         ]
         (folder / "README.md").write_text("\n".join(readme))
-        flag = "" if not spec["unverified"] else f"  ({len(spec['unverified'])} unverified items)"
-        print(f"{spec['name']:34s} {count:6,} words  ->  {folder}{flag}")
+        flag = "" if not spec["unverified"] else f"  ({len(spec['unverified'])} unverified)"
+        over = ""
+        if spec.get("text_budget") and running > spec["text_budget"]:
+            over = f"  [over its {spec['text_budget']:,}-word guidance]"
+        print(f"{spec['name']:34s} {count:6,} words  ->  {folder}{flag}{over}")
 
 
 if __name__ == "__main__":

@@ -170,7 +170,13 @@ def score(models, residues: pd.DataFrame, sequences, read, chunk: int = 200_000)
             "mut_aa": np.tile(list(energy.AMINO_ACIDS), len(index)),
         }
     ).dropna(subset=["wt_aa"])
-    every = every[every.wt_aa != every.mut_aa].assign(ddg=0.0)
+    # A reference residue outside the twenty has no substitution these energies are defined for and no
+    # log-probability in the language model's output, so those positions are dropped rather than scored.
+    # The human reference proteome holds 102 of them -- 36 selenocysteines and 66 unknown residues,
+    # across 90 of 20,652 proteins -- which no single-protein run in this work reaches and a
+    # proteome-wide one meets in the selenoproteins.
+    every = every[every.wt_aa != every.mut_aa]
+    every = every[every.wt_aa.isin(set(energy.AMINO_ACIDS))].assign(ddg=0.0)
     every = stability.add_features(every, structure, index, logprobs, strict=False)
     fold, func = [], []
     for start in range(0, len(every), chunk):

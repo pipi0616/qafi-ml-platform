@@ -1,3 +1,3 @@
 # Competing interests
 
-The authors have declared that no competing interests exist.
+The authors declare no competing interests.

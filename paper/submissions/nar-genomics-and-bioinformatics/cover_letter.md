@@ -25,6 +25,12 @@ approved chaperone's own list of which patients' variants respond. And a census 
 showing that about sixteen human proteins carry both readouts on the same variants, which makes paired
 experiments rather than architecture the binding constraint on this class of method.
 
+We are submitting this as a Methods paper. The method is a computational development whose output is
+quantified against measurements of both kinds and compared with the alternatives on the same rows, and
+it runs at proteome scale: both energies for every possible substitution of every protein in the human
+reference proteome. All novel components are open source and functional now, and the data behind every
+result is public and pinned to a release.
+
 We are explicit about scope. The contribution is an output that can be asked which mechanism is broken,
 not a more accurate score: on folding stability the model is behind specialised architectures, and on
 the functional axis a free zero-shot language-model score is level with ours. The limitations are
@@ -38,6 +44,21 @@ softest in the paper.
 
 The work has not been posted as a preprint, is not under consideration elsewhere, and we have no
 competing interests to declare.
+
+A large language model assistant (Anthropic Claude) was used to draft and revise the text and to write
+and review analysis code. It was not used to generate data or results: every number in the manuscript
+is computed by the accompanying code from a stored artefact and inserted by a registry that a test
+checks, so no reported value originates from a language model. The manuscript carries the same
+disclosure.
+
+We suggest the following 6 reviewers. None has been a co-author or collaborator of ours in the past five years.
+
+1. *(name, e-mail)* — mega-scale or high-throughput folding stability measurement
+2. *(name, e-mail)* — machine-learned prediction of protein stability
+3. *(name, e-mail)* — deep mutational scanning of enzyme or signalling proteins
+4. *(name, e-mail)* — variant effect prediction and its benchmarks
+5. *(name, e-mail)* — protein biophysics: the fold and function split, or chaperone pharmacology
+6. *(name, e-mail)* — statistical identifiability in biological models
 
 Yours sincerely,
 

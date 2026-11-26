@@ -1,11 +1,21 @@
 # Data availability statement
 
-All data used in this work are public and pinned to a release in `config/sources.toml`: the MaveDB bulk
-release (Zenodo 20840937), the mega-scale folding stability dataset of Tsuboyama et al. (Zenodo
-7992926), the Domainome AbundancePCA experiment as MaveDB distributes it, the PSD95 PDZ3 libraries (GEO
-GSE184042), the precomputed values of Galpern et al. (Zenodo 21241135), the UniProt human reference
-proteome, AlphaFold DB human structures, and ESM-2 650M at the pinned Hugging Face revision.
+Every input is public and is fetched by the repository's own ingestion step from the version pinned in
+`config/sources.toml`: MaveDB's release, ProteinGym, the Tsuboyama mega-scale stability set, AlphaFold
+structures, a Swiss-Prot release, BioLiP, the Protein Data Bank entries listed with the drug pockets, and
+ESM-2 650M at a fixed Hugging Face revision. No input is redistributed here and none needs to be, since
+the pinned version is what the scripts fetch.
 
-The analysis code, the claim registry that every number in the manuscript is rendered from, and the
-scripts that produce each artefact are in the repository at *(to fill in: repository URL)*, archived at
-*(to fill in: archived release DOI)*.
+Every figure, table and number in the manuscript is produced from an intermediate artefact on disk, and
+those artefacts — the per-variant predictions, the per-fold cross-validation results, the per-pocket
+ranks, the orientation and exclusion tables, the survey's score-set listing — are the layer a reader
+needs in order to check a figure without a GPU or a week of compute. They are archived with the code
+rather than regenerated on trust: about 200 MB of Parquet, deposited at the release DOI below.
+
+*(to fill in: repository URL, archived release DOI)*
+
+The manuscript itself is in the repository as a template whose numbers are placeholders, with the script
+that fills them from the registry. Rendering it is the fastest way to check that a number in the text is
+the number in the artefact, and it fails rather than guessing if an artefact is missing.
+
+All novel components are open source.

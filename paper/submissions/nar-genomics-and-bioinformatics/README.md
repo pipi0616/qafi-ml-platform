@@ -3,34 +3,39 @@
 Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun
 `paper/submissions.py`, or the three folders will stop agreeing with each other.
 
-- manuscript.md — 10,691 words, sections in this journal's order
-- cover_letter.md — replace «date» before sending
+- manuscript.md — 10,578 words in the file, 8,599 of running text, sections in
+  this journal's order
+- cover_letter.md — replace «date», and name 6 reviewers before sending
 - figures/ — 7 files, PDF for submission and PNG for preview
 - supplementary/ — the supplementary note and 10 tables
-- data_availability.md, financial_disclosure.md, competing_interests.md,
-  author_contributions.md — the statements that belong outside the manuscript file
+- every statement is inside manuscript.md, which is what this journal asks for
 
-Checked against: General_Instructions and the journal homepage, fetched: the policies only.
+Checked against: the author guidelines and the scope and criteria page, read in full.
 
 Applied:
-- Methods precede Results.
-- Methods are titled 'Materials and Methods'.
-- Verified policies that are applied here: the data availability statement sits in the paper; code goes to Zenodo or FigShare with its DOI in that statement by revision; an Author Contributions statement is mandatory and is a separate file here; ethics statements would go in the Methods; conflicts of interest are declared in the submission system; and the cover letter must disclose any preprint and say how it differs.
-- The submission system asks for at least six suggested reviewers.
+- Article type: a Methods paper, which the scope page asks to 'detail computational methodological developments of the highest originality and usefulness' and to deliver results whose biological merit can be quantified or compared with alternatives.
+- The abstract must be a single paragraph of at most 200 words with no subheadings, no citations, no abbreviations, no URLs and no references to figures, so this folder uses a separately rendered 200-word abstract filled from the same registry.
+- Materials and methods precedes the Results, which is the opposite of the other two journals and is stated in the journal's article structure.
+- The back matter is in the journal's fixed order: Data availability, the supplementary data statement, Acknowledgements, Author contributions, Funding, Conflict of interest, then References. All of them sit in the manuscript rather than in the submission system.
+- The supplementary statement is the journal's required sentence verbatim: 'Supplementary Data are available at NAR Genomics and Bioinformatics Online'.
+- Equal contribution is marked with a dagger and the journal's exact footnote, corresponding authors with an asterisk, and the relative contributions of all authors appear under Acknowledgements as the guidelines require.
+- Use of AI tools must be disclosed both in the cover letter and in the Methods or Acknowledgements; it is in the Acknowledgements here and in the cover letter.
+- Tables and figures are embedded in the text to facilitate reviewing, numbered consecutively in Arabic numerals with captions; high-resolution images are required by revision at the latest.
+- References follow NAR's numbered style. Preprints with a DOI may appear in the main list and are tagged at copy-editing; URLs are embedded in the main text rather than cited.
+- A PDF is the only file required at submission; LaTeX sources are requested at revision. The OUP 'Modern Large' LaTeX template is the recommended one.
+- Novel bioinformatics components must be open source and functional at submission, and the data behind the results must be accessible at submission -- a condition of review, not of acceptance.
+- At least six suggested reviewers at submission, and an ORCID iD for the submitting author.
+- No word, figure or reference limit applies to a Methods paper; the 3,000-word limit belongs to Application Notes.
+- Fully open access: an article processing charge is payable on acceptance, with waivers and Read-and-Publish agreements listed on the journal's charges page.
 
-**Not verified — check these on the journal's own page before submitting:**
-- the format section of the instructions sits behind a client-side anchor (author-guidelines#section-13) that the fetched text does not contain, and the NAR main instructions it defers to truncate before that section
-- any word, page or figure limit for a Standard Paper
-- the abstract word limit, and whether it is structured
-- the required section order and section names (Methods before Results is this folder's assumption, not something read off the page)
-- reference style and its exact format
-- figure formats, dpi, width and colour charges
-- supplementary data naming, and whether one combined PDF is required
-- the accepted manuscript file formats
-- the Standard Paper APC
+**This journal asks for something the manuscript does not yet carry:**
+- the affiliations must carry Department/Division/Unit, Institution, Town, Postal Code and Country; the first affiliation has no department and no postal code, and the second and third have no postal code for the department
+- an ORCID iD for Lan Wang, if the submitting author is not Shaopei Ye or Peng Chen
+- the guidelines say the relative contributions of all authors must appear under Acknowledgements as well as in the mandatory Author contributions statement; the Acknowledgements here point to that section rather than repeating it, which is worth confirming with the editorial office
 
-Still to supply: the repository URL and the archived release DOI in data_availability.md,
-the funders in financial_disclosure.md, the Acknowledgements, and the author
-contributions.
+Still to supply: the repository URL and the archived release DOI in the data availability
+statement, the funders, the Acknowledgements text, the author contributions, and the
+suggested reviewers. The AI disclosure states what was actually done and needs the
+authors' confirmation before it is sent.
 
 The manuscript quotes 359 registered numbers.

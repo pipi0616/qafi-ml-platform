@@ -214,3 +214,69 @@ def test_the_pinned_swissprot_release_gives_the_same_sites_as_the_api_format(tmp
     # the first accession of a multi-accession line is the one used, and a non-site feature is ignored
     assert set(from_flat.uniprot_id) == {"P00001", "P00002"}
     assert 5 not in set(from_flat.position)
+
+
+class _FlatEnergies:
+    """A stand-in for a trained readout: both energies are a fixed function of the substitution.
+
+    The scoring path under test is the enumeration of substitutions and their features, not the
+    network, so the network is replaced by something whose output is obvious. It carries the three
+    methods ``energy.energies`` calls on a model.
+    """
+
+    def to(self, device):
+        return self
+
+    def eval(self):
+        return self
+
+    def energies(self, vectors, feats, alt):
+
+        return -alt.float() / 100.0, -alt.float() / 200.0
+
+
+def one_protein_with_odd_residues():
+    """A protein whose third residue is selenocysteine and whose fifth is an unknown residue."""
+    sequence = "MAUKX"
+    residues = pd.DataFrame(
+        {
+            "uniprot_id": "P1",
+            "position": range(1, len(sequence) + 1),
+            "aa": list(sequence),
+            "plddt": 90.0,
+            "rsa": 0.3,
+            "contacts_8": 5.0,
+            "contacts_12": 12.0,
+            "hse_up": 4.0,
+            "hse_down": 6.0,
+        }
+    )
+    rng = np.random.default_rng(0)
+
+    def read(sequences):
+        return [
+            (np.log(rng.dirichlet(np.ones(20), size=len(s))), rng.normal(size=(len(s), 8))) for s in sequences
+        ]
+
+    return residues, {"P1": sequence}, read
+
+
+def test_a_reference_residue_outside_the_twenty_is_not_scored():
+    """Selenocysteine and unknown residues have no substitution these energies are defined for.
+
+    The human reference proteome holds 102 such residues. Mapping them into the twenty gives NaN, so
+    before this they did not produce a wrong number -- they raised an IndexError partway through a run
+    that had already embedded millions of residues.
+    """
+    from qafi_core import energy
+
+    residues, sequences, read = one_protein_with_odd_residues()
+    scaling = (np.zeros(len(energy.FEATURES)), np.ones(len(energy.FEATURES)))
+    models = [(_FlatEnergies(), scaling, None)]
+
+    out = sites.score(models, residues, sequences, read)
+
+    assert sorted(out.position.unique()) == [1, 2, 4]
+    assert set(out.wt_aa) == {"M", "A", "K"}
+    assert len(out) == 3 * 19  # nineteen substitutions of each scorable position
+    assert out.ddg_fold.notna().all() and out.ddg_func.notna().all()
