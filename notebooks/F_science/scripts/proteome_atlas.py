@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import sys
 import time
 import tomllib
@@ -80,6 +81,37 @@ def batches(lengths: pd.Series, budget: int) -> list[list[str]]:
     return groups
 
 
+def plan(lengths: pd.Series, budget: int, folder: Path) -> list[list[str]]:
+    """The batch plan, written once and reused, so that a resume cannot leave a gap.
+
+    A run resumes by skipping the part files that already exist, and which proteins ``part-0007``
+    holds depends on the residue budget. Resuming a half-finished run with a different budget would
+    skip a part that used to hold three proteins and now holds two, and the third would never be
+    scored -- a silent hole in the atlas rather than an error. So the plan is stored beside the parts
+    and reused whatever the budget says; a run that wants a different budget has to start a new folder.
+    """
+    manifest = folder / "plan.json"
+    if manifest.exists():
+        stored = json.loads(manifest.read_text())
+        if stored["budget"] != budget:
+            print(
+                f"  resuming the stored plan of {stored['budget']:,} residues per batch, not the"
+                f" {budget:,} asked for: the existing parts are numbered by that plan"
+            )
+        if stored["proteins"] != len(lengths):
+            raise SystemExit(
+                f"the plan covers {stored['proteins']:,} proteins and this run has"
+                f" {len(lengths):,}; the parts already written cannot be matched to it"
+            )
+        return [list(group) for group in stored["batches"]]
+    groups = batches(lengths, budget)
+    folder.mkdir(parents=True, exist_ok=True)
+    manifest.write_text(
+        json.dumps({"budget": budget, "proteins": len(lengths), "batches": groups}, indent=0)
+    )
+    return groups
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=0, help="score only this many proteins (a pilot)")
@@ -102,7 +134,8 @@ def main() -> None:
     lengths = sequences.str.len().sort_values(ascending=False)
     if args.limit:
         lengths = lengths.iloc[: args.limit]
-    groups = batches(lengths, args.budget)
+    OUT.mkdir(parents=True, exist_ok=True)
+    groups = plan(lengths, args.budget, OUT)
     print(
         f"{len(lengths):,} proteins, {lengths.sum():,} residues, {len(groups):,} batches "
         f"of at most {args.budget:,} residues"
