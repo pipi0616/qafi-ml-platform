@@ -43,8 +43,10 @@ def render(text: str, claims: dict) -> tuple[str, list[str]]:
             value = int(value)
         if spec:
             return format(value, spec)
-        if isinstance(value, float) and value.is_integer():
-            value = int(value)
+        # Not every claim is a number: the census records which protein its one answer is, and a name
+        # has no numeric format at all.
+        if isinstance(value, str):
+            return value
         return f"{value:,}" if isinstance(value, int) else f"{value:g}"
 
     return PLACEHOLDER.sub(replace, text), missing

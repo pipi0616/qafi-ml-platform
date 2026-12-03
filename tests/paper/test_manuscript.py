@@ -51,7 +51,12 @@ def test_every_claim_says_where_it_came_from():
     for key, claim in registry().items():
         assert claim["route"] in {"computed", "notebook", "published"}, key
         assert claim["source"].strip(), f"{key} has no source"
-        assert isinstance(claim["value"], (int, float)), key
+        # Almost every claim is a number, and a few are not: a census whose answer is one protein has
+        # to put that protein's name through the registry too, or the name in the manuscript would be
+        # the one hand-typed fact in a paper whose point is that none of them are.
+        assert isinstance(claim["value"], (int, float, str)), key
+        if isinstance(claim["value"], str):
+            assert claim["value"].strip(), f"{key} is an empty string"
 
 
 def test_other_peoples_numbers_are_attributed_not_recomputed():

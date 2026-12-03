@@ -229,10 +229,34 @@ Because the model reports kcal/mol rather than an arbitrary score, it is fair to
 the right kcal/mol. The ordering transfers to a new protein and the absolute scale does not: on KRAS,
 regressing predicted on measured folding energy gives a slope of {{kras_calibration_slope:.2f}} and a
 root-mean-square distance from the diagonal of {{kras_calibration_rmse:.2f}} kcal/mol, where the best
-constant scores {{kras_calibration_rmse_best_constant:.2f}} (Fig. 2d). Every claim in this paper is
-about ordering, and the energies should be read as two ranked axes carrying the units of the dataset
-they were trained on. Calibrating them per protein against a handful of measured variants is the obvious
-next piece of work and we have not done it.
+constant scores {{kras_calibration_rmse_best_constant:.2f}} (Fig. 2d).
+
+What is wrong with the scale is specific, and specific enough to fix. The folding energies are spread
+{{calibration_fold_spread:.2f}} times wider than the measurements, so the error is over-dispersion
+rather than a shift, and an offset — the one-parameter correction a prediction already in kcal/mol
+ought to need — cannot repair it: fitted on fifty measured variants it still scores
+{{calibration_fold_offset_only:.2f}} against the best constant's {{calibration_fold_constant:.2f}}.
+Fitting a slope as well does repair it. Drawing twenty positions, taking one measured variant at each,
+fitting an offset and a slope on those twenty and scoring the rest brings the folding energy to
+{{calibration_fold_affine:.2f}} kcal/mol, past the best constant from the same twenty in
+{{calibration_fold_affine_share:.0%}} of {{calibration_draws}} draws and close to the
+{{calibration_fold_ceiling:.2f}} a fit on every variant at once would reach. The functional energy fails
+the other way round — spread {{calibration_bind_spread:.2f}} times as wide as KRAS's six measured
+binding energies, so it behaves like a shrunk predictor and sits near the best constant without any
+calibration at all ({{calibration_bind_uncalibrated:.2f}} against
+{{calibration_bind_constant:.2f}}) — and there an offset alone is enough
+({{calibration_bind_offset_only:.2f}}), with a slope bringing it to {{calibration_bind_affine:.2f}}
+against a {{calibration_bind_ceiling:.2f}} ceiling. Twenty measured variants therefore put both axes of
+a new protein on its own kcal/mol scale, which is what the proteome-wide atlas needs to be read in
+units rather than in ranks. Two caveats travel with the recipe. Fewer is not enough: the worst tenth of
+two-variant calibrations lands at {{calibration_fold_tail:.1f}} kcal/mol, because two points determine a
+line exactly. And the recipe is not a property of this decomposition — a free ESM-2 log-odds score
+calibrated from the same twenty reaches {{calibration_esm_affine:.2f}} on folding against our
+{{calibration_fold_affine:.2f}}, and {{calibration_esm_ceiling:.2f}} against our
+{{calibration_fold_ceiling:.2f}} at the ceiling; our ceiling is the lowest of the three predictors on
+{{calibration_ours_best}} of the seven measurements by margins of a few hundredths. What the two energies
+add is that there are two axes to calibrate and each lands on the measurement it is meant for; a single
+score has one calibration and must choose which energy to be.
 
 ### Two energies answer two questions; one score has one answer
 
@@ -405,6 +429,17 @@ choice rather than a derivation — {{threshold_at_200}} proteins clear 200 vari
 {{threshold_at_1000}} clear 1,000 — and Supplementary Note 1 reports the sweep, together with two
 proteins the survey's own machinery cannot pair although the model does.
 
+The count above is of human proteins, because the labels are human; the readout is not. Repeating the
+census over the whole release required grouping targets by their own sequence, since MaveDB maps a
+UniProt accession only to human targets, and it required one correction the human part never meets:
+{{census_proteolysis_share:.0%}} of current protein-coding sets are proteolysis assays, which digest a
+library and read how much survives. Those measure folding, and read as activity assays — their titles
+name no abundance word — they pair with an abundance assay on the same domain and manufacture
+identifiable proteins out of two readings of one energy. Counted correctly, the whole corpus adds
+{{census_nonhuman_paired}} non-human target to the human list: {{census_nonhuman_name}}, over
+{{census_nonhuman_sets}} score sets, with {{census_nonhuman_variants:,}} variants measured both ways,
+more than KRAS carries.
+
 The model here already uses {{paired_training_proteins_published}} of them, and adding the rest does not
 help. The four training-side proteins that meet the rule and are not used (ASPA, DLG4, KCNE1 and MLH1)
 can simply be added, and doing so moves the separation on a held-out protein from
@@ -556,9 +591,13 @@ functional axis a free zero-shot language-model score is level with ours or ahea
 and on the shared measurements with the other decomposition. The decomposition's value is the question
 it can be asked, not the number it returns on either axis alone.
 
-**The absolute scale does not transfer.** On a protein outside the training distribution the folding
-energy in kcal/mol loses to the best constant, so the units are the training set's units and every claim
-here is about ordering.
+**The absolute scale does not transfer without calibration.** On a protein outside the training
+distribution the folding energy read straight off in kcal/mol loses to the best constant, so the units
+are the training set's units and every claim here is about ordering. Results names the failure —
+over-dispersion by a factor of {{calibration_fold_spread:.2f}} on the folding axis, the reverse on the
+functional one — and shows that twenty measured variants fix it; what has not been shown is that twenty
+variants of *any* protein would, since the recipe was measured on the one protein whose two energies are
+both available in kcal/mol.
 
 **The functional axis is the weaker of the two.** Leaving out each of the {{cv_folds}} paired training
 proteins in turn, the folding axis points the right way on {{cv_gap_fold_positive}} of them and holds
@@ -601,13 +640,15 @@ seen, which is the realistic case and not the hardest one.
 The census makes the next step concrete rather than aspirational. More *human* proteins will not come
 from the existing corpus — we counted, and the count is of the {{mavedb_human_current}} human sets of
 the {{mavedb_score_sets:,}} in the release. Nothing in the readout requires a human protein, and the
-mega-scale rows that supply its kcal/mol anchor are not human, so a non-human paired library would
-count; none was surveyed here, which is a gap in the survey rather than a claim about the world. The
-proteins that would help will come from experiments of a particular shape: the same variant library
-measured for abundance and for activity, as ddPCA does. A dozen such experiments on unrelated proteins
-would do more for this method than any amount of architecture. The second priority is calibration — the
-ordering transfers and the kcal/mol scale does not, and a per-protein calibration against a handful of
-measured variants would make the absolute numbers usable.
+mega-scale rows that supply its kcal/mol anchor are not human, so we counted the rest of the corpus too,
+and the answer is {{census_nonhuman_paired}}: {{census_nonhuman_name}}, over
+{{census_nonhuman_sets}} deposited score sets, with {{census_nonhuman_variants:,}} variants carrying both
+readouts — more than KRAS has. The reason there is only one is itself the point. The corpus outside human is overwhelmingly proteolysis: assays that digest
+a library with trypsin or chymotrypsin and read how much survives. Those measure folding, so pairing one
+with an abundance assay gives two readings of the same energy and identifies nothing. The missing
+experiments are therefore not "more deep mutational scans" but activity assays on proteins whose
+abundance has already been mapped, as ddPCA does both at once. A dozen of those on unrelated proteins
+would do more for this method than any amount of architecture.
 
 Two incidental findings may be useful to others working with the same data. First, orienting an assay
 whose scores have no anchors by the skew of its distribution — an appealing shortcut — agrees with the

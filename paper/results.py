@@ -2302,6 +2302,155 @@ def published_claims() -> dict:
     }
 
 
+def calibration_claims() -> dict:
+    """How many measured variants put a new protein's energies on its own kcal/mol scale."""
+    path = PAIRED / "calibration.parquet"
+    if not path.exists():
+        return {}
+    table = pd.read_parquet(path)
+    folding = table[table.measurement == "folding"]
+    binding = table[table.measurement != "folding"]
+
+    def at(part, method: str, k: int, column: str = "median") -> float:
+        row = part[(part.method.str.startswith(method)) & (part.k == k)]
+        return float(row[column].mean())
+
+    ceilings = table[table.k == -1].pivot_table(index="measurement", columns="method", values="median")
+    ours = next(c for c in ceilings.columns if c.startswith("ours"))
+    # Every predictor has a ceiling row, and an arbitrary score is spread six or seven times wider than
+    # the measurements by construction; the spread that says something is our own energies'.
+    mine = table[(table.k == -1) & table.method.str.startswith("ours")]
+    best = ceilings.idxmin(axis=1)
+    return {
+        "calibration_draws": (
+            int(folding.draws.max()),
+            "computed",
+            "position draws each calibration size is measured over",
+        ),
+        "calibration_fold_spread": (
+            float(mine[mine.measurement == "folding"].spread_ratio.mean()),
+            "computed",
+            "how much wider the predicted folding energies are spread than the measured ones",
+        ),
+        "calibration_fold_offset_only": (
+            at(folding, "ours, offset from k", 50),
+            "computed",
+            "and what an offset fitted on fifty measured variants leaves, which is still behind",
+        ),
+        "calibration_fold_constant": (
+            at(folding, "best constant from k", 20),
+            "computed",
+            "the best constant from twenty measured variants, the baseline to beat",
+        ),
+        "calibration_fold_affine": (
+            at(folding, "ours, offset and slope from k", 20),
+            "computed",
+            "offset and slope fitted on twenty measured variants, which beats it",
+        ),
+        "calibration_fold_affine_share": (
+            at(folding, "ours, offset and slope from k", 20, "beats_best_constant"),
+            "computed",
+            "share of draws in which it beats the best constant from the same twenty",
+        ),
+        "calibration_fold_ceiling": (
+            float(ceilings.loc["folding", ours]),
+            "computed",
+            "the ceiling, an offset and slope fitted on every measured variant at once",
+        ),
+        "calibration_fold_tail": (
+            at(folding, "ours, offset and slope from k", 2, "worst_tenth"),
+            "computed",
+            "the worst tenth of two-variant calibrations, which is why a handful is not enough",
+        ),
+        "calibration_bind_uncalibrated": (
+            at(binding, "ours, read as kcal/mol", 20),
+            "computed",
+            "functional energy read straight off, mean over KRAS's six measured binding energies",
+        ),
+        "calibration_bind_spread": (
+            float(mine[mine.measurement != "folding"].spread_ratio.mean()),
+            "computed",
+            "and how much narrower than the measurements it is spread, which is the opposite failure",
+        ),
+        "calibration_bind_constant": (
+            at(binding, "best constant from k", 20),
+            "computed",
+            "the best constant from twenty, on the same six measurements",
+        ),
+        "calibration_bind_offset_only": (
+            at(binding, "ours, offset from k", 20),
+            "computed",
+            "an offset alone from twenty, which is enough on this axis",
+        ),
+        "calibration_bind_affine": (
+            at(binding, "ours, offset and slope from k", 20),
+            "computed",
+            "offset and slope from twenty, on the same six",
+        ),
+        "calibration_bind_ceiling": (
+            float(ceilings.loc[ceilings.index != "folding", ours].mean()),
+            "computed",
+            "and their ceiling",
+        ),
+        "calibration_esm_affine": (
+            at(folding, "ESM-2 log-odds, offset and slope from k", 20),
+            "computed",
+            "a free language-model score calibrated from the same twenty, on folding",
+        ),
+        "calibration_esm_ceiling": (
+            float(ceilings.loc["folding", next(c for c in ceilings.columns if c.startswith("ESM-2"))]),
+            "computed",
+            "and its ceiling, which is close enough that the recipe is not ours",
+        ),
+        "calibration_ours_best": (
+            int((best == ours).sum()),
+            "computed",
+            f"measurements of {len(ceilings)} where our energy's ceiling is the lowest of the three",
+        ),
+    }
+
+
+def census_claims() -> dict:
+    """The paired census over the whole corpus, which the paper had run on its human part only."""
+    path = PAIRED / "census_all_organisms.parquet"
+    if not path.exists():
+        return {}
+    table = pd.read_parquet(path)
+    qualifying = table[table.paired_variants.fillna(0) >= 500]
+    counts = (
+        pd.read_parquet(PAIRED / "census_proteolysis.parquet")
+        if (PAIRED / "census_proteolysis.parquet").exists()
+        else None
+    )
+    return {
+        "census_proteolysis_share": (
+            float(counts.proteolysis.iloc[0] / counts.sets.iloc[0]) if counts is not None else 0.0,
+            "computed",
+            "share of current protein-coding score sets that are proteolysis assays, not activity ones",
+        ),
+        "census_nonhuman_paired": (
+            len(qualifying),
+            "computed",
+            "non-human targets in the whole corpus measured both ways on at least 500 shared variants",
+        ),
+        "census_nonhuman_name": (
+            str(qualifying.target.iloc[0]) if len(qualifying) else "",
+            "computed",
+            "and which one it is",
+        ),
+        "census_nonhuman_variants": (
+            int(qualifying.paired_variants.max()) if len(qualifying) else 0,
+            "computed",
+            "how many of its variants carry both readouts",
+        ),
+        "census_nonhuman_sets": (
+            int(qualifying.sets.max()) if len(qualifying) else 0,
+            "computed",
+            "and over how many deposited score sets",
+        ),
+    }
+
+
 def _published_model_name() -> str:
     """The readout trained on the paired proteins the published model had: the smallest run."""
     comparison = pd.read_parquet(PAIRED / "model_comparison.parquet")
@@ -2326,6 +2475,8 @@ def collect() -> dict:
         ("chaperone", chaperone_claims),
         ("identifiability", identifiability_claims),
         ("competitor", competitor_claims),
+        ("calibration", calibration_claims),
+        ("census", census_claims),
         ("published", published_claims),
     ]:
         for key, entry in builder().items():

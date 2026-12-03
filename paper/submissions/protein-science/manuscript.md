@@ -244,10 +244,34 @@ Because the model reports kcal/mol rather than an arbitrary score, it is fair to
 the right kcal/mol. The ordering transfers to a new protein and the absolute scale does not: on KRAS,
 regressing predicted on measured folding energy gives a slope of 0.73 and a
 root-mean-square distance from the diagonal of 0.89 kcal/mol, where the best
-constant scores 0.55 (Fig. 2d). Every claim in this paper is
-about ordering, and the energies should be read as two ranked axes carrying the units of the dataset
-they were trained on. Calibrating them per protein against a handful of measured variants is the obvious
-next piece of work and we have not done it.
+constant scores 0.55 (Fig. 2d).
+
+What is wrong with the scale is specific, and specific enough to fix. The folding energies are spread
+1.54 times wider than the measurements, so the error is over-dispersion
+rather than a shift, and an offset — the one-parameter correction a prediction already in kcal/mol
+ought to need — cannot repair it: fitted on fifty measured variants it still scores
+0.77 against the best constant's 0.57.
+Fitting a slope as well does repair it. Drawing twenty positions, taking one measured variant at each,
+fitting an offset and a slope on those twenty and scoring the rest brings the folding energy to
+0.51 kcal/mol, past the best constant from the same twenty in
+92% of 400 draws and close to the
+0.49 a fit on every variant at once would reach. The functional energy fails
+the other way round — spread 0.79 times as wide as KRAS's six measured
+binding energies, so it behaves like a shrunk predictor and sits near the best constant without any
+calibration at all (0.57 against
+0.55) — and there an offset alone is enough
+(0.54), with a slope bringing it to 0.51
+against a 0.49 ceiling. Twenty measured variants therefore put both axes of
+a new protein on its own kcal/mol scale, which is what the proteome-wide atlas needs to be read in
+units rather than in ranks. Two caveats travel with the recipe. Fewer is not enough: the worst tenth of
+two-variant calibrations lands at 3.1 kcal/mol, because two points determine a
+line exactly. And the recipe is not a property of this decomposition — a free ESM-2 log-odds score
+calibrated from the same twenty reaches 0.53 on folding against our
+0.51, and 0.51 against our
+0.49 at the ceiling; our ceiling is the lowest of the three predictors on
+5 of the seven measurements by margins of a few hundredths. What the two energies
+add is that there are two axes to calibrate and each lands on the measurement it is meant for; a single
+score has one calibration and must choose which energy to be.
 
 ### Two energies answer two questions; one score has one answer
 
@@ -420,6 +444,17 @@ choice rather than a derivation — 17 proteins clear 200 variants and
 13 clear 1,000 — and Supplementary Note 1 reports the sweep, together with two
 proteins the survey's own machinery cannot pair although the model does.
 
+The count above is of human proteins, because the labels are human; the readout is not. Repeating the
+census over the whole release required grouping targets by their own sequence, since MaveDB maps a
+UniProt accession only to human targets, and it required one correction the human part never meets:
+64% of current protein-coding sets are proteolysis assays, which digest a
+library and read how much survives. Those measure folding, and read as activity assays — their titles
+name no abundance word — they pair with an abundance assay on the same domain and manufacture
+identifiable proteins out of two readings of one energy. Counted correctly, the whole corpus adds
+1 non-human target to the human list: SARS-CoV-2 PLpro, over
+25 score sets, with 5,833 variants measured both ways,
+more than KRAS carries.
+
 The model here already uses 9 of them, and adding the rest does not
 help. The four training-side proteins that meet the rule and are not used (ASPA, DLG4, KCNE1 and MLH1)
 can simply be added, and doing so moves the separation on a held-out protein from
@@ -571,9 +606,13 @@ functional axis a free zero-shot language-model score is level with ours or ahea
 and on the shared measurements with the other decomposition. The decomposition's value is the question
 it can be asked, not the number it returns on either axis alone.
 
-**The absolute scale does not transfer.** On a protein outside the training distribution the folding
-energy in kcal/mol loses to the best constant, so the units are the training set's units and every claim
-here is about ordering.
+**The absolute scale does not transfer without calibration.** On a protein outside the training
+distribution the folding energy read straight off in kcal/mol loses to the best constant, so the units
+are the training set's units and every claim here is about ordering. Results names the failure —
+over-dispersion by a factor of 1.54 on the folding axis, the reverse on the
+functional one — and shows that twenty measured variants fix it; what has not been shown is that twenty
+variants of *any* protein would, since the recipe was measured on the one protein whose two energies are
+both available in kcal/mol.
 
 **The functional axis is the weaker of the two.** Leaving out each of the 13 paired training
 proteins in turn, the folding axis points the right way on 12 of them and holds
@@ -616,13 +655,15 @@ seen, which is the realistic case and not the hardest one.
 The census makes the next step concrete rather than aspirational. More *human* proteins will not come
 from the existing corpus — we counted, and the count is of the 748 human sets of
 the 2,777 in the release. Nothing in the readout requires a human protein, and the
-mega-scale rows that supply its kcal/mol anchor are not human, so a non-human paired library would
-count; none was surveyed here, which is a gap in the survey rather than a claim about the world. The
-proteins that would help will come from experiments of a particular shape: the same variant library
-measured for abundance and for activity, as ddPCA does. A dozen such experiments on unrelated proteins
-would do more for this method than any amount of architecture. The second priority is calibration — the
-ordering transfers and the kcal/mol scale does not, and a per-protein calibration against a handful of
-measured variants would make the absolute numbers usable.
+mega-scale rows that supply its kcal/mol anchor are not human, so we counted the rest of the corpus too,
+and the answer is 1: SARS-CoV-2 PLpro, over
+25 deposited score sets, with 5,833 variants carrying both
+readouts — more than KRAS has. The reason there is only one is itself the point. The corpus outside human is overwhelmingly proteolysis: assays that digest
+a library with trypsin or chymotrypsin and read how much survives. Those measure folding, so pairing one
+with an abundance assay gives two readings of the same energy and identifies nothing. The missing
+experiments are therefore not "more deep mutational scans" but activity assays on proteins whose
+abundance has already been mapped, as ddPCA does both at once. A dozen of those on unrelated proteins
+would do more for this method than any amount of architecture.
 
 Two incidental findings may be useful to others working with the same data. First, orienting an assay
 whose scores have no anchors by the skew of its distribution — an appealing shortcut — agrees with the
@@ -838,7 +879,7 @@ Every number in this paper is read from an artefact in the repository, produced 
 `config/sources.toml`, by a single registry that the manuscript is rendered through: the text holds named
 placeholders, rendering fails if a name is missing, and a test fails if the text cites a number the
 registry does not hold. That is weaker than re-deriving every number from raw input on every run, and the
-difference is worth naming. Of the 359 numbers in the registry, 330 are
+difference is worth naming. Of the 381 numbers in the registry, 352 are
 recomputed from stored artefacts whenever the registry is rebuilt, 17 are quoted from
 other papers with the table they come from, and 12 are parsed out of the recorded output
 of a notebook that takes hours to run. Those last 12 are reproducible by re-running that

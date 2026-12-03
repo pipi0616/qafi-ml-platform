@@ -2009,6 +2009,138 @@
   "source": "of those, where our folding energy is closer",
   "section": "competitor"
  },
+ "calibration_draws": {
+  "value": 400.0,
+  "route": "computed",
+  "source": "position draws each calibration size is measured over",
+  "section": "calibration"
+ },
+ "calibration_fold_spread": {
+  "value": 1.535005,
+  "route": "computed",
+  "source": "how much wider the predicted folding energies are spread than the measured ones",
+  "section": "calibration"
+ },
+ "calibration_fold_offset_only": {
+  "value": 0.772045,
+  "route": "computed",
+  "source": "and what an offset fitted on fifty measured variants leaves, which is still behind",
+  "section": "calibration"
+ },
+ "calibration_fold_constant": {
+  "value": 0.567112,
+  "route": "computed",
+  "source": "the best constant from twenty measured variants, the baseline to beat",
+  "section": "calibration"
+ },
+ "calibration_fold_affine": {
+  "value": 0.513272,
+  "route": "computed",
+  "source": "offset and slope fitted on twenty measured variants, which beats it",
+  "section": "calibration"
+ },
+ "calibration_fold_affine_share": {
+  "value": 0.925,
+  "route": "computed",
+  "source": "share of draws in which it beats the best constant from the same twenty",
+  "section": "calibration"
+ },
+ "calibration_fold_ceiling": {
+  "value": 0.488256,
+  "route": "computed",
+  "source": "the ceiling, an offset and slope fitted on every measured variant at once",
+  "section": "calibration"
+ },
+ "calibration_fold_tail": {
+  "value": 3.095882,
+  "route": "computed",
+  "source": "the worst tenth of two-variant calibrations, which is why a handful is not enough",
+  "section": "calibration"
+ },
+ "calibration_bind_uncalibrated": {
+  "value": 0.569422,
+  "route": "computed",
+  "source": "functional energy read straight off, mean over KRAS's six measured binding energies",
+  "section": "calibration"
+ },
+ "calibration_bind_spread": {
+  "value": 0.787496,
+  "route": "computed",
+  "source": "and how much narrower than the measurements it is spread, which is the opposite failure",
+  "section": "calibration"
+ },
+ "calibration_bind_constant": {
+  "value": 0.55029,
+  "route": "computed",
+  "source": "the best constant from twenty, on the same six measurements",
+  "section": "calibration"
+ },
+ "calibration_bind_offset_only": {
+  "value": 0.538642,
+  "route": "computed",
+  "source": "an offset alone from twenty, which is enough on this axis",
+  "section": "calibration"
+ },
+ "calibration_bind_affine": {
+  "value": 0.510844,
+  "route": "computed",
+  "source": "offset and slope from twenty, on the same six",
+  "section": "calibration"
+ },
+ "calibration_bind_ceiling": {
+  "value": 0.486569,
+  "route": "computed",
+  "source": "and their ceiling",
+  "section": "calibration"
+ },
+ "calibration_esm_affine": {
+  "value": 0.52562,
+  "route": "computed",
+  "source": "a free language-model score calibrated from the same twenty, on folding",
+  "section": "calibration"
+ },
+ "calibration_esm_ceiling": {
+  "value": 0.505763,
+  "route": "computed",
+  "source": "and its ceiling, which is close enough that the recipe is not ours",
+  "section": "calibration"
+ },
+ "calibration_ours_best": {
+  "value": 5.0,
+  "route": "computed",
+  "source": "measurements of 7 where our energy's ceiling is the lowest of the three",
+  "section": "calibration"
+ },
+ "census_proteolysis_share": {
+  "value": 0.640742,
+  "route": "computed",
+  "source": "share of current protein-coding score sets that are proteolysis assays, not activity ones",
+  "section": "census"
+ },
+ "census_nonhuman_paired": {
+  "value": 1.0,
+  "route": "computed",
+  "source": "non-human targets in the whole corpus measured both ways on at least 500 shared variants",
+  "section": "census"
+ },
+ "census_nonhuman_name": {
+  "value": "SARS-CoV-2 PLpro",
+  "route": "computed",
+  "source": "and which one it is",
+  "section": "census"
+ },
+ "census_nonhuman_variants": {
+  "value": 5833.0,
+  "route": "computed",
+  "source": "how many of its variants carry both readouts",
+  "section": "census"
+ },
+ "census_nonhuman_sets": {
+  "value": 25.0,
+  "route": "computed",
+  "source": "and over how many deposited score sets",
+  "section": "census"
+ },
  "thermompnn_median_per_domain": {
   "value": 0.77,
   "route": "published",
@@ -2130,13 +2262,13 @@
   "section": "published"
  },
  "claims_total": {
-  "value": 359,
+  "value": 381,
   "route": "computed",
   "source": "numbers the manuscript's registry holds",
   "section": "provenance"
  },
  "claims_computed": {
-  "value": 330,
+  "value": 352,
   "route": "computed",
   "source": "recomputed from stored artefacts on every rebuild",
   "section": "provenance"

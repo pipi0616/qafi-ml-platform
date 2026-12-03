@@ -258,6 +258,9 @@ def classify(frame: pd.DataFrame) -> pd.DataFrame:
         kind=[PROTEOLYSIS if f else k for k, f in zip(kind, folding, strict=True)],
     )
     print(f"  {int(folding.sum()):,} of {len(frame):,} sets are proteolysis assays, not activity assays")
+    pd.DataFrame([{"sets": len(frame), "proteolysis": int(folding.sum())}]).to_parquet(
+        OUT / "census_proteolysis.parquet", index=False
+    )
     return out
 
 
