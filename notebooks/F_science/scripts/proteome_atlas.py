@@ -106,9 +106,7 @@ def plan(lengths: pd.Series, budget: int, folder: Path) -> list[list[str]]:
         return [list(group) for group in stored["batches"]]
     groups = batches(lengths, budget)
     folder.mkdir(parents=True, exist_ok=True)
-    manifest.write_text(
-        json.dumps({"budget": budget, "proteins": len(lengths), "batches": groups}, indent=0)
-    )
+    manifest.write_text(json.dumps({"budget": budget, "proteins": len(lengths), "batches": groups}, indent=0))
     return groups
 
 
@@ -148,11 +146,20 @@ def main() -> None:
 
     network, tokenizer = lm.load(checked(Path(args.model)), revision=None) if args.model else lm.load()
     started = time.time()
+    # The rate is measured over the residues this run actually scores, not over the ones a previous run
+    # left behind, so a resumed run's estimate of the time left is the real one rather than an instant
+    # one divided by the whole proteome.
     done_residues = 0
+    todo = [part for part in range(len(groups)) if not (positions_dir / f"part-{part:04d}.parquet").exists()]
+    left_residues = int(sum(lengths.loc[groups[part]].sum() for part in todo))
+    if len(todo) < len(groups):
+        print(
+            f"resuming: {len(groups) - len(todo)} batches already written, "
+            f"{left_residues:,} residues left to score"
+        )
     for part, proteins in enumerate(groups):
         target = positions_dir / f"part-{part:04d}.parquet"
         if target.exists():
-            done_residues += int(lengths.loc[proteins].sum())
             continue
         residues = pd.read_parquet(RESIDUES, filters=[("uniprot_id", "in", proteins)])
         every = sites.score(
@@ -171,7 +178,7 @@ def main() -> None:
         done_residues += int(lengths.loc[proteins].sum())
         elapsed = time.time() - started
         rate = done_residues / elapsed
-        remaining = (lengths.sum() - done_residues) / rate / 3600
+        remaining = (left_residues - done_residues) / rate / 3600
         print(
             f"  batch {part + 1}/{len(groups)}: {len(proteins):3d} proteins, "
             f"{len(every):,} substitutions, {rate:,.0f} residues/s, {remaining:.1f} h left",
