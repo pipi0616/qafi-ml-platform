@@ -563,3 +563,49 @@ twenty on. That last row is the honest limit of the
 result: what twenty measured variants buy is kcal/mol out of any monotone predictor, and what the
 decomposition adds is that there are two of them to calibrate, each landing on the measurement it was
 built for.
+
+## N1.11 The site classes on the proteins that built nothing
+
+The enrichment in N1.6 is measured on the {{site_map_proteins}} proteins the site map covers, which are
+also the proteins the quartile threshold was chosen on. Both energies were therefore scored for every
+possible substitution of the human reference proteome — {{proteome_substitutions:,}} substitutions over
+{{proteome_positions:,}} positions — so that the same classes, the same Swiss-Prot annotations and the
+same curation rule could be applied to proteins that contributed nothing to any of them.
+{{proteome_excluded}} proteins are removed: the {{site_map_proteins}} of the site map, the held-out
+benchmark, and every protein behind a paired training assay. What is left is
+{{proteome_proteins:,}} proteins and {{proteome_held_out_positions:,}} positions.
+
+Three quantities are reported for each class rather than one. The pooled odds ratio is the statistic
+N1.6 uses, and at this scale it is the least informative of the three, because eleven million positions
+are not eleven million independent observations: they are twenty thousand proteins' worth, and a
+protein's positions share its annotation density and its own two thresholds. So the interval is a
+percentile interval over proteins resampled with replacement. The p-value is the within-protein
+permutation N1.6 uses, drawn from its exact distribution instead of by shuffling — with each protein's
+class sizes and annotation count held fixed, the annotated count in a class is hypergeometric, which
+makes {{proteome_draws:,}} draws over eleven million positions cheap. That the fast form agrees with the
+published permutation is checked on the site map itself before it is used here, and the check is a
+command-line flag on the script rather than a claim.
+
+### Table S13 · Annotation enrichment on the held-out proteome
+
+| Class | Positions | Odds ratio | 95% interval | Control | Control's interval | *p* |
+|---|---|---|---|---|---|---|
+| Functionally costly | {{proteome_functional_positions:,}} | {{proteome_functional:.2f}} | {{proteome_functional_low:.2f}} – {{proteome_functional_high:.2f}} | {{proteome_functional_control:.2f}} | {{proteome_functional_control_low:.2f}} – {{proteome_functional_control_high:.2f}} | {{proteome_p:.4f}} |
+| Costly on both axes | {{proteome_mixed_positions:,}} | {{proteome_mixed:.2f}} | {{proteome_mixed_low:.2f}} – {{proteome_mixed_high:.2f}} | {{proteome_mixed_control:.2f}} | {{proteome_mixed_control_low:.2f}} – {{proteome_mixed_control_high:.2f}} | {{proteome_p:.4f}} |
+| Structurally costly | {{proteome_structural_positions:,}} | {{proteome_structural:.2f}} | {{proteome_structural_low:.2f}} – {{proteome_structural_high:.2f}} | {{proteome_structural_control:.2f}} | {{proteome_structural_control_low:.2f}} – {{proteome_structural_control_high:.2f}} | {{proteome_p:.4f}} |
+| Tolerant | {{proteome_tolerant_positions:,}} | {{proteome_tolerant:.2f}} | {{proteome_tolerant_low:.2f}} – {{proteome_tolerant_high:.2f}} | {{proteome_tolerant_control:.2f}} | {{proteome_tolerant_control_low:.2f}} – {{proteome_tolerant_control_high:.2f}} | {{proteome_p:.4f}} |
+
+Odds of carrying a Swiss-Prot active or non-metal binding annotation in each class against every other
+position, on the {{proteome_proteins:,}} proteins that gave no label, parameter or threshold. The
+interval is over proteins, not positions. The control column builds the same four classes from relative
+solvent accessibility and a language model's log-odds in place of the two energies, on the same
+positions and judged against the same annotations.
+
+The control is the row that carries the argument. A single score cannot put two classes on opposite
+sides of 1, so the direction of this pattern is structural rather than empirical — but burial and
+conservation are two scores, and two scores can. They do, and less far: the functional class reaches
+{{proteome_functional_control:.2f}} against our {{proteome_functional:.2f}}, and the structural class is
+depleted only to {{proteome_structural_control:.2f}} against our {{proteome_structural:.2f}}, and in none of the four
+classes does the control's interval reach ours. What the decomposition adds over the two features it could
+have been replaced by is therefore a sharper separation of annotated function from annotated structure,
+measured where neither the classes nor the threshold had anything to learn from.

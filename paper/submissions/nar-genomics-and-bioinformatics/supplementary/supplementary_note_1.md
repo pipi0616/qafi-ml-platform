@@ -551,10 +551,61 @@ beat. The three calibrated predictors are given the same draws and the same held
 Four things are worth reading off it. The uncalibrated rows do not move with *k*, because nothing is
 fitted in them, and they are where the two axes differ: the folding energy sits far behind the best
 constant and the functional energy beside it, which is over-dispersion against under-dispersion rather
-than one axis being better than the other. An offset alone never rescues the folding axis at any *k*,
-while on the functional axis it is enough from five variants on. A two-parameter calibration is worse
-than doing nothing at *k* = 2 on both axes — two points fix a line exactly, and the line can be absurd —
-and overtakes the best constant between five and twenty. And the two calibrated controls track our two
-energies within a few hundredths at every *k*, which is the honest limit of the result: what twenty
-measured variants buy is kcal/mol out of any monotone predictor, and what the decomposition adds is that
-there are two of them to calibrate, each landing on the measurement it was built for.
+than one axis being better than the other. An offset alone never rescues the folding axis, at any *k*
+tried here, while on the functional axis it is ahead of the best constant at every *k* — the difference
+the two dispersions predict, and the reason the recipe is not one recipe. At *k* = 2 every two-parameter
+calibration, ours and both controls, is behind the best constant on both axes, because two points fix a
+line exactly and the line can be absurd; ours passes the best constant between two and five variants on
+the folding axis and between five and twenty on the functional one, and from twenty variants on it is
+the best row on both. And the two calibrated controls track our two energies within a few hundredths at
+every *k*, the language model ahead of our functional energy at two and five variants and behind it from
+twenty on. That last row is the honest limit of the
+result: what twenty measured variants buy is kcal/mol out of any monotone predictor, and what the
+decomposition adds is that there are two of them to calibrate, each landing on the measurement it was
+built for.
+
+## N1.11 The site classes on the proteins that built nothing
+
+The enrichment in N1.6 is measured on the 118 proteins the site map covers, which are
+also the proteins the quartile threshold was chosen on. Both energies were therefore scored for every
+possible substitution of the human reference proteome — 217,670,004 substitutions over
+11,456,316 positions — so that the same classes, the same Swiss-Prot annotations and the
+same curation rule could be applied to proteins that contributed nothing to any of them.
+136 proteins are removed: the 118 of the site map, the held-out
+benchmark, and every protein behind a paired training assay. What is left is
+20,516 proteins and 11,343,043 positions.
+
+Three quantities are reported for each class rather than one. The pooled odds ratio is the statistic
+N1.6 uses, and at this scale it is the least informative of the three, because eleven million positions
+are not eleven million independent observations: they are twenty thousand proteins' worth, and a
+protein's positions share its annotation density and its own two thresholds. So the interval is a
+percentile interval over proteins resampled with replacement. The p-value is the within-protein
+permutation N1.6 uses, drawn from its exact distribution instead of by shuffling — with each protein's
+class sizes and annotation count held fixed, the annotated count in a class is hypergeometric, which
+makes 2,000 draws over eleven million positions cheap. That the fast form agrees with the
+published permutation is checked on the site map itself before it is used here, and the check is a
+command-line flag on the script rather than a claim.
+
+### Table S13 · Annotation enrichment on the held-out proteome
+
+| Class | Positions | Odds ratio | 95% interval | Control | Control's interval | *p* |
+|---|---|---|---|---|---|---|
+| Functionally costly | 1,023,651 | 7.23 | 6.93 – 7.51 | 5.32 | 5.09 – 5.51 | 0.0005 |
+| Costly on both axes | 1,808,768 | 2.53 | 2.44 – 2.63 | 2.02 | 1.95 – 2.10 | 0.0005 |
+| Structurally costly | 1,023,651 | 0.28 | 0.25 – 0.31 | 0.51 | 0.48 – 0.54 | 0.0005 |
+| Tolerant | 7,486,973 | 0.16 | 0.15 – 0.17 | 0.23 | 0.22 – 0.24 | 0.0005 |
+
+Odds of carrying a Swiss-Prot active or non-metal binding annotation in each class against every other
+position, on the 20,516 proteins that gave no label, parameter or threshold. The
+interval is over proteins, not positions. The control column builds the same four classes from relative
+solvent accessibility and a language model's log-odds in place of the two energies, on the same
+positions and judged against the same annotations.
+
+The control is the row that carries the argument. A single score cannot put two classes on opposite
+sides of 1, so the direction of this pattern is structural rather than empirical — but burial and
+conservation are two scores, and two scores can. They do, and less far: the functional class reaches
+5.32 against our 7.23, and the structural class is
+depleted only to 0.51 against our 0.28, and in none of the four
+classes does the control's interval reach ours. What the decomposition adds over the two features it could
+have been replaced by is therefore a sharper separation of annotated function from annotated structure,
+measured where neither the classes nor the threshold had anything to learn from.

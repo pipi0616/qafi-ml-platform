@@ -20,31 +20,31 @@ ORCID: Shaopei Ye 0009-0006-3598-0469; Peng Chen 0009-0001-1105-6638
 
 ## Abstract
 
-Variant effect predictors return one number per substitution, and one number cannot say *which* part
-of a protein a mutation broke. We predict two for proteins with no measurements of their own: the
-free energy cost to folding and the cost to function. A thermodynamic readout over a shared
-predictor does it: an abundance assay reads the folded fraction alone, an activity assay reads
-folding and function together, a kcal/mol measurement reads the folding energy itself. Assays of
-different kinds therefore train one model, and the split is pinned by the measurements rather than
-fitted freely. We identify what makes that split recoverable: proteins whose same variants are
-measured both ways. Trained on every protein the two energies are barely distinguishable (correlated
+Variant effect predictors return one number per substitution, which cannot say *which* part of a
+protein a mutation broke. We predict two for proteins with no measurements of their own: the free
+energy costs to folding and to function. A thermodynamic readout does it: an abundance assay reads
+the folded fraction, an activity assay folding and function together, a kcal/mol measurement the
+folding energy itself. Assays of
+different kinds therefore train one model, with the split pinned by the measurements rather than
+fitted freely. What makes it recoverable is proteins whose same variants are measured both ways. Trained on every protein the two are barely distinguishable (correlated
 {{identifiability_all_correlation:.2f}} on a held-out protein, against {{measured_collinearity:.2f}}
-for that protein's measured energies); restricting the readout to paired proteins gives
+for its measured energies); restricting the readout to paired proteins gives
 {{identifiability_paired_correlation:.2f}} with the functional energy intact, where two standard
 remedies fail. On held-out KRAS, whose seven free energies are in kcal/mol, the matching energy
-tracks its own measurement in all seven comparisons, {{kras_significant_of_seven}} significantly
-under a position-level bootstrap, and against that library's raw fitness it wins all
-{{kras_fitness_tests}} tests the data support. On {{held_out_paired_proteins}} further held-out
+tracks its own in all seven comparisons, {{kras_significant_of_seven}} significantly
+under a position-level bootstrap, and wins all {{kras_fitness_tests}} tests on its raw fitness. On {{held_out_paired_proteins}} further held-out
 proteins the folding axis holds in every case and the functional axis in
 {{held_out_functional_significant}}, and the two energies lean opposite ways on the same protein,
-which no single score can do. Positions the functional energy calls costly are enriched
-{{enrichment_functional:.1f}}-fold for annotated functional residues and
-{{biolip_functional:.1f}}-fold for co-crystal contacts, drug pockets beat compact patches of their
-own protein in {{pockets_spatial_significant}} of {{pockets_spatial_tested}} cases, and an approved
-chaperone's response list is ranked at {{gla_auroc_functional:.2f}} AUROC with nothing fitted. A
-census of {{mavedb_score_sets:,}} public score sets finds {{paired_proteins_either_side}} human
-proteins measured both ways, making the experiments rather than the architecture the binding
-constraint.
+which no single score can do. Scored over the whole human proteome, positions the functional energy
+calls costly are enriched {{proteome_functional:.1f}}-fold for annotated functional residues across
+{{proteome_proteins:,}} proteins that gave no label or threshold, against a burial-and-conservation
+control's {{proteome_functional_control:.1f}}; co-crystal contacts are enriched
+{{biolip_functional:.1f}}-fold, drug pockets beat compact patches of their own protein in
+{{pockets_spatial_significant}} of {{pockets_spatial_tested}} cases, and an approved chaperone's
+response list is ranked at {{gla_auroc_functional:.2f}} AUROC with nothing fitted. A census of
+{{mavedb_score_sets:,}} public score sets finds {{paired_proteins_either_side}} human proteins
+measured both ways and {{census_nonhuman_usable}} elsewhere, making the experiments rather than the
+architecture the binding constraint.
 
 ---
 
@@ -91,13 +91,20 @@ on proteins the fit never saw: against free energies in kcal/mol, against raw fi
 inferred in the comparison, against structural annotation and co-crystal contacts the model is never
 trained on, against the pockets of marketed drugs, and against an approved drug's own list of which
 patients' variants respond. We also run the first head-to-head comparison with the other published
-decomposition on measurements they share.
+decomposition on measurements they share. The annotation test is then repeated at a scale where sample
+size stops being the limitation: both energies for every possible substitution of the human reference
+proteome, {{proteome_substitutions:,}} in all, and the enrichment measured on the
+{{proteome_proteins:,}} proteins that supplied no label, no parameter and no threshold. The separation
+survives intact there, and stays ahead of the burial-and-conservation control it could have been
+replaced by.
 
 **A census of the experiments that make this possible.** Because the identifiability result makes paired
 data the binding constraint, we surveyed the entire public corpus to say how much of it exists, which
-proteins it covers, and what a new experiment of the right shape would add. The answer —
-{{paired_proteins_either_side}} human proteins — is a result about the field rather than about this
-model, and it sets the agenda for anything built this way.
+proteins it covers, and what a new experiment of the right shape would add. The answer {D}
+{{paired_proteins_either_side}} human proteins and {{census_nonhuman_usable}} others {D} is a result
+about the field rather than about this model, and it sets the agenda for anything built this way. Two
+of the three conditions that produce it are not in any field a database query can reach, which is why a
+census of titles and counts, including the first version of ours, over-counts.
 
 ---
 
@@ -243,8 +250,9 @@ would reach. The functional energy is *under*-dispersed instead
 ({{calibration_bind_spread:.2f}} times the spread of KRAS's six measured binding energies), so it
 behaves like a shrunk predictor, sits near the best constant with no calibration at all, and an offset
 alone moves it past (Table S12). Twenty measured variants therefore put both axes of a new protein on
-its own kcal/mol scale, which is what a proteome-wide atlas needs to be read in units rather than in
-ranks. Two caveats travel with the recipe. Two variants are not enough, since two points fix a line
+its own kcal/mol scale. That matters for the atlas below, whose
+{{proteome_substitutions:,}} scored substitutions are otherwise readable as ranks within a protein
+and not as energies across proteins. Two caveats travel with the recipe. Two variants are not enough, since two points fix a line
 exactly and the worst tenth of such calibrations lands at {{calibration_fold_tail:.1f}} kcal/mol. And
 the recipe is not a property of this decomposition: a free ESM-2 log-odds score calibrated from the same
 twenty reaches {{calibration_cell_fold_esm_20:.2f}} where ours reaches {{calibration_cell_fold_affine_20:.2f}}, and
@@ -361,6 +369,29 @@ proteins, metals excluded because a structural zinc is not function — are enri
 ({{biolip_structural:.2f}}) and tolerant ones ({{biolip_tolerant:.2f}}); the direction holds in
 {{biolip_agree}} of the {{biolip_tested}} proteins with enough contacts to test (Fig. 3b).
 
+The enrichment above is a statement about {{site_map_proteins}} proteins, and the quartile that
+defines a costly position was chosen while looking at them. Scoring both energies for every possible
+substitution of the human reference proteome — {{proteome_substitutions:,}} substitutions over
+{{proteome_positions:,}} positions — makes the harder version of the test available. Removing every protein that contributed a label, a
+parameter or a threshold ({{proteome_excluded}} of them: the site map, the held-out benchmark and the
+paired training assays) leaves {{proteome_proteins:,}} proteins and
+{{proteome_held_out_positions:,}} positions on which nothing was fitted or chosen. The pattern is the
+one the site map showed, and three of its four classes are sharper there than on the proteins the
+threshold was chosen on: the functionally costly class is enriched
+{{proteome_functional:.2f}}-fold for annotated active and binding sites
+({{proteome_functional_low:.2f}} to {{proteome_functional_high:.2f}}, bootstrapped over proteins
+because the protein and not the position is the unit that varies), the mixed class
+{{proteome_mixed:.2f}}-fold, and the structural and tolerant classes are depleted to
+{{proteome_structural:.2f}} and {{proteome_tolerant:.2f}} (every class at the floor of a null that
+holds each protein's class sizes and annotation count fixed, p = {{proteome_p:.4f}} over
+{{proteome_draws:,}} draws). The control built from burial
+and a language model's log-odds reaches {{proteome_functional_control:.2f}} on the functional class and
+depletes the structural one only to {{proteome_structural_control:.2f}}, so at this scale the
+decomposition separates annotated function from annotated structure further than the two features it
+could have been replaced by, by a margin that holds in all four classes with no interval overlapping
+its control's. This is the one result in the paper whose sample size is not a limitation; Table S13
+gives the four classes with both sets of intervals.
+
 It holds, less strongly, for the pockets that marketed drugs occupy, each ranked inside its own protein.
 A pocket is the most spatially correlated set of residues one could choose — its members touch each
 other and share a burial regime — so the null that respects it draws *patches* instead: every compact
@@ -430,10 +461,34 @@ UniProt accession only to human targets, and it required one correction the huma
 {{census_proteolysis_share:.0%}} of current protein-coding sets are proteolysis assays, which digest a
 library and read how much survives. Those measure folding, and read as activity assays — their titles
 name no abundance word — they pair with an abundance assay on the same domain and manufacture
-identifiable proteins out of two readings of one energy. Counted correctly, the whole corpus adds
-{{census_nonhuman_paired}} non-human target to the human list: {{census_nonhuman_name}}, over
+identifiable proteins out of two readings of one energy. Counted correctly, the whole corpus offers
+{{census_nonhuman_paired}} non-human candidate: {{census_nonhuman_name}}, over
 {{census_nonhuman_sets}} score sets, with {{census_nonhuman_variants:,}} variants measured both ways,
 more than KRAS carries.
+
+Counting shared variants turns out to be necessary and not sufficient, and the conditions that decide a
+pair are not in any field a query can reach. We wrote down three before running them. The first, that
+both assays read the same molecule, we had to discard: abundance in this field is measured almost
+entirely by fusion — to a fluorescent protein in VAMP-seq, to a DHFR fragment in the domainome's
+complementation assay — while activity is measured on the protein itself, so the two arms differ in
+reporter for {{census_reporter_mismatch}} targets, {{census_reporter_mismatch_ours}} of them among our
+own {{census_reporter_mismatch_total}}. A rule that removes CYP2C9 and CRX removes two proteins that
+pass their held-out tests, so a reporter mismatch is a standing property of paired deep mutational
+scanning and not a defect of one deposit. The two conditions that did survive being applied to our own
+proteins fire on {{census_deposit_fails}} target and on {{census_deposit_fails_ours}} of ours: the
+deposited scores must be the final ones rather than raw pipeline output the depositors say is
+superseded, and the activity arm must not need a separate deposited set to be read as activity. The one
+non-human candidate fails both. Its deposit directs the reader to the publication for normalised and
+filtered data, and its activity arm is confounded by variants that express without induction, which the
+depositors measured and offer as a correction. Subtracting that measured leak removes more than half of
+the resulting error without removing it ({{plpro_func_gap_deposited:.2f}} to
+{{plpro_func_gap_corrected:.2f}} on the functional arm), which is what one would expect if the right
+normalisation is the publication's own. So the number of non-human proteins the public corpus can
+currently supply to a two-energy readout is {{census_nonhuman_usable}}. The folding arm needs no such
+correction, and on it the transfer is clean: over {{plpro_positions}} positions and
+{{plpro_mutations:,}} variants of a viral protease with no human relative, scored on a predicted
+structure, abundance follows the folding energy at {{plpro_fold_right:.2f}}, against the functional
+energy's {{plpro_fold_wrong:.2f}} and ESM-2's {{plpro_fold_esm2:.2f}}.
 
 The model here already uses {{paired_training_proteins_published}} of them, and adding the rest does not
 help. The four training-side proteins that meet the rule and are not used (ASPA, DLG4, KCNE1 and MLH1)
@@ -636,14 +691,18 @@ The census makes the next step concrete rather than aspirational. More *human* p
 from the existing corpus — we counted, and the count is of the {{mavedb_human_current}} human sets of
 the {{mavedb_score_sets:,}} in the release. Nothing in the readout requires a human protein, and the
 mega-scale rows that supply its kcal/mol anchor are not human, so we counted the rest of the corpus too,
-and the answer is {{census_nonhuman_paired}}: {{census_nonhuman_name}}, over
+and the answer is {{census_nonhuman_usable}}. One target comes close — {{census_nonhuman_name}}, over
 {{census_nonhuman_sets}} deposited score sets, with {{census_nonhuman_variants:,}} variants carrying both
-readouts — more than KRAS has. The reason there is only one is itself the point. The corpus outside human is overwhelmingly proteolysis: assays that digest
-a library with trypsin or chymotrypsin and read how much survives. Those measure folding, so pairing one
-with an abundance assay gives two readings of the same energy and identifies nothing. The missing
-experiments are therefore not "more deep mutational scans" but activity assays on proteins whose
-abundance has already been mapped, as ddPCA does both at once. A dozen of those on unrelated proteins
-would do more for this method than any amount of architecture.
+readouts, more than KRAS has — and what disqualifies it is its own deposit rather than its size. The
+reason the answer is zero is itself the point, and it has two parts. The corpus outside human is
+overwhelmingly proteolysis: assays that digest a library with trypsin or chymotrypsin and read how much
+survives. Those measure folding, so pairing one with an abundance assay gives two readings of the same
+energy and identifies nothing. And where a genuine pair does exist, whether it can be used is recorded
+in free text rather than in any queryable field, so a census run on titles and sequences alone —
+including the first version of ours — will over-count. The missing experiments are therefore not "more
+deep mutational scans" but activity assays on proteins whose abundance has already been mapped, as ddPCA
+does both at once. A dozen of those on unrelated proteins would do more for this method than any amount
+of architecture.
 
 Two incidental findings may be useful to others working with the same data. First, orienting an assay
 whose scores have no anchors by the skew of its distribution — an appealing shortcut — agrees with the
@@ -853,6 +912,32 @@ independent positions is over-confident. The one-sided Mann–Whitney within the
 them that way, is reported beside it as what a conventional analysis would give. Agreement between
 predicted and measured position classes is tested by permuting the predicted labels 10,000 times.
 
+### The proteome atlas
+
+Both energies were scored for every possible single substitution of every protein in the UniProt human
+reference proteome: {{proteome_substitutions:,}} substitutions over {{proteome_positions:,}} positions
+of {{atlas_proteins:,}} sequences. The features are the ones the model was trained on, with geometry
+from the AlphaFold human proteome and log-odds from the same pinned language model, and the energies
+come from the network body alone, which carries no per-protein parameter and so applies to a sequence
+it has never seen. Structure features are read from the pinned residue table; the language model's
+log-probabilities and residue vectors are computed per batch, on whichever accelerator is present.
+Proteins are batched by residue budget and each batch is written as it finishes, so an interrupted run
+resumes rather than restarts; the whole pass takes a few hours on one machine.
+
+The enrichment in Results is measured on this atlas after removing every protein that contributed to
+building the classes: the {{site_map_proteins}} of the site map, on which the quartile threshold was
+chosen, the held-out benchmark proteins, and every protein behind a paired training assay
+({{proteome_excluded}} in total). Position classes are formed exactly as in the site map, by averaging
+each position's nineteen substitutions and taking the top quarter of each energy within the protein.
+The annotations are the same pinned Swiss-Prot release under the same curation rule, metal-binding
+residues excluded. Three statistics are reported per class: the pooled odds ratio, a percentile
+interval over proteins resampled with replacement, and a p-value from the within-protein null. That
+null holds each protein's class sizes and annotation count fixed, which makes the annotated count in a
+class hypergeometric, so it is drawn from that distribution rather than by shuffling eleven million
+labels; it is checked against the published permutation on the site map before being used here. The
+control replaces the two energies with relative solvent accessibility and the language model's
+log-odds, and is run through the identical pipeline.
+
 ### Reproducibility
 
 Every number in this paper is read from an artefact in the repository, produced from files pinned in
@@ -888,7 +973,8 @@ arm-by-arm account of the identifiability comparison and the simulation behind i
 calibration of the KRAS measurements, CRX and the homology split, the control analyses behind the
 annotation enrichment and its thresholds, the pocket tallies under conventional tests, the census's
 threshold sweep and blind spots, the folding-stability benchmark (Table S11), and how many measured
-variants put a new protein's two energies on its own kcal/mol scale (Table S12).
+variants put a new protein's two energies on its own kcal/mol scale (Table S12), and the annotation
+enrichment on every human protein that contributed nothing to building the classes (Table S13).
 
 | | |
 |---|---|
@@ -904,6 +990,7 @@ variants put a new protein's two energies on its own kcal/mol scale (Table S12).
 | Table S10 | The additivity panel against the wild-type stability it assumes |
 | Table S11 | Folding stability in kcal/mol, on the published mega-scale split |
 | Table S12 | How many measured variants a per-protein kcal/mol calibration needs |
+| Table S13 | Annotation enrichment on the held-out proteome, against the burial and language-model control |
 | Figure S1 | Additivity: the published double-mutant benchmark, and energies against fitness |
 | Figure S2 | Both decompositions on all thirteen measurements they share |
 

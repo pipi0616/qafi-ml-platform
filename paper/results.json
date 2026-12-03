@@ -2399,6 +2399,300 @@
   "source": "and over how many deposited score sets",
   "section": "census"
  },
+ "census_reporter_mismatch": {
+  "value": 15.0,
+  "route": "computed",
+  "source": "targets whose abundance and activity arms are measured on different fusions",
+  "section": "census"
+ },
+ "census_reporter_mismatch_ours": {
+  "value": 14.0,
+  "route": "computed",
+  "source": "of them the paper's own, which is why a reporter mismatch cannot disqualify a pair",
+  "section": "census"
+ },
+ "census_reporter_mismatch_total": {
+  "value": 24.0,
+  "route": "computed",
+  "source": "the paper's own paired human proteins the same rules were applied to",
+  "section": "census"
+ },
+ "census_deposit_fails": {
+  "value": 1.0,
+  "route": "computed",
+  "source": "targets whose deposit is raw output or needs another set to be read as activity",
+  "section": "census"
+ },
+ "census_deposit_fails_ours": {
+  "value": 0.0,
+  "route": "computed",
+  "source": "of them the paper's own, which is none",
+  "section": "census"
+ },
+ "census_nonhuman_usable": {
+  "value": 0.0,
+  "route": "computed",
+  "source": "non-human targets left once the deposit's own conditions are applied",
+  "section": "census"
+ },
+ "plpro_positions": {
+  "value": 247.0,
+  "route": "computed",
+  "source": "PLpro positions the exam runs on",
+  "section": "census"
+ },
+ "plpro_mutations": {
+  "value": 4511.0,
+  "route": "computed",
+  "source": "and how many variants they carry",
+  "section": "census"
+ },
+ "plpro_fold_right": {
+  "value": 0.512782,
+  "route": "computed",
+  "source": "PLpro abundance against the folding energy",
+  "section": "census"
+ },
+ "plpro_fold_wrong": {
+  "value": 0.290023,
+  "route": "computed",
+  "source": "against the functional energy, which should be behind it",
+  "section": "census"
+ },
+ "plpro_fold_esm2": {
+  "value": 0.207987,
+  "route": "computed",
+  "source": "and against ESM-2's log-odds on the same rows",
+  "section": "census"
+ },
+ "plpro_func_gap_deposited": {
+  "value": -0.162618,
+  "route": "computed",
+  "source": "the functional arm's gap on the activity scores as deposited, which is negative",
+  "section": "census"
+ },
+ "plpro_func_gap_corrected": {
+  "value": -0.070879,
+  "route": "computed",
+  "source": "and after subtracting the measured leak, which halves it without closing it",
+  "section": "census"
+ },
+ "atlas_proteins": {
+  "value": 20652.0,
+  "route": "computed",
+  "source": "sequences of the human reference proteome the atlas covers",
+  "section": "proteome"
+ },
+ "proteome_positions": {
+  "value": 11456316.0,
+  "route": "computed",
+  "source": "positions in the atlas, both energies for each",
+  "section": "proteome"
+ },
+ "proteome_substitutions": {
+  "value": 217670004.0,
+  "route": "computed",
+  "source": "and every substitution of every one of them, scored on both axes",
+  "section": "proteome"
+ },
+ "proteome_proteins": {
+  "value": 20516.0,
+  "route": "computed",
+  "source": "proteins the enrichment is measured on, none of which contributed to building it",
+  "section": "proteome"
+ },
+ "proteome_held_out_positions": {
+  "value": 11343043.0,
+  "route": "computed",
+  "source": "their positions, after removing every protein that gave a label, parameter or threshold",
+  "section": "proteome"
+ },
+ "proteome_excluded": {
+  "value": 136.0,
+  "route": "computed",
+  "source": "proteins removed: the site map, the held-out benchmark, and the paired training assays",
+  "section": "proteome"
+ },
+ "proteome_functional": {
+  "value": 7.231134,
+  "route": "computed",
+  "source": "odds of an annotation in the functional class against every other position",
+  "section": "proteome"
+ },
+ "proteome_functional_low": {
+  "value": 6.925756,
+  "route": "computed",
+  "source": "the protein-level bootstrap's lower bound, because the protein is the unit that varies",
+  "section": "proteome"
+ },
+ "proteome_functional_high": {
+  "value": 7.505567,
+  "route": "computed",
+  "source": "and its upper bound",
+  "section": "proteome"
+ },
+ "proteome_functional_positions": {
+  "value": 1023651.0,
+  "route": "computed",
+  "source": "positions in the functional class, over the held-out proteome",
+  "section": "proteome"
+ },
+ "proteome_functional_control": {
+  "value": 5.3155,
+  "route": "computed",
+  "source": "the same class built from burial and a language model's log-odds",
+  "section": "proteome"
+ },
+ "proteome_functional_control_low": {
+  "value": 5.094899,
+  "route": "computed",
+  "source": "the control's own protein-level interval, so the two can be compared on equal terms",
+  "section": "proteome"
+ },
+ "proteome_functional_control_high": {
+  "value": 5.509902,
+  "route": "computed",
+  "source": "and its upper bound",
+  "section": "proteome"
+ },
+ "proteome_structural": {
+  "value": 0.275742,
+  "route": "computed",
+  "source": "odds of an annotation in the structural class against every other position",
+  "section": "proteome"
+ },
+ "proteome_structural_low": {
+  "value": 0.250618,
+  "route": "computed",
+  "source": "the protein-level bootstrap's lower bound, because the protein is the unit that varies",
+  "section": "proteome"
+ },
+ "proteome_structural_high": {
+  "value": 0.30608,
+  "route": "computed",
+  "source": "and its upper bound",
+  "section": "proteome"
+ },
+ "proteome_structural_positions": {
+  "value": 1023651.0,
+  "route": "computed",
+  "source": "positions in the structural class, over the held-out proteome",
+  "section": "proteome"
+ },
+ "proteome_structural_control": {
+  "value": 0.50724,
+  "route": "computed",
+  "source": "the same class built from burial and a language model's log-odds",
+  "section": "proteome"
+ },
+ "proteome_structural_control_low": {
+  "value": 0.476613,
+  "route": "computed",
+  "source": "the control's own protein-level interval, so the two can be compared on equal terms",
+  "section": "proteome"
+ },
+ "proteome_structural_control_high": {
+  "value": 0.542136,
+  "route": "computed",
+  "source": "and its upper bound",
+  "section": "proteome"
+ },
+ "proteome_mixed": {
+  "value": 2.533561,
+  "route": "computed",
+  "source": "odds of an annotation in the mixed class against every other position",
+  "section": "proteome"
+ },
+ "proteome_mixed_low": {
+  "value": 2.443133,
+  "route": "computed",
+  "source": "the protein-level bootstrap's lower bound, because the protein is the unit that varies",
+  "section": "proteome"
+ },
+ "proteome_mixed_high": {
+  "value": 2.625204,
+  "route": "computed",
+  "source": "and its upper bound",
+  "section": "proteome"
+ },
+ "proteome_mixed_positions": {
+  "value": 1808768.0,
+  "route": "computed",
+  "source": "positions in the mixed class, over the held-out proteome",
+  "section": "proteome"
+ },
+ "proteome_mixed_control": {
+  "value": 2.023633,
+  "route": "computed",
+  "source": "the same class built from burial and a language model's log-odds",
+  "section": "proteome"
+ },
+ "proteome_mixed_control_low": {
+  "value": 1.950688,
+  "route": "computed",
+  "source": "the control's own protein-level interval, so the two can be compared on equal terms",
+  "section": "proteome"
+ },
+ "proteome_mixed_control_high": {
+  "value": 2.104778,
+  "route": "computed",
+  "source": "and its upper bound",
+  "section": "proteome"
+ },
+ "proteome_tolerant": {
+  "value": 0.157781,
+  "route": "computed",
+  "source": "odds of an annotation in the tolerant class against every other position",
+  "section": "proteome"
+ },
+ "proteome_tolerant_low": {
+  "value": 0.15006,
+  "route": "computed",
+  "source": "the protein-level bootstrap's lower bound, because the protein is the unit that varies",
+  "section": "proteome"
+ },
+ "proteome_tolerant_high": {
+  "value": 0.166593,
+  "route": "computed",
+  "source": "and its upper bound",
+  "section": "proteome"
+ },
+ "proteome_tolerant_positions": {
+  "value": 7486973.0,
+  "route": "computed",
+  "source": "positions in the tolerant class, over the held-out proteome",
+  "section": "proteome"
+ },
+ "proteome_tolerant_control": {
+  "value": 0.233675,
+  "route": "computed",
+  "source": "the same class built from burial and a language model's log-odds",
+  "section": "proteome"
+ },
+ "proteome_tolerant_control_low": {
+  "value": 0.2248,
+  "route": "computed",
+  "source": "the control's own protein-level interval, so the two can be compared on equal terms",
+  "section": "proteome"
+ },
+ "proteome_tolerant_control_high": {
+  "value": 0.243085,
+  "route": "computed",
+  "source": "and its upper bound",
+  "section": "proteome"
+ },
+ "proteome_draws": {
+  "value": 2000.0,
+  "route": "computed",
+  "source": "draws of the within-protein null, which sets the smallest p-value it can return",
+  "section": "proteome"
+ },
+ "proteome_p": {
+  "value": 0.0005,
+  "route": "computed",
+  "source": "the largest p-value over the four classes, from the within-protein null",
+  "section": "proteome"
+ },
  "thermompnn_median_per_domain": {
   "value": 0.77,
   "route": "published",
@@ -2520,13 +2814,13 @@
   "section": "published"
  },
  "claims_total": {
-  "value": 424,
+  "value": 473,
   "route": "computed",
   "source": "numbers the manuscript's registry holds",
   "section": "provenance"
  },
  "claims_computed": {
-  "value": 395,
+  "value": 444,
   "route": "computed",
   "source": "recomputed from stored artefacts on every rebuild",
   "section": "provenance"

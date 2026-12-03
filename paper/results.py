@@ -26,6 +26,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 from scipy import stats
 
 sys.path.insert(0, "src")
@@ -2400,7 +2401,7 @@ def census_claims() -> dict:
         if (PAIRED / "census_proteolysis.parquet").exists()
         else None
     )
-    return {
+    claims = {
         "census_proteolysis_share": (
             float(counts.proteolysis.iloc[0] / counts.sets.iloc[0]) if counts is not None else 0.0,
             "computed",
@@ -2427,6 +2428,189 @@ def census_claims() -> dict:
             "and over how many deposited score sets",
         ),
     }
+
+    # Counting shared variants is necessary and not sufficient: the deposit also has to be the one the
+    # depositors say to use. Those conditions live in free-text method descriptions, so they are read
+    # there, and they are applied to this paper's own paired proteins in the same run.
+    check = PAIRED / "construct_check.parquet"
+    if check.exists():
+        verdicts = pd.read_parquet(check)
+        own = verdicts.provenance == "the paper's own paired protein"
+        mismatch = verdicts["arms differ in reporter"]
+        failing = verdicts["rules failed"].str.len() > 0
+        claims |= {
+            "census_reporter_mismatch": (
+                int(mismatch.sum()),
+                "computed",
+                "targets whose abundance and activity arms are measured on different fusions",
+            ),
+            "census_reporter_mismatch_ours": (
+                int((mismatch & own).sum()),
+                "computed",
+                "of them the paper's own, which is why a reporter mismatch cannot disqualify a pair",
+            ),
+            "census_reporter_mismatch_total": (
+                int(own.sum()),
+                "computed",
+                "the paper's own paired human proteins the same rules were applied to",
+            ),
+            "census_deposit_fails": (
+                int(failing.sum()),
+                "computed",
+                "targets whose deposit is raw output or needs another set to be read as activity",
+            ),
+            "census_deposit_fails_ours": (
+                int((failing & own).sum()),
+                "computed",
+                "of them the paper's own, which is none",
+            ),
+            "census_nonhuman_usable": (
+                int((~failing & ~own).sum()),
+                "computed",
+                "non-human targets left once the deposit's own conditions are applied",
+            ),
+        }
+
+    # The one candidate's folding arm needs no normalisation, so it is a fair test of that axis alone
+    # even though the pair is not identifiable. Its functional arm is reported with it, inverted.
+    holdout = Path("data/plpro/holdout.parquet")
+    if holdout.exists():
+        exam = pd.read_parquet(holdout)
+        confident = exam[exam.positions_used.str.startswith("predicted structure confident")]
+        fold = confident[
+            (confident.test == "abundance ~ folding energy") & (confident["activity read"] == "as deposited")
+        ].iloc[0]
+        func = confident[confident.test != "abundance ~ folding energy"].set_index("activity read")
+        claims |= {
+            "plpro_positions": (int(fold.positions), "computed", "PLpro positions the exam runs on"),
+            "plpro_mutations": (int(fold.mutations), "computed", "and how many variants they carry"),
+            "plpro_fold_right": (
+                float(fold.right_energy),
+                "computed",
+                "PLpro abundance against the folding energy",
+            ),
+            "plpro_fold_wrong": (
+                float(fold.wrong_energy),
+                "computed",
+                "against the functional energy, which should be behind it",
+            ),
+            "plpro_fold_esm2": (
+                float(fold.esm2),
+                "computed",
+                "and against ESM-2's log-odds on the same rows",
+            ),
+            "plpro_func_gap_deposited": (
+                float(func.loc["as deposited"].gap),
+                "computed",
+                "the functional arm's gap on the activity scores as deposited, which is negative",
+            ),
+            "plpro_func_gap_corrected": (
+                float(func.loc["minus the measured leak"].gap),
+                "computed",
+                "and after subtracting the measured leak, which halves it without closing it",
+            ),
+        }
+    return claims
+
+
+def proteome_claims() -> dict:
+    """The site classes on every human protein that contributed nothing to building them.
+
+    The published enrichment is a result about the 118 proteins the site map covers, and the quartile
+    threshold that defines a costly position was chosen while looking at them. Scoring both energies
+    for every substitution of the whole reference proteome makes the harder version available: the same
+    classes and the same annotations on the proteins that gave no label, no parameter and no threshold.
+    """
+    path = Path("data/proteome/enrichment.parquet")
+    if not path.exists():
+        return {}
+    table = pd.read_parquet(path)
+    ours = table[table.classes == "ours"].set_index("class")
+    control = table[table.classes != "ours"].set_index("class")
+    held_out = pd.read_parquet("data/proteome/held_out_proteins.parquet")
+    files = sorted(Path("data/proteome/two_energy/positions").glob("part-*.parquet"))
+    rows = sum(pq.ParquetFile(f).metadata.num_rows for f in files)
+    variants = sorted(Path("data/proteome/two_energy/variants").glob("part-*.parquet"))
+    substitutions = sum(pq.ParquetFile(f).metadata.num_rows for f in variants)
+
+    plan = json.loads(Path("data/proteome/two_energy/plan.json").read_text())
+    claims = {
+        "atlas_proteins": (
+            int(plan["proteins"]),
+            "computed",
+            "sequences of the human reference proteome the atlas covers",
+        ),
+        "proteome_positions": (rows, "computed", "positions in the atlas, both energies for each"),
+        "proteome_substitutions": (
+            substitutions,
+            "computed",
+            "and every substitution of every one of them, scored on both axes",
+        ),
+        "proteome_proteins": (
+            int(ours.proteins.max()),
+            "computed",
+            "proteins the enrichment is measured on, none of which contributed to building it",
+        ),
+        "proteome_held_out_positions": (
+            int(table[table.classes == "ours"].positions.sum()),
+            "computed",
+            "their positions, after removing every protein that gave a label, parameter or threshold",
+        ),
+        "proteome_excluded": (
+            int(held_out.uniprot_id.nunique()),
+            "computed",
+            "proteins removed: the site map, the held-out benchmark, and the paired training assays",
+        ),
+    }
+    for name in ("functional", "structural", "mixed", "tolerant"):
+        claims |= {
+            f"proteome_{name}": (
+                float(ours.loc[name, "odds ratio"]),
+                "computed",
+                f"odds of an annotation in the {name} class against every other position",
+            ),
+            f"proteome_{name}_low": (
+                float(ours.loc[name, "odds ratio low"]),
+                "computed",
+                "the protein-level bootstrap's lower bound, because the protein is the unit that varies",
+            ),
+            f"proteome_{name}_high": (
+                float(ours.loc[name, "odds ratio high"]),
+                "computed",
+                "and its upper bound",
+            ),
+            f"proteome_{name}_positions": (
+                int(ours.loc[name, "positions"]),
+                "computed",
+                f"positions in the {name} class, over the held-out proteome",
+            ),
+            f"proteome_{name}_control": (
+                float(control.loc[name, "odds ratio"]),
+                "computed",
+                "the same class built from burial and a language model's log-odds",
+            ),
+            f"proteome_{name}_control_low": (
+                float(control.loc[name, "odds ratio low"]),
+                "computed",
+                "the control's own protein-level interval, so the two can be compared on equal terms",
+            ),
+            f"proteome_{name}_control_high": (
+                float(control.loc[name, "odds ratio high"]),
+                "computed",
+                "and its upper bound",
+            ),
+        }
+    claims["proteome_draws"] = (
+        2000,
+        "computed",
+        "draws of the within-protein null, which sets the smallest p-value it can return",
+    )
+    claims["proteome_p"] = (
+        float(ours["p"].max()),
+        "computed",
+        "the largest p-value over the four classes, from the within-protein null",
+    )
+    return claims
 
 
 def _published_model_name() -> str:
@@ -2455,6 +2639,7 @@ def collect() -> dict:
         ("competitor", competitor_claims),
         ("calibration", calibration_claims),
         ("census", census_claims),
+        ("proteome", proteome_claims),
         ("published", published_claims),
     ]:
         for key, entry in builder().items():

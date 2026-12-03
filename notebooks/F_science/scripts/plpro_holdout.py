@@ -54,18 +54,28 @@ def rho(a, b) -> float:
 DUMP = Path("data/mavedb_dump/mavedb-dump.tar.gz")
 PAIRED = Path("data/mavedb_paired")
 OUT = Path("data/plpro")
-# Both arms of one deposition, on one construct: the abundance and the activity map of the same library.
-# The escape, leaky-expression and drug-escape sets of the same experiment are not used -- escape from a
-# compound is not a loss of function of the protease, and leaky expression is a property of the vector.
+# Both arms of one deposition: the abundance and the activity map of the same variant library. The
+# drug-escape sets are not used, because escape from a compound is not a loss of function of the
+# protease.
 ASSAYS = {
     "urn:mavedb:00000672-d-3": ("abundance", "PLpro Abundance - All variants"),
     "urn:mavedb:00000672-a-1": ("activity", "PLpro Activity - all variants"),
+    # The third set is not another readout to predict. PLpro here sits under doxycycline control and
+    # some variants express without it, so a variant can cleave the biosensor before induction and
+    # score as active for a reason that has nothing to do with its catalysis. The depositors measured
+    # that leak on the same library and say in the set's own description that it "can be used to
+    # normalise other activity datasets in the experiment set". An earlier version of this script
+    # called the leak a property of the vector and left it out, which is wrong: it is a property of the
+    # variant, and leaving it in the activity score puts an expression effect into the arm that is
+    # supposed to carry catalysis.
+    "urn:mavedb:00000672-c-1": ("leaky", "PLpro Leaky Expression - All variants"),
 }
 # Each arm's synonymous wild-type barcodes were deposited as their own score set, on the same
 # experiment's scale, and they are the intact anchor the direction rule asks for.
 SYNONYMOUS = {
     "urn:mavedb:00000672-d-3": "urn:mavedb:00000672-d-4",
     "urn:mavedb:00000672-a-1": "urn:mavedb:00000672-a-2",
+    "urn:mavedb:00000672-c-1": "urn:mavedb:00000672-c-2",
 }
 PROTEIN = "PLPRO_SARS2"
 # AlphaFold's own cutoff for a region it does not trust, used here for the same purpose: below it the
@@ -92,7 +102,7 @@ def construct() -> str:
     mine["protein"] = protein_sequences(mine)
     sequences = set(mine.protein)
     if len(sequences) != 1:
-        raise SystemExit(f"the two assays carry {len(sequences)} different target sequences")
+        raise SystemExit(f"the assays carry {len(sequences)} different target sequences")
     return sequences.pop()
 
 
@@ -360,7 +370,7 @@ def exam(arm: str) -> None:
         values="label",
         aggfunc="first",
     ).reset_index()
-    both = wide.dropna(subset=["abundance", "activity"]).copy()
+    both = wide.dropna(subset=["abundance", "activity", "leaky"]).copy()
     table = stability.add_features(
         both.assign(
             domain=PROTEIN, position=both.uniprot_position, wt_aa=both.ref_aa, mut_aa=both.alt_aa, ddg=0.0
@@ -381,20 +391,31 @@ def exam(arm: str) -> None:
     # noise there. The restriction comes from the structure check and not from the results, and the
     # unrestricted answer is reported beside it.
     confident = set(pd.read_parquet(OUT / "structure.parquet").query(f"plddt >= {CONFIDENT}").position)
+    # Two readings of the activity arm. As deposited it is the cleavage score after induction, which
+    # also counts the cleavage a leaky variant achieved before any induction. Corrected, the measured
+    # leak is subtracted from it, which is what the leak set's own description offers it for;
+    # subtraction is the natural form on an enrichment-score scale, but it is not necessarily the one
+    # the publication used, and the publication's normalised scores are not what MaveDB holds.
+    readings = {
+        "as deposited": table.activity,
+        "minus the measured leak": table.activity - table.leaky,
+    }
     out = []
-    for where, part in [
-        (
-            f"predicted structure confident (pLDDT >= {CONFIDENT})",
-            table[table.uniprot_position.isin(confident)],
-        ),
-        ("every position", table),
-    ]:
-        part = part.copy()
-        # The part of activity that abundance does not explain, by the same isotonic fit the paper uses.
-        # It is fitted inside each set of positions, so the restricted answer is not a residual carried
-        # over from rows it no longer contains.
-        part["function"] = sites.beyond_abundance(part.abundance, part.activity)
-        out += exam_rows(arm, where, part)
+    for how, activity in readings.items():
+        scored = table.assign(activity=activity)
+        for where, part in [
+            (
+                f"predicted structure confident (pLDDT >= {CONFIDENT})",
+                scored[scored.uniprot_position.isin(confident)],
+            ),
+            ("every position", scored),
+        ]:
+            part = part.copy()
+            # The part of activity that abundance does not explain, by the same isotonic fit the paper
+            # uses. It is fitted inside each set of positions, so the restricted answer is not a
+            # residual carried over from rows it no longer contains.
+            part["function"] = sites.beyond_abundance(part.abundance, part.activity)
+            out += exam_rows(arm, where, part, how)
     answer = pd.DataFrame(out)
     answer.to_parquet(OUT / "holdout.parquet", index=False)
     table.to_parquet(OUT / "predictions.parquet", index=False)
@@ -402,7 +423,7 @@ def exam(arm: str) -> None:
     print(f"\nwrote {OUT / 'holdout.parquet'}")
 
 
-def exam_rows(arm: str, where: str, table: pd.DataFrame) -> list[dict]:
+def exam_rows(arm: str, where: str, table: pd.DataFrame, how: str) -> list[dict]:
     """Abundance against the folding energy, the activity residual against the functional one."""
     out = []
     for what, measured, right, wrong in [
@@ -415,6 +436,7 @@ def exam_rows(arm: str, where: str, table: pd.DataFrame) -> list[dict]:
             {
                 "model": arm,
                 "protein": "PLpro",
+                "activity read": how,
                 "positions_used": where,
                 "test": what,
                 "mutations": len(table),

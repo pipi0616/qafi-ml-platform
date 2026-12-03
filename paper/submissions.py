@@ -477,6 +477,8 @@ SUPPORTING_CAPTIONS = [
     ("S9 Table", "Recovering two energies that are known, by how many proteins are measured both ways."),
     ("S10 Table", "The additivity panel against the wild-type stability it assumes."),
     ("S11 Table", "Folding stability in kcal/mol, on the published mega-scale split (inside S1 Text)."),
+    ("S12 Table", "Putting a new protein's energies on its own kcal/mol scale (inside S1 Text)."),
+    ("S13 Table", "Annotation enrichment on the held-out proteome, with its control (inside S1 Text)."),
     ("S1 Fig", "Additivity: the published double-mutant benchmark, and energies against fitness."),
     ("S2 Fig", "Both decompositions on all thirteen measurements they share."),
 ]
@@ -757,7 +759,7 @@ def main() -> None:
                 "",
                 "This journal numbers main-text tables with Roman numerals. The manuscript has no"
                 " main-text table -- the comparison that was one is now a supplementary table -- so"
-                " there is nothing to renumber; the supplementary tables keep S1 to S11.",
+                " there is nothing to renumber; the supplementary tables keep S1 to S13.",
             ]
         if spec["supply"]:
             readme += ["", "**This journal asks for something the manuscript does not yet carry:**"]
