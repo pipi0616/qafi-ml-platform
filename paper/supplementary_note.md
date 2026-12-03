@@ -515,3 +515,51 @@ table is here so that the rest of the paper can be read against a known referenc
 kcal/mol anchor the two-energy model inherits comes from this fit. Keeping the exam clean costs
 {{decontamination_cost_pooled:.3f}} Spearman ({{decontamination_cost_median:.3f}} on the
 median-per-domain metric).
+
+---
+
+## N1.10 Putting a new protein's energies on its own kcal/mol scale
+
+### Table S12 · How many measured variants a calibration needs
+
+Root-mean-square error in kcal/mol against KRAS's measured free energies, median over
+{{calibration_draws}} draws. Each draw takes *k* positions at random, one measured variant at each,
+fits on those and scores every variant at a position it did not draw; holding out the position and not
+merely the variant matters, because substitutions at one position share a structural environment and a
+calibration fitted there would otherwise be scored partly on itself. The folding column is the one
+measured folding free energy; the binding column is the mean over the six measured binding free
+energies. "Every variant" is the ceiling a fit on all of them at once would reach, which no *k* can
+beat. The three calibrated predictors are given the same draws and the same held-out rows.
+
+| | *k* = 2 | 5 | 20 | 50 | every variant |
+|---|---|---|---|---|---|
+| **Folding free energy** | | | | | |
+| Our folding energy, read as kcal/mol | {{calibration_cell_fold_raw_2:.3f}} | {{calibration_cell_fold_raw_5:.3f}} | {{calibration_cell_fold_raw_20:.3f}} | {{calibration_cell_fold_raw_50:.3f}} | — |
+| Our folding energy, offset from *k* | {{calibration_cell_fold_offset_2:.3f}} | {{calibration_cell_fold_offset_5:.3f}} | {{calibration_cell_fold_offset_20:.3f}} | {{calibration_cell_fold_offset_50:.3f}} | — |
+| **Our folding energy, offset and slope from *k*** | **{{calibration_cell_fold_affine_2:.3f}}** | **{{calibration_cell_fold_affine_5:.3f}}** | **{{calibration_cell_fold_affine_20:.3f}}** | **{{calibration_cell_fold_affine_50:.3f}}** | **{{calibration_cell_fold_affine_ceiling:.3f}}** |
+| ESM-2 log-odds, offset and slope from *k* | {{calibration_cell_fold_esm_2:.3f}} | {{calibration_cell_fold_esm_5:.3f}} | {{calibration_cell_fold_esm_20:.3f}} | {{calibration_cell_fold_esm_50:.3f}} | {{calibration_cell_fold_esm_ceiling:.3f}} |
+| Burial × ESM-2 log-odds, offset and slope from *k* | {{calibration_cell_fold_burial_2:.3f}} | {{calibration_cell_fold_burial_5:.3f}} | {{calibration_cell_fold_burial_20:.3f}} | {{calibration_cell_fold_burial_50:.3f}} | {{calibration_cell_fold_burial_ceiling:.3f}} |
+| Best constant from *k* | {{calibration_cell_fold_constant_2:.3f}} | {{calibration_cell_fold_constant_5:.3f}} | {{calibration_cell_fold_constant_20:.3f}} | {{calibration_cell_fold_constant_50:.3f}} | — |
+| **Binding free energies, mean of six** | | | | | |
+| Our functional energy, read as kcal/mol | {{calibration_cell_bind_raw_2:.3f}} | {{calibration_cell_bind_raw_5:.3f}} | {{calibration_cell_bind_raw_20:.3f}} | {{calibration_cell_bind_raw_50:.3f}} | — |
+| Our functional energy, offset from *k* | {{calibration_cell_bind_offset_2:.3f}} | {{calibration_cell_bind_offset_5:.3f}} | {{calibration_cell_bind_offset_20:.3f}} | {{calibration_cell_bind_offset_50:.3f}} | — |
+| **Our functional energy, offset and slope from *k*** | **{{calibration_cell_bind_affine_2:.3f}}** | **{{calibration_cell_bind_affine_5:.3f}}** | **{{calibration_cell_bind_affine_20:.3f}}** | **{{calibration_cell_bind_affine_50:.3f}}** | **{{calibration_cell_bind_affine_ceiling:.3f}}** |
+| ESM-2 log-odds, offset and slope from *k* | {{calibration_cell_bind_esm_2:.3f}} | {{calibration_cell_bind_esm_5:.3f}} | {{calibration_cell_bind_esm_20:.3f}} | {{calibration_cell_bind_esm_50:.3f}} | {{calibration_cell_bind_esm_ceiling:.3f}} |
+| Burial × ESM-2 log-odds, offset and slope from *k* | {{calibration_cell_bind_burial_2:.3f}} | {{calibration_cell_bind_burial_5:.3f}} | {{calibration_cell_bind_burial_20:.3f}} | {{calibration_cell_bind_burial_50:.3f}} | {{calibration_cell_bind_burial_ceiling:.3f}} |
+| Best constant from *k* | {{calibration_cell_bind_constant_2:.3f}} | {{calibration_cell_bind_constant_5:.3f}} | {{calibration_cell_bind_constant_20:.3f}} | {{calibration_cell_bind_constant_50:.3f}} | — |
+
+Four things are worth reading off it. The uncalibrated rows do not move with *k*, because nothing is
+fitted in them, and they are where the two axes differ: the folding energy sits far behind the best
+constant and the functional energy beside it, which is over-dispersion against under-dispersion rather
+than one axis being better than the other. An offset alone never rescues the folding axis, at any *k*
+tried here, while on the functional axis it is ahead of the best constant at every *k* — the difference
+the two dispersions predict, and the reason the recipe is not one recipe. At *k* = 2 every two-parameter
+calibration, ours and both controls, is behind the best constant on both axes, because two points fix a
+line exactly and the line can be absurd; ours passes the best constant between two and five variants on
+the folding axis and between five and twenty on the functional one, and from twenty variants on it is
+the best row on both. And the two calibrated controls track our two energies within a few hundredths at
+every *k*, the language model ahead of our functional energy at two and five variants and behind it from
+twenty on. That last row is the honest limit of the
+result: what twenty measured variants buy is kcal/mol out of any monotone predictor, and what the
+decomposition adds is that there are two of them to calibrate, each landing on the measurement it was
+built for.

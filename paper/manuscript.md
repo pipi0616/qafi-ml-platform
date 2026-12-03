@@ -231,32 +231,27 @@ regressing predicted on measured folding energy gives a slope of {{kras_calibrat
 root-mean-square distance from the diagonal of {{kras_calibration_rmse:.2f}} kcal/mol, where the best
 constant scores {{kras_calibration_rmse_best_constant:.2f}} (Fig. 2d).
 
-What is wrong with the scale is specific, and specific enough to fix. The folding energies are spread
-{{calibration_fold_spread:.2f}} times wider than the measurements, so the error is over-dispersion
-rather than a shift, and an offset — the one-parameter correction a prediction already in kcal/mol
-ought to need — cannot repair it: fitted on fifty measured variants it still scores
-{{calibration_fold_offset_only:.2f}} against the best constant's {{calibration_fold_constant:.2f}}.
-Fitting a slope as well does repair it. Drawing twenty positions, taking one measured variant at each,
-fitting an offset and a slope on those twenty and scoring the rest brings the folding energy to
-{{calibration_fold_affine:.2f}} kcal/mol, past the best constant from the same twenty in
-{{calibration_fold_affine_share:.0%}} of {{calibration_draws}} draws and close to the
-{{calibration_fold_ceiling:.2f}} a fit on every variant at once would reach. The functional energy fails
-the other way round — spread {{calibration_bind_spread:.2f}} times as wide as KRAS's six measured
-binding energies, so it behaves like a shrunk predictor and sits near the best constant without any
-calibration at all ({{calibration_bind_uncalibrated:.2f}} against
-{{calibration_bind_constant:.2f}}) — and there an offset alone is enough
-({{calibration_bind_offset_only:.2f}}), with a slope bringing it to {{calibration_bind_affine:.2f}}
-against a {{calibration_bind_ceiling:.2f}} ceiling. Twenty measured variants therefore put both axes of
-a new protein on its own kcal/mol scale, which is what the proteome-wide atlas needs to be read in
-units rather than in ranks. Two caveats travel with the recipe. Fewer is not enough: the worst tenth of
-two-variant calibrations lands at {{calibration_fold_tail:.1f}} kcal/mol, because two points determine a
-line exactly. And the recipe is not a property of this decomposition — a free ESM-2 log-odds score
-calibrated from the same twenty reaches {{calibration_esm_affine:.2f}} on folding against our
-{{calibration_fold_affine:.2f}}, and {{calibration_esm_ceiling:.2f}} against our
-{{calibration_fold_ceiling:.2f}} at the ceiling; our ceiling is the lowest of the three predictors on
-{{calibration_ours_best}} of the seven measurements by margins of a few hundredths. What the two energies
-add is that there are two axes to calibrate and each lands on the measurement it is meant for; a single
-score has one calibration and must choose which energy to be.
+What is wrong with the scale is specific enough to fix, and the two axes are wrong in opposite
+directions. The folding energies are spread {{calibration_fold_spread:.2f}} times wider than the
+measurements, so the error is over-dispersion rather than a shift: an offset — the one-parameter
+correction a prediction already in kcal/mol ought to need — cannot repair it, and a slope can. Twenty
+measured variants, one at each of twenty positions, with every other position held out, put the folding
+energy at {{calibration_cell_fold_affine_20:.2f}} kcal/mol against the best constant's
+{{calibration_cell_fold_constant_20:.2f}}, past it in {{calibration_fold_affine_share:.0%}} of
+{{calibration_draws}} draws and near the {{calibration_cell_fold_affine_ceiling:.2f}} a fit on every variant at once
+would reach. The functional energy is *under*-dispersed instead
+({{calibration_bind_spread:.2f}} times the spread of KRAS's six measured binding energies), so it
+behaves like a shrunk predictor, sits near the best constant with no calibration at all, and an offset
+alone moves it past (Table S12). Twenty measured variants therefore put both axes of a new protein on
+its own kcal/mol scale, which is what a proteome-wide atlas needs to be read in units rather than in
+ranks. Two caveats travel with the recipe. Two variants are not enough, since two points fix a line
+exactly and the worst tenth of such calibrations lands at {{calibration_fold_tail:.1f}} kcal/mol. And
+the recipe is not a property of this decomposition: a free ESM-2 log-odds score calibrated from the same
+twenty reaches {{calibration_cell_fold_esm_20:.2f}} where ours reaches {{calibration_cell_fold_affine_20:.2f}}, and
+our ceiling is the lowest of the three predictors on {{calibration_ours_best}} of the seven measurements
+by margins of a few hundredths. What the two energies add is that there are two axes to calibrate and
+each lands on the measurement it is meant for; a single score has one calibration and must choose which
+energy to be.
 
 ### Two energies answer two questions; one score has one answer
 
@@ -892,7 +887,8 @@ Supplementary Note 1 holds the detailed version of every analysis the Results su
 arm-by-arm account of the identifiability comparison and the simulation behind it, the independence and
 calibration of the KRAS measurements, CRX and the homology split, the control analyses behind the
 annotation enrichment and its thresholds, the pocket tallies under conventional tests, the census's
-threshold sweep and blind spots, and the folding-stability benchmark (Table S11).
+threshold sweep and blind spots, the folding-stability benchmark (Table S11), and how many measured
+variants put a new protein's two energies on its own kcal/mol scale (Table S12).
 
 | | |
 |---|---|
@@ -907,6 +903,7 @@ threshold sweep and blind spots, and the folding-stability benchmark (Table S11)
 | Table S9 | Recovering two energies that are known, by how many proteins are measured both ways |
 | Table S10 | The additivity panel against the wild-type stability it assumes |
 | Table S11 | Folding stability in kcal/mol, on the published mega-scale split |
+| Table S12 | How many measured variants a per-protein kcal/mol calibration needs |
 | Figure S1 | Additivity: the published double-mutant benchmark, and energies against fitness |
 | Figure S2 | Both decompositions on all thirteen measurements they share |
 

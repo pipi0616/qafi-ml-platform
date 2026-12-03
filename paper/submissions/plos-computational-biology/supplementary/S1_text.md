@@ -515,3 +515,46 @@ table is here so that the rest of the paper can be read against a known referenc
 kcal/mol anchor the two-energy model inherits comes from this fit. Keeping the exam clean costs
 0.010 Spearman (0.005 on the
 median-per-domain metric).
+
+---
+
+## N1.10 Putting a new protein's energies on its own kcal/mol scale
+
+### S12 Table · How many measured variants a calibration needs
+
+Root-mean-square error in kcal/mol against KRAS's measured free energies, median over
+400 draws. Each draw takes *k* positions at random, one measured variant at each,
+fits on those and scores every variant at a position it did not draw; holding out the position and not
+merely the variant matters, because substitutions at one position share a structural environment and a
+calibration fitted there would otherwise be scored partly on itself. The folding column is the one
+measured folding free energy; the binding column is the mean over the six measured binding free
+energies. "Every variant" is the ceiling a fit on all of them at once would reach, which no *k* can
+beat. The three calibrated predictors are given the same draws and the same held-out rows.
+
+| | *k* = 2 | 5 | 20 | 50 | every variant |
+|---|---|---|---|---|---|
+| **Folding free energy** | | | | | |
+| Our folding energy, read as kcal/mol | 0.892 | 0.891 | 0.891 | 0.891 | — |
+| Our folding energy, offset from *k* | 0.834 | 0.796 | 0.777 | 0.772 | — |
+| **Our folding energy, offset and slope from *k*** | **0.778** | **0.567** | **0.513** | **0.502** | **0.488** |
+| ESM-2 log-odds, offset and slope from *k* | 0.792 | 0.584 | 0.526 | 0.517 | 0.506 |
+| Burial × ESM-2 log-odds, offset and slope from *k* | 0.805 | 0.584 | 0.522 | 0.514 | 0.500 |
+| Best constant from *k* | 0.603 | 0.580 | 0.567 | 0.561 | — |
+| **Binding free energies, mean of six** | | | | | |
+| Our functional energy, read as kcal/mol | 0.570 | 0.570 | 0.569 | 0.570 | — |
+| Our functional energy, offset from *k* | 0.573 | 0.552 | 0.539 | 0.535 | — |
+| **Our functional energy, offset and slope from *k*** | **0.755** | **0.576** | **0.511** | **0.500** | **0.487** |
+| ESM-2 log-odds, offset and slope from *k* | 0.714 | 0.571 | 0.515 | 0.506 | 0.496 |
+| Burial × ESM-2 log-odds, offset and slope from *k* | 0.738 | 0.587 | 0.534 | 0.524 | 0.513 |
+| Best constant from *k* | 0.592 | 0.566 | 0.550 | 0.544 | — |
+
+Four things are worth reading off it. The uncalibrated rows do not move with *k*, because nothing is
+fitted in them, and they are where the two axes differ: the folding energy sits far behind the best
+constant and the functional energy beside it, which is over-dispersion against under-dispersion rather
+than one axis being better than the other. An offset alone never rescues the folding axis at any *k*,
+while on the functional axis it is enough from five variants on. A two-parameter calibration is worse
+than doing nothing at *k* = 2 on both axes — two points fix a line exactly, and the line can be absurd —
+and overtakes the best constant between five and twenty. And the two calibrated controls track our two
+energies within a few hundredths at every *k*, which is the honest limit of the result: what twenty
+measured variants buy is kcal/mol out of any monotone predictor, and what the decomposition adds is that
+there are two of them to calibrate, each landing on the measurement it was built for.

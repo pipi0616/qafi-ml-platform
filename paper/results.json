@@ -2021,34 +2021,10 @@
   "source": "how much wider the predicted folding energies are spread than the measured ones",
   "section": "calibration"
  },
- "calibration_fold_offset_only": {
-  "value": 0.772045,
-  "route": "computed",
-  "source": "and what an offset fitted on fifty measured variants leaves, which is still behind",
-  "section": "calibration"
- },
- "calibration_fold_constant": {
-  "value": 0.567112,
-  "route": "computed",
-  "source": "the best constant from twenty measured variants, the baseline to beat",
-  "section": "calibration"
- },
- "calibration_fold_affine": {
-  "value": 0.513272,
-  "route": "computed",
-  "source": "offset and slope fitted on twenty measured variants, which beats it",
-  "section": "calibration"
- },
  "calibration_fold_affine_share": {
   "value": 0.925,
   "route": "computed",
   "source": "share of draws in which it beats the best constant from the same twenty",
-  "section": "calibration"
- },
- "calibration_fold_ceiling": {
-  "value": 0.488256,
-  "route": "computed",
-  "source": "the ceiling, an offset and slope fitted on every measured variant at once",
   "section": "calibration"
  },
  "calibration_fold_tail": {
@@ -2057,58 +2033,340 @@
   "source": "the worst tenth of two-variant calibrations, which is why a handful is not enough",
   "section": "calibration"
  },
- "calibration_bind_uncalibrated": {
-  "value": 0.569422,
-  "route": "computed",
-  "source": "functional energy read straight off, mean over KRAS's six measured binding energies",
-  "section": "calibration"
- },
  "calibration_bind_spread": {
   "value": 0.787496,
   "route": "computed",
   "source": "and how much narrower than the measurements it is spread, which is the opposite failure",
   "section": "calibration"
  },
- "calibration_bind_constant": {
-  "value": 0.55029,
-  "route": "computed",
-  "source": "the best constant from twenty, on the same six measurements",
-  "section": "calibration"
- },
- "calibration_bind_offset_only": {
-  "value": 0.538642,
-  "route": "computed",
-  "source": "an offset alone from twenty, which is enough on this axis",
-  "section": "calibration"
- },
- "calibration_bind_affine": {
-  "value": 0.510844,
-  "route": "computed",
-  "source": "offset and slope from twenty, on the same six",
-  "section": "calibration"
- },
- "calibration_bind_ceiling": {
-  "value": 0.486569,
-  "route": "computed",
-  "source": "and their ceiling",
-  "section": "calibration"
- },
- "calibration_esm_affine": {
-  "value": 0.52562,
-  "route": "computed",
-  "source": "a free language-model score calibrated from the same twenty, on folding",
-  "section": "calibration"
- },
- "calibration_esm_ceiling": {
-  "value": 0.505763,
-  "route": "computed",
-  "source": "and its ceiling, which is close enough that the recipe is not ours",
-  "section": "calibration"
- },
  "calibration_ours_best": {
   "value": 5.0,
   "route": "computed",
   "source": "measurements of 7 where our energy's ceiling is the lowest of the three",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_raw_2": {
+  "value": 0.891691,
+  "route": "computed",
+  "source": "fold, ours, read as kcal/mol, 2 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_raw_5": {
+  "value": 0.891307,
+  "route": "computed",
+  "source": "fold, ours, read as kcal/mol, 5 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_raw_20": {
+  "value": 0.89081,
+  "route": "computed",
+  "source": "fold, ours, read as kcal/mol, 20 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_raw_50": {
+  "value": 0.890794,
+  "route": "computed",
+  "source": "fold, ours, read as kcal/mol, 50 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_offset_2": {
+  "value": 0.834321,
+  "route": "computed",
+  "source": "fold, ours, offset from k, 2 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_offset_5": {
+  "value": 0.795612,
+  "route": "computed",
+  "source": "fold, ours, offset from k, 5 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_offset_20": {
+  "value": 0.777194,
+  "route": "computed",
+  "source": "fold, ours, offset from k, 20 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_offset_50": {
+  "value": 0.772045,
+  "route": "computed",
+  "source": "fold, ours, offset from k, 50 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_affine_2": {
+  "value": 0.778067,
+  "route": "computed",
+  "source": "fold, ours, offset and slope from k, 2 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_affine_5": {
+  "value": 0.567485,
+  "route": "computed",
+  "source": "fold, ours, offset and slope from k, 5 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_affine_20": {
+  "value": 0.513272,
+  "route": "computed",
+  "source": "fold, ours, offset and slope from k, 20 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_affine_50": {
+  "value": 0.501827,
+  "route": "computed",
+  "source": "fold, ours, offset and slope from k, 50 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_affine_ceiling": {
+  "value": 0.488256,
+  "route": "computed",
+  "source": "fold, ours, offset and slope from k, fitted on every variant",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_esm_2": {
+  "value": 0.792055,
+  "route": "computed",
+  "source": "fold, ESM-2 log-odds, offset and slope from k, 2 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_esm_5": {
+  "value": 0.584274,
+  "route": "computed",
+  "source": "fold, ESM-2 log-odds, offset and slope from k, 5 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_esm_20": {
+  "value": 0.52562,
+  "route": "computed",
+  "source": "fold, ESM-2 log-odds, offset and slope from k, 20 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_esm_50": {
+  "value": 0.517441,
+  "route": "computed",
+  "source": "fold, ESM-2 log-odds, offset and slope from k, 50 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_esm_ceiling": {
+  "value": 0.505763,
+  "route": "computed",
+  "source": "fold, ESM-2 log-odds, offset and slope from k, fitted on every variant",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_burial_2": {
+  "value": 0.805386,
+  "route": "computed",
+  "source": "fold, burial x ESM-2 log-odds, offset and slope from k, 2 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_burial_5": {
+  "value": 0.583539,
+  "route": "computed",
+  "source": "fold, burial x ESM-2 log-odds, offset and slope from k, 5 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_burial_20": {
+  "value": 0.522485,
+  "route": "computed",
+  "source": "fold, burial x ESM-2 log-odds, offset and slope from k, 20 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_burial_50": {
+  "value": 0.513703,
+  "route": "computed",
+  "source": "fold, burial x ESM-2 log-odds, offset and slope from k, 50 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_burial_ceiling": {
+  "value": 0.50023,
+  "route": "computed",
+  "source": "fold, burial x ESM-2 log-odds, offset and slope from k, fitted on every variant",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_constant_2": {
+  "value": 0.602655,
+  "route": "computed",
+  "source": "fold, best constant from k, 2 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_constant_5": {
+  "value": 0.580267,
+  "route": "computed",
+  "source": "fold, best constant from k, 5 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_constant_20": {
+  "value": 0.567112,
+  "route": "computed",
+  "source": "fold, best constant from k, 20 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_fold_constant_50": {
+  "value": 0.560815,
+  "route": "computed",
+  "source": "fold, best constant from k, 50 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_raw_2": {
+  "value": 0.569573,
+  "route": "computed",
+  "source": "bind, ours, read as kcal/mol, 2 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_raw_5": {
+  "value": 0.569559,
+  "route": "computed",
+  "source": "bind, ours, read as kcal/mol, 5 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_raw_20": {
+  "value": 0.569422,
+  "route": "computed",
+  "source": "bind, ours, read as kcal/mol, 20 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_raw_50": {
+  "value": 0.569965,
+  "route": "computed",
+  "source": "bind, ours, read as kcal/mol, 50 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_offset_2": {
+  "value": 0.57317,
+  "route": "computed",
+  "source": "bind, ours, offset from k, 2 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_offset_5": {
+  "value": 0.552062,
+  "route": "computed",
+  "source": "bind, ours, offset from k, 5 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_offset_20": {
+  "value": 0.538642,
+  "route": "computed",
+  "source": "bind, ours, offset from k, 20 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_offset_50": {
+  "value": 0.534675,
+  "route": "computed",
+  "source": "bind, ours, offset from k, 50 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_affine_2": {
+  "value": 0.755282,
+  "route": "computed",
+  "source": "bind, ours, offset and slope from k, 2 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_affine_5": {
+  "value": 0.576437,
+  "route": "computed",
+  "source": "bind, ours, offset and slope from k, 5 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_affine_20": {
+  "value": 0.510844,
+  "route": "computed",
+  "source": "bind, ours, offset and slope from k, 20 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_affine_50": {
+  "value": 0.500127,
+  "route": "computed",
+  "source": "bind, ours, offset and slope from k, 50 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_affine_ceiling": {
+  "value": 0.486569,
+  "route": "computed",
+  "source": "bind, ours, offset and slope from k, fitted on every variant",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_esm_2": {
+  "value": 0.714223,
+  "route": "computed",
+  "source": "bind, ESM-2 log-odds, offset and slope from k, 2 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_esm_5": {
+  "value": 0.571362,
+  "route": "computed",
+  "source": "bind, ESM-2 log-odds, offset and slope from k, 5 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_esm_20": {
+  "value": 0.515385,
+  "route": "computed",
+  "source": "bind, ESM-2 log-odds, offset and slope from k, 20 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_esm_50": {
+  "value": 0.505949,
+  "route": "computed",
+  "source": "bind, ESM-2 log-odds, offset and slope from k, 50 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_esm_ceiling": {
+  "value": 0.495973,
+  "route": "computed",
+  "source": "bind, ESM-2 log-odds, offset and slope from k, fitted on every variant",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_burial_2": {
+  "value": 0.737817,
+  "route": "computed",
+  "source": "bind, burial x ESM-2 log-odds, offset and slope from k, 2 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_burial_5": {
+  "value": 0.586719,
+  "route": "computed",
+  "source": "bind, burial x ESM-2 log-odds, offset and slope from k, 5 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_burial_20": {
+  "value": 0.534323,
+  "route": "computed",
+  "source": "bind, burial x ESM-2 log-odds, offset and slope from k, 20 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_burial_50": {
+  "value": 0.524116,
+  "route": "computed",
+  "source": "bind, burial x ESM-2 log-odds, offset and slope from k, 50 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_burial_ceiling": {
+  "value": 0.513017,
+  "route": "computed",
+  "source": "bind, burial x ESM-2 log-odds, offset and slope from k, fitted on every variant",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_constant_2": {
+  "value": 0.591836,
+  "route": "computed",
+  "source": "bind, best constant from k, 2 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_constant_5": {
+  "value": 0.566359,
+  "route": "computed",
+  "source": "bind, best constant from k, 5 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_constant_20": {
+  "value": 0.55029,
+  "route": "computed",
+  "source": "bind, best constant from k, 20 measured variant(s)",
+  "section": "calibration"
+ },
+ "calibration_cell_bind_constant_50": {
+  "value": 0.544164,
+  "route": "computed",
+  "source": "bind, best constant from k, 50 measured variant(s)",
   "section": "calibration"
  },
  "census_proteolysis_share": {
@@ -2262,13 +2520,13 @@
   "section": "published"
  },
  "claims_total": {
-  "value": 381,
+  "value": 424,
   "route": "computed",
   "source": "numbers the manuscript's registry holds",
   "section": "provenance"
  },
  "claims_computed": {
-  "value": 352,
+  "value": 395,
   "route": "computed",
   "source": "recomputed from stored artefacts on every rebuild",
   "section": "provenance"

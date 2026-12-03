@@ -231,32 +231,27 @@ regressing predicted on measured folding energy gives a slope of 0.73 and a
 root-mean-square distance from the diagonal of 0.89 kcal/mol, where the best
 constant scores 0.55 (Fig. 2d).
 
-What is wrong with the scale is specific, and specific enough to fix. The folding energies are spread
-1.54 times wider than the measurements, so the error is over-dispersion
-rather than a shift, and an offset — the one-parameter correction a prediction already in kcal/mol
-ought to need — cannot repair it: fitted on fifty measured variants it still scores
-0.77 against the best constant's 0.57.
-Fitting a slope as well does repair it. Drawing twenty positions, taking one measured variant at each,
-fitting an offset and a slope on those twenty and scoring the rest brings the folding energy to
-0.51 kcal/mol, past the best constant from the same twenty in
-92% of 400 draws and close to the
-0.49 a fit on every variant at once would reach. The functional energy fails
-the other way round — spread 0.79 times as wide as KRAS's six measured
-binding energies, so it behaves like a shrunk predictor and sits near the best constant without any
-calibration at all (0.57 against
-0.55) — and there an offset alone is enough
-(0.54), with a slope bringing it to 0.51
-against a 0.49 ceiling. Twenty measured variants therefore put both axes of
-a new protein on its own kcal/mol scale, which is what the proteome-wide atlas needs to be read in
-units rather than in ranks. Two caveats travel with the recipe. Fewer is not enough: the worst tenth of
-two-variant calibrations lands at 3.1 kcal/mol, because two points determine a
-line exactly. And the recipe is not a property of this decomposition — a free ESM-2 log-odds score
-calibrated from the same twenty reaches 0.53 on folding against our
-0.51, and 0.51 against our
-0.49 at the ceiling; our ceiling is the lowest of the three predictors on
-5 of the seven measurements by margins of a few hundredths. What the two energies
-add is that there are two axes to calibrate and each lands on the measurement it is meant for; a single
-score has one calibration and must choose which energy to be.
+What is wrong with the scale is specific enough to fix, and the two axes are wrong in opposite
+directions. The folding energies are spread 1.54 times wider than the
+measurements, so the error is over-dispersion rather than a shift: an offset — the one-parameter
+correction a prediction already in kcal/mol ought to need — cannot repair it, and a slope can. Twenty
+measured variants, one at each of twenty positions, with every other position held out, put the folding
+energy at 0.51 kcal/mol against the best constant's
+0.57, past it in 92% of
+400 draws and near the 0.49 a fit on every variant at once
+would reach. The functional energy is *under*-dispersed instead
+(0.79 times the spread of KRAS's six measured binding energies), so it
+behaves like a shrunk predictor, sits near the best constant with no calibration at all, and an offset
+alone moves it past (Table S12). Twenty measured variants therefore put both axes of a new protein on
+its own kcal/mol scale, which is what a proteome-wide atlas needs to be read in units rather than in
+ranks. Two caveats travel with the recipe. Two variants are not enough, since two points fix a line
+exactly and the worst tenth of such calibrations lands at 3.1 kcal/mol. And
+the recipe is not a property of this decomposition: a free ESM-2 log-odds score calibrated from the same
+twenty reaches 0.53 where ours reaches 0.51, and
+our ceiling is the lowest of the three predictors on 5 of the seven measurements
+by margins of a few hundredths. What the two energies add is that there are two axes to calibrate and
+each lands on the measurement it is meant for; a single score has one calibration and must choose which
+energy to be.
 
 ### Two energies answer two questions; one score has one answer
 
@@ -864,7 +859,7 @@ Every number in this paper is read from an artefact in the repository, produced 
 `config/sources.toml`, by a single registry that the manuscript is rendered through: the text holds named
 placeholders, rendering fails if a name is missing, and a test fails if the text cites a number the
 registry does not hold. That is weaker than re-deriving every number from raw input on every run, and the
-difference is worth naming. Of the 381 numbers in the registry, 352 are
+difference is worth naming. Of the 424 numbers in the registry, 395 are
 recomputed from stored artefacts whenever the registry is rebuilt, 17 are quoted from
 other papers with the table they come from, and 12 are parsed out of the recorded output
 of a notebook that takes hours to run. Those last 12 are reproducible by re-running that
@@ -892,7 +887,8 @@ Supplementary Note 1 holds the detailed version of every analysis the Results su
 arm-by-arm account of the identifiability comparison and the simulation behind it, the independence and
 calibration of the KRAS measurements, CRX and the homology split, the control analyses behind the
 annotation enrichment and its thresholds, the pocket tallies under conventional tests, the census's
-threshold sweep and blind spots, and the folding-stability benchmark (Table S11).
+threshold sweep and blind spots, the folding-stability benchmark (Table S11), and how many measured
+variants put a new protein's two energies on its own kcal/mol scale (Table S12).
 
 | | |
 |---|---|
@@ -907,6 +903,7 @@ threshold sweep and blind spots, and the folding-stability benchmark (Table S11)
 | Table S9 | Recovering two energies that are known, by how many proteins are measured both ways |
 | Table S10 | The additivity panel against the wild-type stability it assumes |
 | Table S11 | Folding stability in kcal/mol, on the published mega-scale split |
+| Table S12 | How many measured variants a per-protein kcal/mol calibration needs |
 | Figure S1 | Additivity: the published double-mutant benchmark, and energies against fitness |
 | Figure S2 | Both decompositions on all thirteen measurements they share |
 
