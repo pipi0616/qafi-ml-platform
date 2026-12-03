@@ -3,7 +3,7 @@
 Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun
 `paper/submissions.py`, or the three folders will stop agreeing with each other.
 
-- manuscript.md — 12,076 words in the file, 10,168 of running text, sections in
+- manuscript.md — 11,914 words in the file, 10,006 of running text, sections in
   this journal's order
 - cover_letter.md — replace «date», and name 6 reviewers before sending
 - figures/ — 7 files, PDF for submission and PNG for preview
@@ -31,7 +31,7 @@ Applied:
 - Data sharing is mandated and a data availability statement is selected in the submission system, so it is a separate file here.
 - CRediT contributions are mandatory and cannot be changed after acceptance.
 
-**Over this journal's length guidance.** It asks that a published article not exceed about 5,000 words of text; the running text here is 10,168. The wording is 'about' and 'should', and the five figures are inside the ten display items allowed, so this is a revision-stage negotiation rather than a bar to submission -- but it is the one thing about this folder that does not fit, and the two other journals in this set state no length limit at all.
+**Over this journal's length guidance.** It asks that a published article not exceed about 5,000 words of text; the running text here is 10,006. The wording is 'about' and 'should', and the five figures are inside the ten display items allowed, so this is a revision-stage negotiation rather than a bar to submission -- but it is the one thing about this folder that does not fit, and the two other journals in this set state no length limit at all.
 
 This journal numbers main-text tables with Roman numerals. The manuscript has no main-text table -- the comparison that was one is now a supplementary table -- so there is nothing to renumber; the supplementary tables keep S1 to S13.
 

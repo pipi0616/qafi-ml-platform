@@ -105,3 +105,23 @@ def test_no_result_is_typed_into_the_template():
         if re.search(r"(?<![\w.])\d+\.\d{2,}(?![\w%])", bare):
             offenders.append(f"{number}: {line.strip()[:90]}")
     assert not offenders, "results typed into the template rather than registered:\n" + "\n".join(offenders)
+
+
+def test_no_stray_braces_survive_rendering():
+    """A single-brace token in the prose is a leaked format placeholder, not punctuation.
+
+    ``render.py`` only replaces ``{{name}}``, so a ``{name}`` written by mistake -- from an f-string
+    patch that was not an f-string, say -- renders as itself and reads as a typo in the submitted
+    manuscript. One did: the Introduction carried a literal ``{D}`` where an em dash belonged. The
+    existing placeholder test cannot see it, because it only looks for the double-brace form.
+    """
+    offenders = []
+    for name in TEMPLATES + ("manuscript_rendered.md", "supplementary_note_rendered.md"):
+        path = ROOT / "paper" / name
+        if not path.exists():
+            continue
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            bare = PLACEHOLDER.sub("", line)
+            for match in re.finditer(r"\{[^{}]*\}", bare):
+                offenders.append(f"{name}:{number}: {match.group(0)}")
+    assert not offenders, "single-brace tokens left in the prose:\n" + "\n".join(offenders)

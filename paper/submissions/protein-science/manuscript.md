@@ -118,8 +118,8 @@ replaced by.
 
 **A census of the experiments that make this possible.** Because the identifiability result makes paired
 data the binding constraint, we surveyed the entire public corpus to say how much of it exists, which
-proteins it covers, and what a new experiment of the right shape would add. The answer {D}
-16 human proteins and 0 others {D} is a result
+proteins it covers, and what a new experiment of the right shape would add. The answer —
+16 human proteins and 0 others — is a result
 about the field rather than about this model, and it sets the agenda for anything built this way. Two
 of the three conditions that produce it are not in any field a database query can reach, which is why a
 census of titles and counts, including the first version of ours, over-counts.
@@ -484,32 +484,31 @@ identifiable proteins out of two readings of one energy. Counted correctly, the 
 25 score sets, with 5,833 variants measured both ways,
 more than KRAS carries.
 
-Counting shared variants turns out to be necessary and not sufficient, and the conditions that decide a
-pair are not in any field a query can reach. We wrote down three before running them. The first, that
-both assays read the same molecule, we had to discard: abundance in this field is measured almost
-entirely by fusion — to a fluorescent protein in VAMP-seq, to a DHFR fragment in the domainome's
-complementation assay — while activity is measured on the protein itself, so the two arms differ in
-reporter for 15 targets, 14 of them among our
-own 24. A rule that removes CYP2C9 and CRX removes two proteins that
-pass their held-out tests, so a reporter mismatch is a standing property of paired deep mutational
-scanning and not a defect of one deposit. The two conditions that did survive being applied to our own
-proteins fire on 1 target and on 0 of ours: the
-deposited scores must be the final ones rather than raw pipeline output the depositors say is
-superseded, and the activity arm must not need a separate deposited set to be read as activity. The one
-non-human candidate fails both. Its deposit directs the reader to the publication for normalised and
-filtered data, and its activity arm is confounded by variants that express without induction, which the
-depositors measured and offer as a correction. Subtracting that measured leak removes more than half of
-the resulting error without removing it (-0.16 to
--0.07 on the functional arm), which is what one would expect if the right
-normalisation is the publication's own. So the number of non-human proteins the public corpus can
-currently supply to a two-energy readout is 0. The folding arm needs no such
-correction, and on it the transfer is clean: over 247 positions and
-4,511 variants of a viral protease with no human relative, scored on a predicted
-structure, abundance follows the folding energy at 0.51, against the functional
-energy's 0.29 and ESM-2's 0.21.
+Counting shared variants is necessary and not sufficient, and the conditions that decide a pair sit in
+free-text methods rather than in any field a query can reach. We wrote down three and applied all of
+them to our own paired proteins as well. The first, that both assays read the same molecule, did not
+survive that: abundance here is measured almost entirely by fusion — to a fluorescent protein in
+VAMP-seq, to a DHFR fragment in the domainome's complementation assay — while activity is measured on
+the protein itself, so the arms differ in reporter for 15 targets,
+14 of our own 24 among them. Since that
+rule would remove CYP2C9 and CRX, which pass their held-out tests, a reporter mismatch is a standing
+property of paired deep mutational scanning and not a defect of one deposit. The two conditions that
+did survive fire on 1 target and on 0 of ours: the
+deposited scores must be final rather than raw pipeline output the depositors say is superseded, and
+the activity arm must not need another deposited set to be read as activity. The one non-human
+candidate fails both — its deposit directs the reader to the publication for normalised data, and its
+activity arm is confounded by variants that express without induction, which the depositors measured
+and offer as a correction. Subtracting that leak removes more than half of the resulting error without
+removing it (-0.16 to -0.07 on the functional
+arm), as expected if the right normalisation is theirs. So the corpus currently supplies
+0 usable non-human proteins. The folding arm needs no correction, and on it
+the transfer is clean: over 247 positions and 4,511 variants of a viral
+protease with no human relative, on a predicted structure, abundance follows the folding energy at
+0.51 against the functional energy's 0.29 and ESM-2's
+0.21.
 
-The model here already uses 9 of them, and adding the rest does not
-help. The four training-side proteins that meet the rule and are not used (ASPA, DLG4, KCNE1 and MLH1)
+Of the 16 human proteins, the model here already uses
+9, and adding the rest does not help. The four training-side proteins that meet the rule and are not used (ASPA, DLG4, KCNE1 and MLH1)
 can simply be added, and doing so moves the separation on a held-out protein from
 0.137 to 0.116, which is not a significant change
 (p = 0.11 paired over the 13 proteins), while making the two
@@ -705,22 +704,12 @@ seen, which is the realistic case and not the hardest one.
 
 ### What would move this forward
 
-The census makes the next step concrete rather than aspirational. More *human* proteins will not come
-from the existing corpus — we counted, and the count is of the 748 human sets of
-the 2,777 in the release. Nothing in the readout requires a human protein, and the
-mega-scale rows that supply its kcal/mol anchor are not human, so we counted the rest of the corpus too,
-and the answer is 0. One target comes close — SARS-CoV-2 PLpro, over
-25 deposited score sets, with 5,833 variants carrying both
-readouts, more than KRAS has — and what disqualifies it is its own deposit rather than its size. The
-reason the answer is zero is itself the point, and it has two parts. The corpus outside human is
-overwhelmingly proteolysis: assays that digest a library with trypsin or chymotrypsin and read how much
-survives. Those measure folding, so pairing one with an abundance assay gives two readings of the same
-energy and identifies nothing. And where a genuine pair does exist, whether it can be used is recorded
-in free text rather than in any queryable field, so a census run on titles and sequences alone —
-including the first version of ours — will over-count. The missing experiments are therefore not "more
-deep mutational scans" but activity assays on proteins whose abundance has already been mapped, as ddPCA
-does both at once. A dozen of those on unrelated proteins would do more for this method than any amount
-of architecture.
+The census makes the next step concrete rather than aspirational, and what it names is a kind of
+experiment rather than a species. Nothing in the readout requires a human protein, and the mega-scale
+rows that supply its kcal/mol anchor are not human; the corpus outside human is nevertheless unusable
+— overwhelmingly proteolysis, and, where a genuine pair exists, disqualified by its own deposit. So the missing experiments are not "more deep mutational scans" but
+activity assays on proteins whose abundance has already been mapped, as ddPCA does both at once. A
+dozen of those on unrelated proteins would do more for this method than any amount of architecture.
 
 Two incidental findings may be useful to others working with the same data. First, orienting an assay
 whose scores have no anchors by the skew of its distribution — an appealing shortcut — agrees with the
