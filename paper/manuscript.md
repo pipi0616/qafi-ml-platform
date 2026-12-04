@@ -167,25 +167,21 @@ explain it with the folding head alone, leaving the functional head unconstraine
 needs is not two assays attached to a protein but the same variants read both ways.
 
 How much of this choice reaches the results that follow is answerable, because the rival arm's weights
-are cached. Rescoring the {{arm_positions:,}} positions of the pocket proteins under the
-{{arm_other}}-protein readout agrees with the shipped one at Spearman {{arm_rank_agreement:.3f}} on
-which positions are functionally costly, and puts {{arm_quarter_agreement:.1%}} of them in the same
-costliest quarter — the quantity the position classes and the pocket ranks are both built from. The
-chaperone list moves as little: AUROC {{gla_auroc_functional:.3f}} under the shipped arm and
-{{gla_auroc_other_arm:.3f}} under the rival. The arms differ in how collinear their two energies are;
-they do not differ in what they call functionally costly.
+are cached, and the answer is almost none: rescored under the {{arm_other}}-protein readout, the pocket
+proteins' positions agree with the shipped ones at Spearman {{arm_rank_agreement:.3f}} on which are
+functionally costly, and the chaperone list moves as little. The arms differ in how collinear their two
+energies are; they do not differ in what they call functionally costly.
 
 Three things bound this section, and Supplementary Note 1 gives each in full with the arm-by-arm
-numbers. Lower collinearity is only better down to the truth, and on this protein the truth is known:
-KRAS's *measured* folding and binding energies correlate at {{measured_collinearity:.2f}}, so the
-restriction buys a move towards the right answer rather than an arrival at it. Across the
-{{cv_configurations}} arms the criterion also tracks how many proteins the readout sees (Spearman
-{{collinearity_size_rho:.2f}}, p = {{collinearity_size_p:.3f}}) and the arm we keep is the smallest, so
-"least degenerate" and "least fitted" cannot be separated with seven points. And a simulation on
-energies that are known shows a shared predictor escaping the degeneracy without any paired protein when
-its map is well specified, which localises the problem: the collinearity is not forced by the readout's
-structure but by fitting that structure to real features and thin real assays. The case for restricting
-the readout is therefore empirical, and rests on the measurements that follow.
+numbers: lower collinearity is only better down to the truth, and on this protein the truth is known
+— KRAS's *measured* folding and binding energies correlate at {{measured_collinearity:.2f}}, so the
+restriction buys a move towards the right answer rather than an arrival at it; across the arms the
+criterion also tracks how many proteins the readout sees, and the arm we keep is the smallest, so "least
+degenerate" and "least fitted" cannot be separated with seven points; and a simulation on energies that
+are known shows a shared predictor escaping the degeneracy without any paired protein when its map is
+well specified, which localises the problem to fitting a sound structure to real features and thin real
+assays. The case for restricting the readout is therefore empirical, and rests on the measurements that
+follow.
 
 ### On held-out proteins, each energy tracks the measurement it should
 
@@ -239,27 +235,21 @@ root-mean-square distance from the diagonal of {{kras_calibration_rmse:.2f}} kca
 constant scores {{kras_calibration_rmse_best_constant:.2f}} (Fig. 2d).
 
 What is wrong with the scale is specific enough to fix, and the two axes are wrong in opposite
-directions. The folding energies are spread {{calibration_fold_spread:.2f}} times wider than the
-measurements, so the error is over-dispersion rather than a shift: an offset — the one-parameter
-correction a prediction already in kcal/mol ought to need — cannot repair it, and a slope can. Twenty
-measured variants, one at each of twenty positions, with every other position held out, put the folding
-energy at {{calibration_cell_fold_affine_20:.2f}} kcal/mol against the best constant's
-{{calibration_cell_fold_constant_20:.2f}}, past it in {{calibration_fold_affine_share:.0%}} of
-{{calibration_draws}} draws and near the {{calibration_cell_fold_affine_ceiling:.2f}} a fit on every variant at once
-would reach. The functional energy is *under*-dispersed instead
-({{calibration_bind_spread:.2f}} times the spread of KRAS's six measured binding energies), so it
-behaves like a shrunk predictor, sits near the best constant with no calibration at all, and an offset
-alone moves it past (Table S12). Twenty measured variants therefore put both axes of a new protein on
-its own kcal/mol scale. That matters for the atlas below, whose
-{{proteome_substitutions:,}} scored substitutions are otherwise readable as ranks within a protein
-and not as energies across proteins. Two caveats travel with the recipe. Two variants are not enough, since two points fix a line
-exactly and the worst tenth of such calibrations lands at {{calibration_fold_tail:.1f}} kcal/mol. And
-the recipe is not a property of this decomposition: a free ESM-2 log-odds score calibrated from the same
-twenty reaches {{calibration_cell_fold_esm_20:.2f}} where ours reaches {{calibration_cell_fold_affine_20:.2f}}, and
-our ceiling is the lowest of the three predictors on {{calibration_ours_best}} of the seven measurements
-by margins of a few hundredths. What the two energies add is that there are two axes to calibrate and
-each lands on the measurement it is meant for; a single score has one calibration and must choose which
-energy to be.
+directions: the folding energies are over-dispersed, spread {{calibration_fold_spread:.2f}} times wider
+than the measurements, so an offset — the one-parameter correction a prediction already in kcal/mol
+ought to need — cannot repair them and a slope can, while the functional energy is *under*-dispersed
+and behaves like a shrunk predictor that an offset alone moves past. Twenty measured variants, one at
+each of twenty positions with every other position held out, put the folding energy at
+{{calibration_cell_fold_affine_20:.2f}} kcal/mol against the best constant's
+{{calibration_cell_fold_constant_20:.2f}}, near the {{calibration_cell_fold_affine_ceiling:.2f}} a fit
+on every variant at once would reach, and put both axes of a new protein on its own kcal/mol scale
+(Table S12). That matters for the atlas below, whose {{proteome_substitutions:,}} scored substitutions
+are otherwise readable as ranks within a protein and not as energies across proteins. Two caveats
+travel with the recipe, and Supplementary Note 1 gives both with their numbers: two variants are not
+enough, because two points fix a line exactly; and the recipe is not a property of this decomposition,
+since a free ESM-2 log-odds score calibrated from the same twenty lands in the same place. What the two
+energies add is that there are two axes to calibrate and each lands on the measurement it is meant for;
+a single score has one calibration and must choose which energy to be.
 
 ### Two energies answer two questions; one score has one answer
 
@@ -444,103 +434,71 @@ on one axis and intact on the other, which these are not.
 
 Since identifiability rests on proteins measured both ways, the obvious improvement is more of them, so
 we measured how many there are. Of {{mavedb_score_sets:,}} score sets in the public MaveDB release,
-{{mavedb_human_current}} are human, current and protein-coding; {{proteins_both_readouts}} proteins carry
-both an abundance and an activity assay; {{proteins_after_curation}} survive curation on what the assay
-actually measured; and {{paired_proteins_either_side}} proteins carry at least 500 variants under *both*
-readouts, which is what identifiability needs — a protein whose two assays cover different domains
-contributes nothing, and one of them, SRC, shares no variant at all between its two assays (Fig. 5a, b).
-{{paired_training_proteins}} of those are on the training side; the rest are the held-out proteins the
-previous sections tested on, and so are unavailable for training by construction. The threshold is a
-choice rather than a derivation — {{threshold_at_200}} proteins clear 200 variants and
-{{threshold_at_1000}} clear 1,000 — and Supplementary Note 1 reports the sweep, together with two
-proteins the survey's own machinery cannot pair although the model does.
+{{mavedb_human_current}} are human, current and protein-coding, and {{paired_proteins_either_side}}
+proteins carry at least 500 variants under *both* readouts once curation on what each assay actually
+measured is applied — {{paired_training_proteins}} of them on the training side, the rest the held-out
+proteins the previous sections tested on, which are unavailable for training by construction (Fig. 5a,
+b). The threshold is a choice rather than a derivation, and Supplementary Note 1 reports the sweep, the
+earlier counts, the pairs the rule rejects, and two proteins the survey's own machinery cannot pair
+although the model does.
 
-The count above is of human proteins, because the labels are human; the readout is not. Repeating the
-census over the whole release required grouping targets by their own sequence, since MaveDB maps a
-UniProt accession only to human targets, and it required one correction the human part never meets:
+The count is of human proteins because the labels are human; the readout is not. Repeating the census
+over the whole release required grouping targets by their own sequence, since MaveDB maps a UniProt
+accession only to human targets, and it required one correction the human part never meets:
 {{census_proteolysis_share:.0%}} of current protein-coding sets are proteolysis assays, which digest a
-library and read how much survives. Those measure folding, and read as activity assays — their titles
-name no abundance word — they pair with an abundance assay on the same domain and manufacture
-identifiable proteins out of two readings of one energy. Counted correctly, the whole corpus offers
-{{census_nonhuman_paired}} non-human candidate: {{census_nonhuman_name}}, over
-{{census_nonhuman_sets}} score sets, with {{census_nonhuman_variants:,}} variants measured both ways,
-more than KRAS carries.
-
-Counting shared variants is necessary and not sufficient, and the conditions that decide a pair sit in
-free-text methods rather than in any field a query can reach. We wrote down three and applied all of
-them to our own paired proteins as well. The first, that both assays read the same molecule, did not
-survive that: abundance here is measured almost entirely by fusion — to a fluorescent protein in
-VAMP-seq, to a DHFR fragment in the domainome's complementation assay — while activity is measured on
-the protein itself, so the arms differ in reporter for {{census_reporter_mismatch}} targets,
-{{census_reporter_mismatch_ours}} of our own {{census_reporter_mismatch_total}} among them. Since that
-rule would remove CYP2C9 and CRX, which pass their held-out tests, a reporter mismatch is a standing
-property of paired deep mutational scanning and not a defect of one deposit. The two conditions that
-did survive fire on {{census_deposit_fails}} target and on {{census_deposit_fails_ours}} of ours: the
-deposited scores must be final rather than raw pipeline output the depositors say is superseded, and
-the activity arm must not need another deposited set to be read as activity. The one non-human
-candidate fails both — its deposit directs the reader to the publication for normalised data, and its
-activity arm is confounded by variants that express without induction, which the depositors measured
-and offer as a correction. Subtracting that leak removes more than half of the resulting error without
-removing it ({{plpro_func_gap_deposited:.2f}} to {{plpro_func_gap_corrected:.2f}} on the functional
-arm), as expected if the right normalisation is theirs. So the corpus currently supplies
-{{census_nonhuman_usable}} usable non-human proteins. The folding arm needs no correction, and on it
-the transfer is clean: over {{plpro_positions}} positions and {{plpro_mutations:,}} variants of a viral
-protease with no human relative, on a predicted structure, abundance follows the folding energy at
+library and read how much survives. Those measure folding, but read as activity assays — their titles name no abundance word — so
+they pair with an abundance assay on the same domain and manufacture identifiable proteins out of two
+readings of one energy.
+Counted correctly the whole corpus offers {{census_nonhuman_paired}} non-human candidate,
+{{census_nonhuman_name}}, with more variants measured both ways than KRAS carries. It then fails on its
+deposit rather than on its size, for two reasons that sit in free-text methods rather than in any field
+a query can reach: the deposited scores are raw pipeline output the depositors say is superseded by the
+publication, and the activity arm needs a second deposited set — a measurement of the variants that
+express without induction — before it can be read as activity. So the corpus currently supplies
+{{census_nonhuman_usable}} usable non-human proteins. The folding arm needs no such correction, and on
+it the transfer is clean: over {{plpro_positions}} positions and {{plpro_mutations:,}} variants of a
+viral protease with no human relative, on a predicted structure, abundance follows the folding energy at
 {{plpro_fold_right:.2f}} against the functional energy's {{plpro_fold_wrong:.2f}} and ESM-2's
-{{plpro_fold_esm2:.2f}}.
+{{plpro_fold_esm2:.2f}}. Supplementary Note 1 reports the three conditions we wrote down, which of them
+survived being applied to our own paired proteins, and what the expression correction does.
 
-Of the {{paired_proteins_either_side}} human proteins, the model here already uses
-{{paired_training_proteins_published}}, and adding the rest does not help. The four training-side proteins that meet the rule and are not used (ASPA, DLG4, KCNE1 and MLH1)
-can simply be added, and doing so moves the separation on a held-out protein from
+Of the {{paired_proteins_either_side}} proteins the model already uses
+{{paired_training_proteins_published}}, and the rest do not help. Adding the four training-side
+proteins that meet the rule and are unused (ASPA, DLG4, KCNE1 and MLH1) moves the separation on a held-out protein from
 {{cv_published_separation:.3f}} to {{cv_separation_qualifying:.3f}}, which is not a significant change
 (p = {{cv_separation_qualifying_p:.2f}} paired over the {{cv_folds}} proteins), while making the two
-energies measurably more collinear, {{cv_collinearity_published:.3f}} to
-{{cv_collinearity_qualifying:.3f}} (p = {{cv_collinearity_qualifying_p:.3f}}). Adding ProteinGym's
-activity-only proteins does not improve the separation either, though it does lift the functional
-energy's accuracy on KRAS binding (from {{binding_accuracy_baseline:.3f}} to
-{{binding_accuracy_with_activity:.3f}}) while making the two energies slightly more collinear
-({{energies_correlation_baseline:.2f}} to {{energies_correlation_with_activity:.2f}}).
-
-The comparison that establishes this is a leave-one-protein-out exam over {{cv_configurations}} readout
-configurations, {{cv_seeds}} models averaged per fold, on training proteins only — an assessment the
-locked test set plays no part in. It is informative about what the available data can and cannot settle.
-The whole spread between configurations ({{cv_configuration_spread:.3f}}) is smaller than the standard
-deviation between *proteins* under the published readout ({{cv_protein_spread:.3f}}), and no
-configuration differs from any other on the functional axis — the smallest p any of them reaches against
-the published readout is {{cv_functional_gap_min_p:.2f}} (Fig. 5c). The exam also shows which axis
-carries the decomposition: averaged over held-out proteins the folding gap is {{cv_mean_gap_fold:.3f}}
-and the functional gap {{cv_mean_gap_func:.3f}}, the folding axis holds across folds
-(p = {{cv_gap_fold_p:.4f}}) and the functional axis does not (p = {{cv_gap_func_p:.2f}}), which with
-{{cv_folds}} proteins is as much a statement about power as about the axis.
-
-We take this as a useful negative result, and state it narrowly: within this model, adding the paired
-proteins that exist does not help, because the experiment that makes the decomposition identifiable —
-one library measured for both abundance and activity — has been done for {{paired_proteins_either_side}}
-human proteins, {{paired_training_proteins}} of them where a model could train on it.
-The constraint on this class of method is the experiments, not the architecture.
+energies measurably more collinear; adding ProteinGym's activity-only proteins does not improve the
+separation either. A leave-one-protein-out exam over {{cv_configurations}} readout configurations, on
+training proteins only, says why the question is hard to settle at this sample size: the whole spread
+between configurations is smaller than the standard deviation between *proteins*, no configuration
+differs from any other on the functional axis (Fig. 5c), and of the two axes only folding holds across
+folds. Supplementary Note 1 gives those numbers. We take this as a useful negative result and state it
+narrowly. The experiment that makes the decomposition identifiable — one library measured for both
+abundance and activity — has been done for {{paired_proteins_either_side}} human proteins,
+{{paired_training_proteins}} of them where a model could train on it. The constraint on this class of
+method is the experiments, not the architecture.
 
 ### Head-to-head with the other published decomposition
 
-Several methods separate stability from function. Cagiada et al. classify positions with a trained
-model over an evolutionary score and a Rosetta ΔΔG, FunC-ESMs does the same with two fixed thresholds
-over two language models and no training at all, DETANGO decomposes language-model representations
-directly, and Otwinowski's three-state model is the direct ancestor of the readout used here. One of
-them — Galpern et al. — publishes precomputed per-variant values for a set of cancer genes, so it can be
-scored on our held-out proteins without reimplementation, and five of its proteins are locked test
-proteins here with measurements attached, giving {{galpern_measurements}} measurements on
-{{galpern_proteins}} proteins. Their paper does not run this test, so this is a new comparison rather
-than a failure to reproduce them.
+Several methods separate stability from function: Cagiada et al. classify positions with a trained model
+over an evolutionary score and a Rosetta ΔΔG, FunC-ESMs with two fixed thresholds over two language
+models and no training at all, DETANGO by decomposing language-model representations directly, and
+Otwinowski's three-state model is the direct ancestor of the readout used here. One of them, Galpern et
+al., publishes precomputed per-variant values for a set of cancer genes, so it can be scored on our
+held-out proteins without reimplementation: five of its proteins are locked test proteins here with
+measurements attached, giving {{galpern_measurements}} measurements on {{galpern_proteins}} proteins.
+Their paper does not run this test, so this is a new comparison rather than a failure to reproduce them.
 
 On the {{galpern_folding_measurements}} measurements that see folding alone the two methods are
 comparable — we are closer on {{galpern_folding_wins}} of them, they on the rest. On the activity and
 binding measurements our functional energy is closer in **{{galpern_functional_wins}} of
 {{galpern_functional_measurements}}**, with a median correlation of {{galpern_functional_ours:.3f}}
 against {{galpern_functional_theirs:.3f}} for their second term, whose per-protein medians never exceed
-{{galpern_their_dark_max:.2f}} and are negative on two of the five (Supplementary Fig. S2). With the
-protein as the unit the direction is unanimous but small: all {{galpern_functional_proteins}} go our
-way, a sign test p of {{galpern_functional_protein_p}}. The likely reason is supervision — their
-decomposition subtracts a physical folding term from an evolutionary score with nothing pinning the
-remainder, while the functional energy here is pinned by activity assays.
+{{galpern_their_dark_max:.2f}} and are negative on two of the five (Supplementary Fig. S2); with the
+protein as the unit all {{galpern_functional_proteins}} go our way, a sign test p of
+{{galpern_functional_protein_p}}. The likely reason is supervision: their decomposition subtracts a
+physical folding term from an evolutionary score with nothing pinning the remainder, while the
+functional energy here is pinned by activity assays.
 
 Two comparisons temper that. Their second term is a residual and is not meant to be read on its own, so
 what belongs beside our functional energy is their *combined* prediction; against that the median is
@@ -549,10 +507,10 @@ what belongs beside our functional energy is their *combined* prediction; agains
 log-odds score, which costs nothing and is not a decomposition at all, reaches a median
 {{galpern_esm2_functional:.3f}} on those same measurements against our
 {{galpern_functional_ours:.3f}}, and is ahead of our functional energy on {{galpern_esm2_ahead}} of
-them. So the claim that survives is specific: their second term cannot be
-read alone where ours can, and on accuracy against these measurements the three are close. The case for
-the decomposition is what a single score cannot do — answer the two questions differently — which is the
-argument the rest of this paper makes.
+them. So the claim that survives is specific: their second term cannot be read alone where ours can, and
+on accuracy against these measurements the three are close. The case for the decomposition is what a
+single score cannot do — answer the two questions differently — which is the argument the rest of
+this paper makes.
 
 ---
 
@@ -961,7 +919,7 @@ Supplementary Note 1 holds the detailed version of every analysis the Results su
 arm-by-arm account of the identifiability comparison and the simulation behind it, the independence and
 calibration of the KRAS measurements, CRX and the homology split, the control analyses behind the
 annotation enrichment and its thresholds, the pocket tallies under conventional tests, the census's
-threshold sweep and blind spots, the folding-stability benchmark (Table S11), and how many measured
+threshold sweep, blind spots and deposit conditions, the folding-stability benchmark (Table S11), and how many measured
 variants put a new protein's two energies on its own kcal/mol scale (Table S12), and the annotation
 enrichment on every human protein that contributed nothing to building the classes (Table S13).
 

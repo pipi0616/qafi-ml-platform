@@ -64,6 +64,20 @@ variant and so can be compared between configurations; elsewhere the paper repor
 per-partner correlations, which is the per-measurement quantity Fig. 2a plots. Each is used consistently
 within its own comparison and neither is quoted against the other.
 
+### How far the choice of arm reaches
+
+The rival arm's weights are cached, so the question of how much the restriction changes the results that
+follow can be answered rather than argued. Rescoring the {{arm_positions:,}} positions of the pocket
+proteins under the {{arm_other}}-protein readout agrees with the shipped readout at Spearman
+{{arm_rank_agreement:.3f}} on which positions are functionally costly, and puts
+{{arm_quarter_agreement:.1%}} of them in the same costliest quarter — the quantity the position classes
+and the pocket ranks are both built from. The chaperone list moves as little: AUROC
+{{gla_auroc_functional:.3f}} under the shipped arm against {{gla_auroc_other_arm:.3f}} under the rival.
+
+The criterion's confounding with readout size, which the Results states without its numbers, is a
+Spearman of {{collinearity_size_rho:.2f}} across the {{cv_configurations}} arms
+(p = {{collinearity_size_p:.3f}}).
+
 ### The accuracy trade
 
 Neither arm is accurate in absolute terms. On the identifiability comparison's own metric — the
@@ -94,8 +108,25 @@ what the functional energy predicts on KRAS, not a case about separation statist
 The same exam also cannot separate its candidates on the quantity it was built to compare. The shipped
 configuration does not separate best ({{cv_published_separation:.3f}}): the leading alternative is ahead
 by {{cv_best_alternative_difference:.3f}}, which is not significant
-(p = {{cv_best_alternative_p:.2f}}). That the whole spread between configurations is smaller than the
-spread between proteins is the result worth carrying, and it is in the Results.
+(p = {{cv_best_alternative_p:.2f}}).
+
+The numbers the Results summarises are these. The exam covers {{cv_configurations}} readout
+configurations with {{cv_seeds}} models averaged per fold, on training proteins only, so the locked test
+set plays no part in it. The whole spread between configurations ({{cv_configuration_spread:.3f}}) is
+smaller than the standard deviation between *proteins* under the published readout
+({{cv_protein_spread:.3f}}), and no configuration differs from any other on the functional axis: the
+smallest p any of them reaches against the published readout is {{cv_functional_gap_min_p:.2f}}
+(Fig. 5c). Averaged over held-out proteins the folding gap is {{cv_mean_gap_fold:.3f}} and the
+functional gap {{cv_mean_gap_func:.3f}}; the folding axis holds across folds
+(p = {{cv_gap_fold_p:.4f}}) and the functional axis does not (p = {{cv_gap_func_p:.2f}}), which with
+{{cv_folds}} proteins is as much a statement about power as about the axis. Adding the four qualifying
+training-side proteins makes the two energies measurably more collinear,
+{{cv_collinearity_published:.3f}} to {{cv_collinearity_qualifying:.3f}}
+(p = {{cv_collinearity_qualifying_p:.3f}}). Adding ProteinGym's activity-only proteins does not improve
+the separation either, although it does lift the functional energy's accuracy on KRAS binding (from
+{{binding_accuracy_baseline:.3f}} to {{binding_accuracy_with_activity:.3f}}) while making the two
+energies slightly more collinear ({{energies_correlation_baseline:.2f}} to
+{{energies_correlation_with_activity:.2f}}).
 
 ### A simulation on energies that are known
 
@@ -438,6 +469,14 @@ on loss of function has no term for what is being asked.
 
 ### The threshold step is a change of object, not a filter
 
+The chain of counts behind the headline is this: of the human, current, protein-coding score sets,
+{{proteins_both_readouts}} proteins carry both an abundance and an activity assay,
+{{proteins_after_curation}} survive curation on what the assay actually measured, and
+{{paired_proteins_either_side}} carry at least 500 variants under both readouts. The rule rejects
+proteins for two different reasons, and only one of them is scale: a protein whose two assays cover
+different domains contributes nothing however large they are, and one of them, SRC, shares no variant at
+all between its two assays.
+
 The last step of the census is not a filter on the step above it but a change of object: the earlier
 counts come from the release's metadata and this one from the model's label tables, which see different
 proteins. Counted the census's own way the answer is the same number, {{survey_paired_both_ways}} of
@@ -472,6 +511,35 @@ Adding the four qualifying training-side proteins is reported in the Results as 
 that is not significant. Weighting each added protein equally with the published ones rather than by its
 row count gives {{cv_separation_qualifying_equal:.3f}} (p = {{cv_separation_qualifying_equal_p:.2f}}),
 so the conclusion does not depend on how the extra rows are weighed.
+
+### The three deposit conditions, applied to our own proteins as well
+
+Counting shared variants is necessary and not sufficient, and the conditions that decide whether a pair
+is readable sit in free-text methods rather than in any field a query can reach. The target sequence
+MaveDB stores for both arms of the one non-human candidate is the same open reading frame, because the
+fusion partner belongs to the vector and not to the target. We wrote down three conditions before
+applying any, and applied all three to the paper's own paired proteins as well, on the grounds that a
+rule which disqualifies someone else's deposit and not our own is not a rule.
+
+The first, that both assays read the same molecule, did not survive that test. Abundance in this field
+is measured almost entirely by fusion — to a fluorescent protein in VAMP-seq, to a DHFR fragment in the
+domainome's complementation assay — while activity is measured on the protein itself, so the arms
+differ in reporter for {{census_reporter_mismatch}} targets, {{census_reporter_mismatch_ours}} of our own
+{{census_reporter_mismatch_total}} among them. The rule would remove CYP2C9 and CRX, which pass their
+held-out tests, so a reporter mismatch is a standing property of paired deep mutational scanning rather
+than a defect of one deposit. We record it per target and leave it out of the verdict.
+
+The two conditions that did survive are that the deposited scores be final rather than raw pipeline
+output the depositors describe as superseded, and that the activity arm not need another deposited set
+to be read as activity. Together they fire on {{census_deposit_fails}} target and on
+{{census_deposit_fails_ours}} of ours. The one non-human candidate, over {{census_nonhuman_sets}} score
+sets with {{census_nonhuman_variants:,}} variants measured both ways, fails both: its deposit directs
+the reader to the publication for normalised data, and its activity arm is confounded by variants that
+express without induction, which the depositors measured and offer as a correction. Subtracting that
+leak removes more than half of the resulting error without removing it
+({{plpro_func_gap_deposited:.2f}} to {{plpro_func_gap_corrected:.2f}} on the functional arm), which is
+what one expects if the right normalisation is the one their publication applies and the deposit does
+not.
 
 ### Assay curation and its effect on the fit
 
@@ -519,6 +587,21 @@ median-per-domain metric).
 ---
 
 ## N1.10 Putting a new protein's energies on its own kcal/mol scale
+
+The two axes are miscalibrated in opposite directions, which is why they need different corrections. The
+folding energies are spread {{calibration_fold_spread:.2f}} times wider than the measurements, so a
+slope repairs them and an offset cannot: twenty measured variants beat the best constant in
+{{calibration_fold_affine_share:.0%}} of {{calibration_draws}} draws. The functional energy is
+under-dispersed instead, at {{calibration_bind_spread:.2f}} times the spread of KRAS's six measured
+binding energies, so it sits near the best constant with no calibration at all and an offset alone moves
+it past.
+
+Two caveats travel with the recipe. Two variants are not enough, since two points fix a line exactly and
+the worst tenth of such calibrations lands at {{calibration_fold_tail:.1f}} kcal/mol. And the recipe is
+not a property of this decomposition: a free ESM-2 log-odds score calibrated from the same twenty
+reaches {{calibration_cell_fold_esm_20:.2f}} where ours reaches
+{{calibration_cell_fold_affine_20:.2f}}, and our ceiling is the lowest of the three predictors on
+{{calibration_ours_best}} of the seven measurements, by margins of a few hundredths.
 
 ### Table S12 · How many measured variants a calibration needs
 

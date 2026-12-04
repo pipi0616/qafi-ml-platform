@@ -3,7 +3,7 @@
 Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun
 `paper/submissions.py`, or the three folders will stop agreeing with each other.
 
-- manuscript.md — 12,001 words in the file, 10,006 of running text, sections in
+- manuscript.md — 11,534 words in the file, 9,542 of running text, sections in
   this journal's order
 - cover_letter.md — replace «date», and name 4 reviewers before sending
 - figures/ — 7 files, PDF for submission and PNG for preview
