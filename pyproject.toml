@@ -3,6 +3,8 @@ name = "qafi-ml-platform"
 version = "0.1.0"
 description = "Cloud-native ML platform on AWS for proteome-scale variant effect prediction"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "biopython>=1.85",

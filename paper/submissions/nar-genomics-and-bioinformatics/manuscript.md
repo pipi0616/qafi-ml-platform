@@ -915,7 +915,7 @@ building its figures and tables actually open, 42 MB of which
 41 MB is Parquet, listed in `paper/artefacts.txt` and deposited at
 the release DOI below.
 
-The code is at https://github.com/pipi0616/qafi-ml-platform, and the release this manuscript was
+The code is at https://github.com/pipi0616/qafi-ml-platform under the MIT licence, and the release this manuscript was
 produced from, with those artefacts attached, is archived at *(to fill in: archived release DOI)*.
 
 The manuscript itself is in the repository as a template whose numbers are placeholders, with the script

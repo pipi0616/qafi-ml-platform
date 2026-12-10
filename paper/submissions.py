@@ -111,15 +111,16 @@ JOURNALS = {
             " initial submission, which the journal accepts; figure formatting is waived until"
             " provisional acceptance.",
             "No length limit, which is why this is the folder the manuscript fits without cutting.",
+            "AI use is disclosed in the Acknowledgments: the Ethical Publishing Practice policy"
+            " (journals.plos.org/ploscompbiol/s/ethical-publishing-practice) does not forbid AI tools"
+            " but requires any use that generates or revises content to be disclosed in the article"
+            " body, in the Methods, the Acknowledgements or a figure legend. ai_disclosure.md is the"
+            " same text, for the submission form if it asks.",
             "Still to do by hand: double spacing and continuous line numbers in the final DOC or PDF,"
             " four suggested reviewers and suggested editors in the submission system, and a striking"
             " image if one is wanted.",
         ],
-        "unverified": [
-            "whether the journal wants a statement about the use of AI tools: its pages do not ask for"
-            " one, and the statement the other two journals require is in ai_disclosure.md here rather"
-            " than in the manuscript",
-        ],
+        "unverified": [],
     },
     "protein-science": {
         "name": "Protein Science",
@@ -591,7 +592,10 @@ def assemble(spec: dict, front: str, body: dict[str, str], tables: int) -> str:
         elif name == "Methods":
             out.append(body["Methods"].replace("## Methods", f"## {spec['methods_title']}", 1))
         elif name == "Acknowledgements" and spec.get("plos_labels"):
-            out.append(body["Acknowledgements"].replace("## Acknowledgements", "## Acknowledgments", 1))
+            # PLOS's Ethical Publishing Practice policy asks for AI use that generates or revises
+            # content to be disclosed in the article body -- Methods, Acknowledgements or a legend.
+            text = body["Acknowledgements"].replace("## Acknowledgements", "## Acknowledgments", 1)
+            out.append(text.rstrip() + "\n\nUse of AI tools: " + AI_DISCLOSURE + "\n")
         elif name == "Acknowledgements" and not spec.get("separate_statements"):
             # NAR Genomics and Bioinformatics wants the relative contributions of all authors and the
             # AI disclosure under Acknowledgements, so the section carries both.

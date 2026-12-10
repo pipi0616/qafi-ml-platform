@@ -3,7 +3,7 @@
 Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun
 `paper/submissions.py`, or the three folders will stop agreeing with each other.
 
-- manuscript.md — 11,564 words in the file, 9,542 of running text, sections in
+- manuscript.md — 11,692 words in the file, 9,542 of running text, sections in
   this journal's order
 - cover_letter.md — dated 10 December 2026; name 4 reviewers before sending
 - figures/ — 7 files, PDF for submission and PNG for preview
@@ -21,10 +21,8 @@ Applied:
 - Figure captions are kept in one block rather than after the paragraph that first cites each figure, which is what the journal asks for in the final file; move them when the manuscript is converted for the revised submission.
 - Figures: TIFF or EPS at 300-600 dpi, at most 2250 x 2625 px and 10 MB each, RGB or greyscale, Arial/Times 8-12 pt, named Fig1.tif. The PDFs here are for the single-file initial submission, which the journal accepts; figure formatting is waived until provisional acceptance.
 - No length limit, which is why this is the folder the manuscript fits without cutting.
+- AI use is disclosed in the Acknowledgments: the Ethical Publishing Practice policy (journals.plos.org/ploscompbiol/s/ethical-publishing-practice) does not forbid AI tools but requires any use that generates or revises content to be disclosed in the article body, in the Methods, the Acknowledgements or a figure legend. ai_disclosure.md is the same text, for the submission form if it asks.
 - Still to do by hand: double spacing and continuous line numbers in the final DOC or PDF, four suggested reviewers and suggested editors in the submission system, and a striking image if one is wanted.
-
-**Not verified — check on the journal's own page before submitting:**
-- whether the journal wants a statement about the use of AI tools: its pages do not ask for one, and the statement the other two journals require is in ai_disclosure.md here rather than in the manuscript
 
 Still to supply: the repository URL and the archived release DOI in the data availability
 statement, the funders, the Acknowledgements text, the author contributions, and the
