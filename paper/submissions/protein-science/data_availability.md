@@ -12,7 +12,8 @@ ranks, the orientation and exclusion tables, the survey's score-set listing — 
 needs in order to check a figure without a GPU or a week of compute. They are archived with the code
 rather than regenerated on trust: about 200 MB of Parquet, deposited at the release DOI below.
 
-*(to fill in: repository URL, archived release DOI)*
+The code is at https://github.com/pipi0616/qafi-ml-platform, and the release this manuscript was
+produced from, with those artefacts attached, is archived at *(to fill in: archived release DOI)*.
 
 The manuscript itself is in the repository as a template whose numbers are placeholders, with the script
 that fills them from the registry. Rendering it is the fastest way to check that a number in the text is

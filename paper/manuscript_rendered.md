@@ -1,20 +1,18 @@
 # Two free energies instead of one score: predicting what a mutation costs a protein's fold and its function
 
-Shaopei Ye^1,†^, Lan Wang^2,†^, Peng Chen^3,\*^
+Peng Chen^1^, Lan Wang^2^, Shaopei Ye^3,\*^
 
-^1^ Universitat de Barcelona, Barcelona, Spain
+^1^ Department of Otorhinolaryngology, The Second People's Hospital of Meishan, No. 288 Dongpo Avenue
+South Section 4, Dongpo District, Meishan 620020, Sichuan Province, China
 
 ^2^ Department of Otorhinolaryngology Head and Neck Surgery, Chengdu Fifth People's Hospital, Chengdu,
 Sichuan, China
 
-^3^ Department of Otorhinolaryngology, The Second People's Hospital of Meishan, No. 288 Dongpo Avenue
-South Section 4, Dongpo District, Meishan 620020, Sichuan Province, China
+^3^ Universitat de Barcelona, Barcelona, Spain
 
-† These authors contributed equally to this work.
+\* Corresponding author: Shaopei Ye, shaopeiye55@gmail.com
 
-\* Corresponding author: Peng Chen, cpeng960@gmail.com
-
-ORCID: Shaopei Ye 0009-0006-3598-0469; Peng Chen 0009-0001-1105-6638
+ORCID: Peng Chen 0009-0001-1105-6638; Shaopei Ye 0009-0006-3598-0469
 
 ---
 
@@ -1019,7 +1017,8 @@ ranks, the orientation and exclusion tables, the survey's score-set listing — 
 needs in order to check a figure without a GPU or a week of compute. They are archived with the code
 rather than regenerated on trust: about 200 MB of Parquet, deposited at the release DOI below.
 
-*(to fill in: repository URL, archived release DOI)*
+The code is at https://github.com/pipi0616/qafi-ml-platform, and the release this manuscript was
+produced from, with those artefacts attached, is archived at *(to fill in: archived release DOI)*.
 
 The manuscript itself is in the repository as a template whose numbers are placeholders, with the script
 that fills them from the registry. Rendering it is the fastest way to check that a number in the text is
@@ -1027,4 +1026,6 @@ the number in the artefact, and it fails rather than guessing if an artefact is 
 
 ## Acknowledgements
 
-*(to fill in)*
+This work rests on public deep mutational scanning data, and we thank the groups who deposited
+it and the curators of MaveDB, ProteinGym, Swiss-Prot and BioLiP for making it usable; each
+release is cited with the identifier the work actually used.

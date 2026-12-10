@@ -1,20 +1,18 @@
 # Two free energies instead of one score: predicting what a mutation costs a protein's fold and its function
 
-Shaopei Ye^1,†^, Lan Wang^2,†^, Peng Chen^3,\*^
+Peng Chen^1^, Lan Wang^2^, Shaopei Ye^3,\*^
 
-^1^ Universitat de Barcelona, Barcelona, Spain
+^1^ Department of Otorhinolaryngology, The Second People's Hospital of Meishan, No. 288 Dongpo Avenue
+South Section 4, Dongpo District, Meishan 620020, Sichuan Province, China
 
 ^2^ Department of Otorhinolaryngology Head and Neck Surgery, Chengdu Fifth People's Hospital, Chengdu,
 Sichuan, China
 
-^3^ Department of Otorhinolaryngology, The Second People's Hospital of Meishan, No. 288 Dongpo Avenue
-South Section 4, Dongpo District, Meishan 620020, Sichuan Province, China
+^3^ Universitat de Barcelona, Barcelona, Spain
 
-† These authors contributed equally to this work.
+\* Corresponding author: Shaopei Ye, shaopeiye55@gmail.com
 
-\* Corresponding author: Peng Chen, cpeng960@gmail.com
-
-ORCID: Shaopei Ye 0009-0006-3598-0469; Peng Chen 0009-0001-1105-6638
+ORCID: Peng Chen 0009-0001-1105-6638; Shaopei Ye 0009-0006-3598-0469
 
 ---
 
@@ -937,7 +935,9 @@ Supplementary Note 1 (`supplementary_note_1.md`) and 10 supplementary tables (`s
 
 ## Acknowledgements
 
-*(to fill in)*
+This work rests on public deep mutational scanning data, and we thank the groups who deposited
+it and the curators of MaveDB, ProteinGym, Swiss-Prot and BioLiP for making it usable; each
+release is cited with the identifier the work actually used.
 
 ## References
 

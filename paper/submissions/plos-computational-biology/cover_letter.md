@@ -1,4 +1,4 @@
-«date»
+10 December 2026
 
 Dear Editors,
 
@@ -48,5 +48,5 @@ competing interests to declare.
 
 Yours sincerely,
 
-Peng Chen, on behalf of the authors
-cpeng960@gmail.com
+Shaopei Ye, on behalf of the authors
+shaopeiye55@gmail.com

@@ -217,8 +217,8 @@ JOURNALS = {
         "separate_statements": [],
         "supply": [
             "the affiliations must carry Department/Division/Unit, Institution, Town, Postal Code and"
-            " Country; the first affiliation has no department and no postal code, and the second and"
-            " third have no postal code for the department",
+            " Country; the second affiliation has no postal code and the third has neither a department"
+            " nor a postal code",
             "an ORCID iD for Lan Wang, if the submitting author is not Shaopei Ye or Peng Chen",
             "the guidelines say the relative contributions of all authors must appear under"
             " Acknowledgements as well as in the mandatory Author contributions statement; the"
@@ -333,7 +333,7 @@ competing interests to declare.{ai}
 {reviewers}
 Yours sincerely,
 
-Peng Chen, on behalf of the authors
+Shaopei Ye, on behalf of the authors
 {email}
 """
 
@@ -421,19 +421,19 @@ def data_availability(body: dict[str, str]) -> str:
     return text.split("\n", 1)[1].strip() + "\n\nAll novel components are open source."
 
 
-FUNDING = """*(to fill in: funders and grant numbers for each author, or the unfunded wording "The
-author(s) received no specific funding for this work.")*"""
+FUNDING = """The authors received no specific funding for this work."""
 
 COMPETING = "The authors declare no competing interests."
 
-CONTRIBUTIONS = """*(to fill in and confirm with the co-authors before submission.)*
+CONTRIBUTIONS = """CRediT roles, in the author order of the manuscript. Every author should confirm
+their own line before this is entered in the submission system.
 
+- Peng Chen — Conceptualization, Supervision, Project administration, Writing – review & editing
+- Lan Wang — Investigation, Validation, Writing – review & editing
 - Shaopei Ye — Conceptualization, Methodology, Software, Formal analysis, Investigation, Data curation,
   Writing – original draft, Visualization
-- Lan Wang — Investigation, Validation, Writing – review & editing
-- Peng Chen — Conceptualization, Supervision, Project administration, Writing – review & editing
 
-Shaopei Ye and Lan Wang contributed equally. Peng Chen is the corresponding author."""
+Shaopei Ye is the corresponding author."""
 
 # Protein Science requires this in the manuscript and NAR Genomics and Bioinformatics in the cover
 # letter and in the Methods or Acknowledgements. It has to be accurate: what the tools were used for,
@@ -652,8 +652,8 @@ def main() -> None:
     title = text.split("\n", 1)[0].lstrip("# ").strip()
     front, body = sections(text)
     registry = json.loads(Path("paper/results.json").read_text())
-    today = "«date»"
-    email = "cpeng960@gmail.com"
+    today = "10 December 2026"
+    email = "shaopeiye55@gmail.com"
     running = body_words(body)
     outside = statements(body)
 
@@ -726,7 +726,7 @@ def main() -> None:
             "",
             f"- manuscript.md — {count:,} words in the file, {running:,} of running text, sections in",
             "  this journal's order",
-            f"- cover_letter.md — replace «date», and name {spec['reviewers']} reviewers before sending",
+            f"- cover_letter.md — dated {today}; name {spec['reviewers']} reviewers before sending",
             f"- figures/ — {len(FIGURE_ORDER)} files, PDF for submission and PNG for preview",
             f"- supplementary/ — the supplementary note and {len(tables)} tables",
         ]
