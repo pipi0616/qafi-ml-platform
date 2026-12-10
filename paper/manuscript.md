@@ -1015,7 +1015,10 @@ Every figure, table and number in the manuscript is produced from an intermediat
 those artefacts — the per-variant predictions, the per-fold cross-validation results, the per-pocket
 ranks, the orientation and exclusion tables, the survey's score-set listing — are the layer a reader
 needs in order to check a figure without a GPU or a week of compute. They are archived with the code
-rather than regenerated on trust: about 200 MB of Parquet, deposited at the release DOI below.
+rather than regenerated on trust: the {{archive_files}} files that rendering the manuscript and
+building its figures and tables actually open, {{archive_megabytes:.0f}} MB of which
+{{archive_parquet_megabytes:.0f}} MB is Parquet, listed in `paper/artefacts.txt` and deposited at
+the release DOI below.
 
 The code is at https://github.com/pipi0616/qafi-ml-platform, and the release this manuscript was
 produced from, with those artefacts attached, is archived at *(to fill in: archived release DOI)*.

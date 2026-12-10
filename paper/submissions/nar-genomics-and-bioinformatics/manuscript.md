@@ -323,7 +323,7 @@ Every number in this paper is read from an artefact in the repository, produced 
 `config/sources.toml`, by a single registry that the manuscript is rendered through: the text holds named
 placeholders, rendering fails if a name is missing, and a test fails if the text cites a number the
 registry does not hold. That is weaker than re-deriving every number from raw input on every run, and the
-difference is worth naming. Of the 473 numbers in the registry, 444 are
+difference is worth naming. Of the 476 numbers in the registry, 447 are
 recomputed from stored artefacts whenever the registry is rebuilt, 17 are quoted from
 other papers with the table they come from, and 12 are parsed out of the recorded output
 of a notebook that takes hours to run. Those last 12 are reproducible by re-running that
@@ -910,7 +910,10 @@ Every figure, table and number in the manuscript is produced from an intermediat
 those artefacts — the per-variant predictions, the per-fold cross-validation results, the per-pocket
 ranks, the orientation and exclusion tables, the survey's score-set listing — are the layer a reader
 needs in order to check a figure without a GPU or a week of compute. They are archived with the code
-rather than regenerated on trust: about 200 MB of Parquet, deposited at the release DOI below.
+rather than regenerated on trust: the 65 files that rendering the manuscript and
+building its figures and tables actually open, 42 MB of which
+41 MB is Parquet, listed in `paper/artefacts.txt` and deposited at
+the release DOI below.
 
 The code is at https://github.com/pipi0616/qafi-ml-platform, and the release this manuscript was
 produced from, with those artefacts attached, is archived at *(to fill in: archived release DOI)*.

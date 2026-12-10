@@ -31,4 +31,4 @@ statement, the funders, the Acknowledgements text, the author contributions, and
 suggested reviewers. The AI disclosure states what was actually done and needs the
 authors' confirmation before it is sent.
 
-The manuscript quotes 473 registered numbers.
+The manuscript quotes 476 registered numbers.

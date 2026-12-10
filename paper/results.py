@@ -2619,6 +2619,31 @@ def _published_model_name() -> str:
     return str(comparison.sort_values("proteins").iloc[0].model)
 
 
+def archive_claims() -> dict:
+    """The artefact set the data availability statement promises, measured rather than asserted.
+
+    ``paper/artefacts.py`` traces which files the registry, the figure scripts and the table scripts
+    actually open, and commits the list. Reading it here puts the size the manuscript quotes under the
+    same rule as every other number in the paper, and makes a missing artefact a failure rather than a
+    discrepancy a reader discovers after download.
+    """
+    names = Path("paper/artefacts.txt").read_text().split()
+    missing = [name for name in names if not Path(name).is_file()]
+    if missing:
+        raise FileNotFoundError(f"the archive list names {len(missing)} file(s) not on disk: {missing[:3]}")
+    total = sum(Path(name).stat().st_size for name in names)
+    parquet = [name for name in names if name.endswith(".parquet")]
+    return {
+        "archive_files": (len(names), "computed", "files the manuscript is built from"),
+        "archive_megabytes": (total / 1024 / 1024, "computed", "their total size, uncompressed"),
+        "archive_parquet_megabytes": (
+            sum(Path(name).stat().st_size for name in parquet) / 1024 / 1024,
+            "computed",
+            "how much of that is Parquet",
+        ),
+    }
+
+
 def collect() -> dict:
     claims: dict[str, dict] = {}
     for section, builder in [
@@ -2641,6 +2666,7 @@ def collect() -> dict:
         ("census", census_claims),
         ("proteome", proteome_claims),
         ("published", published_claims),
+        ("archive", archive_claims),
     ]:
         for key, entry in builder().items():
             value, route, source = entry if len(entry) == 3 else (entry[0], "notebook", entry[1])

@@ -2813,14 +2813,32 @@
   "source": "ThermoMPNN summed over components, same table",
   "section": "published"
  },
+ "archive_files": {
+  "value": 65.0,
+  "route": "computed",
+  "source": "files the manuscript is built from",
+  "section": "archive"
+ },
+ "archive_megabytes": {
+  "value": 41.806395,
+  "route": "computed",
+  "source": "their total size, uncompressed",
+  "section": "archive"
+ },
+ "archive_parquet_megabytes": {
+  "value": 41.165845,
+  "route": "computed",
+  "source": "how much of that is Parquet",
+  "section": "archive"
+ },
  "claims_total": {
-  "value": 473,
+  "value": 476,
   "route": "computed",
   "source": "numbers the manuscript's registry holds",
   "section": "provenance"
  },
  "claims_computed": {
-  "value": 444,
+  "value": 447,
   "route": "computed",
   "source": "recomputed from stored artefacts on every rebuild",
   "section": "provenance"

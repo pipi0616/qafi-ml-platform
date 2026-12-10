@@ -3,7 +3,7 @@
 Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun
 `paper/submissions.py`, or the three folders will stop agreeing with each other.
 
-- manuscript.md — 11,562 words in the file, 9,542 of running text, sections in
+- manuscript.md — 11,584 words in the file, 9,542 of running text, sections in
   this journal's order
 - cover_letter.md — dated 10 December 2026; name 6 reviewers before sending
 - figures/ — 7 files, PDF for submission and PNG for preview
@@ -38,4 +38,4 @@ statement, the funders, the Acknowledgements text, the author contributions, and
 suggested reviewers. The AI disclosure states what was actually done and needs the
 authors' confirmation before it is sent.
 
-The manuscript quotes 473 registered numbers.
+The manuscript quotes 476 registered numbers.
