@@ -1,4 +1,4 @@
-### Table S7 · KRAS against its own raw fitness, with no inferred energies in the comparison
+### S7 Table · KRAS against its own raw fitness, with no inferred energies in the comparison
 
 | Partner                  | Test                                         |   Variants |   Positions |   Matching energy |   The other energy |   ESM-2 log-odds |   p, matching energy vs ESM-2 | p        |
 |:-------------------------|:---------------------------------------------|-----------:|------------:|------------------:|-------------------:|-----------------:|------------------------------:|:---------|

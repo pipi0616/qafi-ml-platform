@@ -1,4 +1,4 @@
-10 December 2026
+11 December 2026
 
 Dear Editors,
 
@@ -27,15 +27,14 @@ experiments rather than architecture the binding constraint on this class of met
 
 We are submitting this as a Methods and Applications article: the contribution is an approach that any
 predictor with a residue representation could be fitted through, illustrated on specific proteins, with
-the software open and available from the repository named in the data availability statement. We would
-note that the running text is longer than the journal's guidance of about five thousand words, because
-the identifiability result and its controls are what make the two energies interpretable rather than
-decorative; we would rather cut at revision, with the editor's view of which parts to keep, than cut
-now and be asked to restore them.
+the software open and available from the repository named in the data availability statement. The
+running text is within the journal's guidance of about five thousand words; the Methods and the
+Limitations are summarised in the article and given in full in the supplementary note.
 
 We are explicit about scope. The contribution is an output that can be asked which mechanism is broken,
 not a more accurate score: on folding stability the model is behind specialised architectures, and on
-the functional axis a free zero-shot language-model score is level with ours. The limitations are
+the functional axis a free zero-shot language-model score is level with ours or ahead of it. The
+limitations are
 collected in one section, and the detailed analyses behind every result, including the comparisons that
 bound them, are in a supplementary note.
 

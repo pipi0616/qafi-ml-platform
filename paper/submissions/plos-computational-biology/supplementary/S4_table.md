@@ -1,4 +1,4 @@
-### Table S4 · Held-out proteins measured both ways
+### S4 Table · Held-out proteins measured both ways
 
 | Protein   | Test                                          |   Variants |   Positions |   Matching energy |   The other energy |   ESM-2 log-odds |   p, matching energy vs ESM-2 |   Resamples won | p        |
 |:----------|:----------------------------------------------|-----------:|------------:|------------------:|-------------------:|-----------------:|------------------------------:|----------------:|:---------|

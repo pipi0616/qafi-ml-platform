@@ -1,4 +1,4 @@
-10 December 2026
+11 December 2026
 
 Dear Editors,
 
@@ -33,7 +33,8 @@ result is public and pinned to a release.
 
 We are explicit about scope. The contribution is an output that can be asked which mechanism is broken,
 not a more accurate score: on folding stability the model is behind specialised architectures, and on
-the functional axis a free zero-shot language-model score is level with ours. The limitations are
+the functional axis a free zero-shot language-model score is level with ours or ahead of it. The
+limitations are
 collected in one section, and the detailed analyses behind every result, including the comparisons that
 bound them, are in a supplementary note.
 

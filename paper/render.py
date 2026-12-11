@@ -27,6 +27,21 @@ DOCUMENTS = {
 TEMPLATE, RENDERED = next(iter(DOCUMENTS.items()))
 PLACEHOLDER = re.compile(r"\{\{([a-z0-9_]+)(?::([^}]+))?\}\}")
 
+# A count below thirteen reads as a word in running prose -- "none of the three", "one candidate" --
+# where "0 of the three" and "1 candidate" read as a table that lost its borders. The number still
+# comes from the registry; only its spelling is chosen here. ``{{claim:w}}`` writes zero as "none",
+# for a count standing alone, and ``{{claim:wno}}`` writes it as "no", for a count before a noun.
+WORDS = (
+    "none", "one", "two", "three", "four", "five", "six",
+    "seven", "eight", "nine", "ten", "eleven", "twelve",
+)  # fmt: skip
+
+
+def in_words(value: int, zero: str) -> str:
+    if value == 0:
+        return zero
+    return WORDS[value] if 0 < value < len(WORDS) else f"{value:,}"
+
 
 def render(text: str, claims: dict) -> tuple[str, list[str]]:
     missing: list[str] = []
@@ -41,6 +56,10 @@ def render(text: str, claims: dict) -> tuple[str, list[str]]:
         # was asked for; only a value with a real fractional part keeps its decimals.
         if isinstance(value, float) and value.is_integer():
             value = int(value)
+        if spec in ("w", "wno"):
+            if not isinstance(value, int):
+                raise SystemExit(f"{key} is {value!r}; only a whole number can be written as a word")
+            return in_words(value, "no" if spec == "wno" else "none")
         if spec:
             return format(value, spec)
         # Not every claim is a number: the census records which protein its one answer is, and a name

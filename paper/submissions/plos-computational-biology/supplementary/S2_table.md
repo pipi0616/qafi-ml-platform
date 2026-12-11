@@ -1,4 +1,4 @@
-### Table S2 · Leave-one-protein-out comparison of readout configurations
+### S2 Table · Leave-one-protein-out comparison of readout configurations
 
 | What the readout may learn from                  |   Proteins |   Held-out proteins |   Folding gap |   Functional gap |   Separation |   The two energies' correlation |   Abundance by folding energy |   Function by functional energy |   Both axes right |
 |:-------------------------------------------------|-----------:|--------------------:|--------------:|-----------------:|-------------:|--------------------------------:|------------------------------:|--------------------------------:|------------------:|
@@ -10,4 +10,4 @@
 | shared variants (13) + ProteinGym activity       |         27 |                  13 |         0.074 |            0.029 |        0.103 |                           0.696 |                         0.477 |                           0.228 |                 7 |
 | shared variants (13) + abundance-only (312)      |        325 |                  13 |         0.047 |            0.015 |        0.062 |                           0.852 |                         0.51  |                           0.195 |                10 |
 
-Scored on training proteins only, so this exam is an assessment the locked test set plays no part in. It is not how the configuration was chosen, which was done with KRAS in view and is stated as such in the Results. Each number is a mean over the held-out proteins. The gap columns ask whether each energy tracks its own measurement better than the other energy does; the correlation column asks whether the two energies are distinct quantities at all, which is what separates the configurations and what the separation columns do not.
+Scored on training proteins only, so this exam is an assessment the locked test set plays no part in. It is not how the configuration was chosen, which was done with KRAS in view and is stated as such in S1 Text. Each number is a mean over the held-out proteins. The gap columns ask whether each energy tracks its own measurement better than the other energy does; the correlation column asks whether the two energies are distinct quantities at all, which is what separates the configurations and what the separation columns do not.

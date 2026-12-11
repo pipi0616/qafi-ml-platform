@@ -1,4 +1,4 @@
-### Table S8 · Drug pockets against a spatially matched null
+### S8 Table · Drug pockets against a spatially matched null
 
 | Pocket                | Kind        |   Residues |   Pocket percentile |   Median patch percentile |   Patches compared |   p, against patches |   p, residue-level test |
 |:----------------------|:------------|-----------:|--------------------:|--------------------------:|-------------------:|---------------------:|------------------------:|

@@ -27,6 +27,7 @@ statements that journal keeps outside the manuscript, and a cover letter.
 
 from __future__ import annotations
 
+import datetime
 import json
 import re
 import shutil
@@ -110,7 +111,9 @@ JOURNALS = {
             " greyscale, Arial/Times 8-12 pt, named Fig1.tif. The PDFs here are for the single-file"
             " initial submission, which the journal accepts; figure formatting is waived until"
             " provisional acceptance.",
-            "No length limit, which is why this is the folder the manuscript fits without cutting.",
+            "No length limit applies. The manuscript is the same condensed text every folder carries --"
+            " under five thousand words of running text, so that one file fits every journal in the"
+            " set -- with the Methods and the Limitations in full in S1 Text.",
             "AI use is disclosed in the Acknowledgments: the Ethical Publishing Practice policy"
             " (journals.plos.org/ploscompbiol/s/ethical-publishing-practice) does not forbid AI tools"
             " but requires any use that generates or revises content to be disclosed in the article"
@@ -120,7 +123,11 @@ JOURNALS = {
             " four suggested reviewers and suggested editors in the submission system, and a striking"
             " image if one is wanted.",
         ],
-        "unverified": [],
+        "unverified": [
+            "whether a summarised Methods, with the full protocol in the supplementary note, is"
+            " acceptable here: the article was condensed to fit every journal's length rule after the"
+            " guidelines were read, and they were not re-read for this point",
+        ],
     },
     "protein-science": {
         "name": "Protein Science",
@@ -192,7 +199,13 @@ JOURNALS = {
             " system, so it is a separate file here.",
             "CRediT contributions are mandatory and cannot be changed after acceptance.",
         ],
-        "unverified": [],
+        "unverified": [
+            "whether the journal's 'about 5,000 words of text' counts figure legends: the running"
+            " text is under it without them and over it with them (both counts are in the length line above)",
+            "whether a summarised Methods, with the full protocol in the supplementary note, is"
+            " acceptable here: the article was condensed to fit every journal's length rule after the"
+            " guidelines were read, and they were not re-read for this point",
+        ],
     },
     "nar-genomics-and-bioinformatics": {
         "name": "NAR Genomics and Bioinformatics",
@@ -263,7 +276,11 @@ JOURNALS = {
             "Fully open access: an article processing charge is payable on acceptance, with waivers"
             " and Read-and-Publish agreements listed on the journal's charges page.",
         ],
-        "unverified": [],
+        "unverified": [
+            "whether a summarised Methods, with the full protocol in the supplementary note, is"
+            " acceptable here: the article was condensed to fit every journal's length rule after the"
+            " guidelines were read, and they were not re-read for this point",
+        ],
     },
 }
 
@@ -320,7 +337,8 @@ experiments rather than architecture the binding constraint on this class of met
 {fit}
 We are explicit about scope. The contribution is an output that can be asked which mechanism is broken,
 not a more accurate score: on folding stability the model is behind specialised architectures, and on
-the functional axis a free zero-shot language-model score is level with ours. The limitations are
+the functional axis a free zero-shot language-model score is level with ours or ahead of it. The
+limitations are
 collected in one section, and the detailed analyses behind every result, including the comparisons that
 bound them, are in a supplementary note.
 
@@ -352,8 +370,8 @@ disclosure."""
 JOURNAL_FIT = {
     "plos-computational-biology": """
 We think the paper suits PLOS Computational Biology because its contribution is a modelling result with
-an experimental consequence rather than a leaderboard position, and because the census is a negative
-result about the available data that a journal without a length limit can publish in full. What we hope
+an experimental consequence rather than a leaderboard position, and because it reports a negative
+result about the available data beside the positive ones. What we hope
 will interest the field is the specification it produces: the experiment that would most improve
 mechanism prediction is a particular and cheap one, and it has been done for about sixteen human
 proteins.
@@ -361,11 +379,9 @@ proteins.
     "protein-science": """
 We are submitting this as a Methods and Applications article: the contribution is an approach that any
 predictor with a residue representation could be fitted through, illustrated on specific proteins, with
-the software open and available from the repository named in the data availability statement. We would
-note that the running text is longer than the journal's guidance of about five thousand words, because
-the identifiability result and its controls are what make the two energies interpretable rather than
-decorative; we would rather cut at revision, with the editor's view of which parts to keep, than cut
-now and be asked to restore them.
+the software open and available from the repository named in the data availability statement. The
+running text is within the journal's guidance of about five thousand words; the Methods and the
+Limitations are summarised in the article and given in full in the supplementary note.
 """,
     "nar-genomics-and-bioinformatics": """
 We are submitting this as a Methods paper. The method is a computational development whose output is
@@ -426,15 +442,31 @@ FUNDING = """The authors received no specific funding for this work."""
 
 COMPETING = "The authors declare no competing interests."
 
-CONTRIBUTIONS = """CRediT roles, in the author order of the manuscript. Every author should confirm
-their own line before this is entered in the submission system.
+# CRediT roles, in the author order of the manuscript. The roles record what each author did, so they
+# do not move when the order does.
+ROLES = [
+    ("Peng Chen", "Conceptualization, Supervision, Project administration, Writing – review & editing"),
+    ("Lan Wang", "Investigation, Validation, Writing – review & editing"),
+    (
+        "Shaopei Ye",
+        "Conceptualization, Methodology, Software, Formal analysis, Investigation, Data curation,"
+        " Writing – original draft, Visualization",
+    ),
+]
 
-- Peng Chen — Conceptualization, Supervision, Project administration, Writing – review & editing
-- Lan Wang — Investigation, Validation, Writing – review & editing
-- Shaopei Ye — Conceptualization, Methodology, Software, Formal analysis, Investigation, Data curation,
-  Writing – original draft, Visualization
+# As a statement inside a manuscript, for the journal that wants it there.
+CONTRIBUTIONS = (
+    "; ".join(f"{name}: {roles}" for name, roles in ROLES) + ". Shaopei Ye is the corresponding author."
+)
 
-Shaopei Ye is the corresponding author."""
+# As a file for the journals that take it in the submission system, where a note to the authors can sit
+# beside the statement without being sent to anyone.
+CONTRIBUTIONS_FILE = (
+    "CRediT roles, in the author order of the manuscript. Every author should confirm their own line"
+    " before this is entered in the submission system.\n\n"
+    + "\n".join(f"- {name} — {roles}" for name, roles in ROLES)
+    + "\n\nShaopei Ye is the corresponding author."
+)
 
 # Protein Science requires this in the manuscript and NAR Genomics and Bioinformatics in the cover
 # letter and in the Methods or Acknowledgements. It has to be accurate: what the tools were used for,
@@ -460,13 +492,17 @@ def statements(body: dict[str, str]) -> dict[str, str]:
         + "\n\nPLOS asks for this in the submission system's Financial Disclosure field; it must not"
         " appear in the manuscript file.",
         "competing_interests.md": "# Competing interests\n\n" + COMPETING,
-        "author_contributions.md": "# Author contributions (CRediT)\n\n" + CONTRIBUTIONS,
+        "author_contributions.md": "# Author contributions (CRediT)\n\n" + CONTRIBUTIONS_FILE,
         "ai_disclosure.md": "# Use of AI tools\n\n" + AI_DISCLOSURE,
     }
 
 
 SUPPORTING_CAPTIONS = [
-    ("S1 Text", "Supplementary Note 1: the detailed version of every analysis in the Results."),
+    (
+        "S1 Text",
+        "The detailed version of every analysis in the Results, with the chaperone analysis, the"
+        " comparison with the other published decomposition, the Limitations and the Methods in full.",
+    ),
     ("S1 Table", "Every score set the census excluded, with the reason it was excluded."),
     ("S2 Table", "Leave-one-protein-out comparison of every readout configuration tried."),
     ("S3 Table", "KRAS: all seven measured free energies against both predicted energies."),
@@ -505,6 +541,8 @@ def plos_labels(text: str) -> str:
     text = text.replace("Supplementary Note 1", "S1 Text")
     text = re.sub(r"Tables? S(\d+) and S(\d+)", r"S\1 Table and S\2 Table", text)
     text = re.sub(r"Tables? S(\d+)", r"S\1 Table", text)
+    panel = lambda m: f"S{m.group(1)}{m.group(2)} Fig"  # noqa: E731
+    text = re.sub(r"(?:Supplementary )?Fig(?:ure)?\.? S(\d+)([a-z])\b", panel, text)
     text = re.sub(r"Supplementary Fig(?:ure)?\.? S(\d+)", r"S\1 Fig", text)
     text = re.sub(r"Fig(?:ure)?\.? S(\d+)", r"S\1 Fig", text)
     # In-text citations lose the full stop: PLOS writes "Fig 1", not "Fig. 1".
@@ -530,22 +568,24 @@ def supplementary_material(tables: int) -> str:
         " two supplementary figures (`FigureS1`, `FigureS2`). The note contains the detailed version of"
         " every analysis in the Results, including the identifiability analysis arm by arm, the"
         " per-protein comparisons behind each held-out test, and the folding-stability benchmark in"
-        " kcal/mol; the tables are the per-row data behind each of them.\n"
+        " kcal/mol. It also gives in full what this article condenses — the chaperone analysis, the"
+        " comparison with the other published decomposition, the Limitations and the Methods — and"
+        " carries Tables S11 to S13. The separate tables are the per-row data behind each analysis.\n"
     )
 
 
 def title_page(tables: int, figures: int) -> str:
     """What Protein Science's checklist wants on the title page and the front matter does not carry.
 
-    The title, the authors, their affiliations, the equal-contribution footnote and the corresponding
-    author are already in the manuscript's front matter above this section, so repeating them here
-    would give the copy-editor two versions to reconcile.
+    The title, the authors, their affiliations and the corresponding author are already in the
+    manuscript's front matter above this section, so repeating them here would give the copy-editor two
+    versions to reconcile. The page counts exist only once the file has been converted, so the line
+    that carries them is a marker ``paper/export.py`` replaces.
     """
     return (
         "## Title page\n\n"
-        f"Running title: {SHORT_TITLE} ({len(SHORT_TITLE)} characters, the journal allows 50)\n\n"
-        "*(to fill in once the manuscript is converted to Word: total manuscript pages and"
-        " supplementary pages.)*\n\n"
+        f"Running title: {SHORT_TITLE}\n\n"
+        f"{PAGE_COUNTS}\n\n"
         f"Display items: {figures} figures, no table in the main text.\n\n"
         f"Supplementary material: Supplementary Note 1 (`supplementary_note_1.md`), {tables}"
         " supplementary tables (`s1_excluded_score_sets.md` to `s10_additivity_sweep.md`) and 2"
@@ -614,6 +654,17 @@ def assemble(spec: dict, front: str, body: dict[str, str], tables: int) -> str:
     return text
 
 
+# The strictest length rule among the journals this manuscript may go to: Protein Science asks that an
+# article not exceed about 5,000 words of text, and Communications Biology gives the same figure for the
+# main text without the Methods. Counting the Methods in, as here, satisfies both readings, and the
+# journals with no limit are satisfied by anything. The detail this displaces is in the supplementary
+# note, which carries the Methods and the Limitations in full.
+TEXT_ENVELOPE = 5000
+
+# Protein Science's title page carries the page counts, which do not exist until the file is converted.
+PAGE_COUNTS = "*(page counts: filled in by paper/export.py when the manuscript is converted.)*"
+
+
 def words(text: str) -> int:
     return len(text.split())
 
@@ -625,9 +676,14 @@ def body_words(body: dict[str, str]) -> int:
     )
 
 
-def check(spec: dict, abstract: str) -> list[str]:
+def check(spec: dict, abstract: str, running: int) -> list[str]:
     """Each journal's stated limits, enforced here rather than left to a later read."""
     failures = []
+    if running > TEXT_ENVELOPE:
+        failures.append(
+            f"the running text is {running:,} words; the manuscript is held to {TEXT_ENVELOPE:,} so that"
+            " the one file fits every journal it may be sent to"
+        )
     cap = spec["abstract_cap"]
     if words(abstract) > cap:
         failures.append(f"the abstract is {words(abstract)} words; {spec['name']} caps it at {cap}")
@@ -656,7 +712,8 @@ def main() -> None:
     title = text.split("\n", 1)[0].lstrip("# ").strip()
     front, body = sections(text)
     registry = json.loads(Path("paper/results.json").read_text())
-    today = "10 December 2026"
+    quoted = len(set(re.findall(r"\{\{([a-z0-9_]+)", Path("paper/manuscript.md").read_text())))
+    today = datetime.date.today().strftime("%-d %B %Y")
     email = "shaopeiye55@gmail.com"
     running = body_words(body)
     outside = statements(body)
@@ -672,7 +729,7 @@ def main() -> None:
             if spec["abstract"] is not None
             else body["Abstract"].replace("## Abstract", "")
         )
-        failures = check(spec, abstract)
+        failures = check(spec, abstract, running)
         if failures:
             raise SystemExit(
                 f"{spec['name']} would be sent a file that breaks a stated requirement:\n- "
@@ -713,7 +770,11 @@ def main() -> None:
         for table in tables:
             number = int(re.match(r"s(\d+)", table.name).group(1))
             name = f"S{number}_table.md" if spec.get("plos_labels") else table.name
-            shutil.copy(table, folder / "supplementary" / name)
+            if spec.get("plos_labels"):
+                # a table's title and its note name other supporting items, which PLOS labels its own way
+                (folder / "supplementary" / name).write_text(plos_labels(table.read_text()))
+            else:
+                shutil.copy(table, folder / "supplementary" / name)
         if NOTE.exists():
             note = NOTE.read_text()
             if spec.get("plos_labels"):
@@ -748,15 +809,13 @@ def main() -> None:
             "Applied:",
         ]
         readme += [f"- {note}" for note in spec["notes"]]
-        if spec.get("text_budget") and running > spec["text_budget"]:
+        if spec.get("text_budget"):
             readme += [
                 "",
-                f"**Over this journal's length guidance.** It asks that a published article not exceed"
-                f" about {spec['text_budget']:,} words of text; the running text here is"
-                f" {running:,}. The wording is 'about' and 'should', and the five figures are inside"
-                " the ten display items allowed, so this is a revision-stage negotiation rather than a"
-                " bar to submission -- but it is the one thing about this folder that does not fit, and"
-                " the two other journals in this set state no length limit at all.",
+                f"Length: the journal asks that an article not exceed about {spec['text_budget']:,} words"
+                f" of text. The running text here is {running:,} words, counting the Introduction, the"
+                f" Results, the Discussion and the Methods; the figure legends are a further"
+                f" {words(body.get('Figures', '')):,} and are not in that count.",
             ]
         if spec.get("tables") == "roman":
             readme += [
@@ -773,20 +832,17 @@ def main() -> None:
             readme += [f"- {item}" for item in spec["unverified"]]
         readme += [
             "",
-            "Still to supply: the repository URL and the archived release DOI in the data availability",
-            "statement, the funders, the Acknowledgements text, the author contributions, and the",
-            "suggested reviewers. The AI disclosure states what was actually done and needs the",
-            "authors' confirmation before it is sent.",
+            "Still to supply: the archived release DOI in the data availability statement, and the",
+            "suggested reviewers. The author contributions and the AI disclosure state what was actually",
+            "done, and each author has to confirm them before they are sent.",
             "",
-            f"The manuscript quotes {len(registry)} registered numbers.",
+            f"The registry holds {len(registry)} numbers; the article quotes {quoted} of them and the",
+            "supplementary note and the abstracts the others.",
             "",
         ]
         (folder / "README.md").write_text("\n".join(readme))
         flag = "" if not spec["unverified"] else f"  ({len(spec['unverified'])} unverified)"
-        over = ""
-        if spec.get("text_budget") and running > spec["text_budget"]:
-            over = f"  [over its {spec['text_budget']:,}-word guidance]"
-        print(f"{spec['name']:34s} {count:6,} words  ->  {folder}{flag}{over}")
+        print(f"{spec['name']:34s} {count:6,} words  ->  {folder}{flag}")
 
 
 if __name__ == "__main__":

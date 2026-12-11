@@ -1,4 +1,4 @@
-### Table S5 · Both decompositions on every protein they share
+### S5 Table · Both decompositions on every protein they share
 
 | Protein   | What it reads   | Measurement                                                 |   Variants |   Our folding |   Our functional |   Their folding |   Their second term |   Their combined prediction |   ESM-2 |
 |:----------|:----------------|:------------------------------------------------------------|-----------:|--------------:|-----------------:|----------------:|--------------------:|----------------------------:|--------:|

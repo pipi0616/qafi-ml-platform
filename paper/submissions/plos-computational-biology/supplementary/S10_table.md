@@ -1,4 +1,4 @@
-### Table S10 · The additivity panel against the wild-type stability it assumes
+### S10 Table · The additivity panel against the wild-type stability it assumes
 
 |   assumed wild-type folding energy |   abundance, energies summed |   binding, energies summed |   abundance, fitness + monotone link |   binding, fitness + monotone link |
 |-----------------------------------:|-----------------------------:|---------------------------:|-------------------------------------:|-----------------------------------:|

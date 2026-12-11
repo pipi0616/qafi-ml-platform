@@ -1,4 +1,4 @@
-### Table S9 · Recovering two energies that are known, on proteins the fit never saw
+### S9 Table · Recovering two energies that are known, on proteins the fit never saw
 
 | Regime        |   Proteins measured both ways |   Training loss |   Folding energy recovered |   Functional energy recovered |   Correlation between the two |   Correlation in the truth |   Training proteins |
 |:--------------|------------------------------:|----------------:|---------------------------:|------------------------------:|------------------------------:|---------------------------:|--------------------:|

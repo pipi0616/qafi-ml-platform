@@ -1,4 +1,4 @@
-### Table S1 · Score sets the survey excluded, with the reason
+### S1 Table · Score sets the survey excluded, with the reason
 
 | urn                     | uniprot_id   | title                              | reason                                                                   |
 |:------------------------|:-------------|:-----------------------------------|:-------------------------------------------------------------------------|

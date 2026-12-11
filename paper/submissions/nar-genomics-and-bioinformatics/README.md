@@ -3,9 +3,9 @@
 Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun
 `paper/submissions.py`, or the three folders will stop agreeing with each other.
 
-- manuscript.md — 11,588 words in the file, 9,542 of running text, sections in
+- manuscript.md — 7,003 words in the file, 4,987 of running text, sections in
   this journal's order
-- cover_letter.md — dated 10 December 2026; name 6 reviewers before sending
+- cover_letter.md — dated 11 December 2026; name 6 reviewers before sending
 - figures/ — 7 files, PDF for submission and PNG for preview
 - supplementary/ — the supplementary note and 10 tables
 - every statement is inside manuscript.md, which is what this journal asks for
@@ -33,9 +33,12 @@ Applied:
 - an ORCID iD for Lan Wang, if the submitting author is not Shaopei Ye or Peng Chen
 - the guidelines say the relative contributions of all authors must appear under Acknowledgements as well as in the mandatory Author contributions statement; the Acknowledgements here point to that section rather than repeating it, which is worth confirming with the editorial office
 
-Still to supply: the repository URL and the archived release DOI in the data availability
-statement, the funders, the Acknowledgements text, the author contributions, and the
-suggested reviewers. The AI disclosure states what was actually done and needs the
-authors' confirmation before it is sent.
+**Not verified — check on the journal's own page before submitting:**
+- whether a summarised Methods, with the full protocol in the supplementary note, is acceptable here: the article was condensed to fit every journal's length rule after the guidelines were read, and they were not re-read for this point
 
-The manuscript quotes 476 registered numbers.
+Still to supply: the archived release DOI in the data availability statement, and the
+suggested reviewers. The author contributions and the AI disclosure state what was actually
+done, and each author has to confirm them before they are sent.
+
+The registry holds 476 numbers; the article quotes 160 of them and the
+supplementary note and the abstracts the others.

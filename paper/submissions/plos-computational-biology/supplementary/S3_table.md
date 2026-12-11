@@ -1,4 +1,4 @@
-### Table S3 · KRAS, seven measured free energies
+### S3 Table · KRAS, seven measured free energies
 
 | Measurement       |   Substitutions |   Positions |   Folding energy |   Functional energy |   ESM-2 log-odds |   Resamples won | p        |
 |:------------------|----------------:|------------:|-----------------:|--------------------:|-----------------:|----------------:|:---------|

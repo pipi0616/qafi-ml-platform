@@ -3,9 +3,9 @@
 Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun
 `paper/submissions.py`, or the three folders will stop agreeing with each other.
 
-- manuscript.md — 11,480 words in the file, 9,542 of running text, sections in
+- manuscript.md — 6,946 words in the file, 4,987 of running text, sections in
   this journal's order
-- cover_letter.md — dated 10 December 2026; name 6 reviewers before sending
+- cover_letter.md — dated 11 December 2026; name 6 reviewers before sending
 - figures/ — 7 files, PDF for submission and PNG for preview
 - supplementary/ — the supplementary note and 10 tables
 - data_availability.md, author_contributions.md — the statements this journal takes
@@ -31,7 +31,7 @@ Applied:
 - Data sharing is mandated and a data availability statement is selected in the submission system, so it is a separate file here.
 - CRediT contributions are mandatory and cannot be changed after acceptance.
 
-**Over this journal's length guidance.** It asks that a published article not exceed about 5,000 words of text; the running text here is 9,542. The wording is 'about' and 'should', and the five figures are inside the ten display items allowed, so this is a revision-stage negotiation rather than a bar to submission -- but it is the one thing about this folder that does not fit, and the two other journals in this set state no length limit at all.
+Length: the journal asks that an article not exceed about 5,000 words of text. The running text here is 4,987 words, counting the Introduction, the Results, the Discussion and the Methods; the figure legends are a further 561 and are not in that count.
 
 This journal numbers main-text tables with Roman numerals. The manuscript has no main-text table -- the comparison that was one is now a supplementary table -- so there is nothing to renumber; the supplementary tables keep S1 to S13.
 
@@ -39,9 +39,13 @@ This journal numbers main-text tables with Roman numerals. The manuscript has no
 - a telephone number and a fax number for the corresponding author, which the title page and the checklist both ask for and the manuscript does not carry
 - manufacturer names and addresses for any brand-name product named in the text
 
-Still to supply: the repository URL and the archived release DOI in the data availability
-statement, the funders, the Acknowledgements text, the author contributions, and the
-suggested reviewers. The AI disclosure states what was actually done and needs the
-authors' confirmation before it is sent.
+**Not verified — check on the journal's own page before submitting:**
+- whether the journal's 'about 5,000 words of text' counts figure legends: the running text is under it without them and over it with them (both counts are in the length line above)
+- whether a summarised Methods, with the full protocol in the supplementary note, is acceptable here: the article was condensed to fit every journal's length rule after the guidelines were read, and they were not re-read for this point
 
-The manuscript quotes 476 registered numbers.
+Still to supply: the archived release DOI in the data availability statement, and the
+suggested reviewers. The author contributions and the AI disclosure state what was actually
+done, and each author has to confirm them before they are sent.
+
+The registry holds 476 numbers; the article quotes 160 of them and the
+supplementary note and the abstracts the others.

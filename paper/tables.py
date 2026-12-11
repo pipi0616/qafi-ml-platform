@@ -85,7 +85,7 @@ def configurations() -> None:
         frame.drop(columns=["minutes"]).round(3),
         "Scored on training proteins only, so this exam is an assessment the locked test set plays no "
         "part in. It is not how the configuration was chosen, which was done with KRAS in view and is "
-        "stated as such in the Results. "
+        "stated as such in Supplementary Note 1. "
         "Each number is a mean over the held-out proteins. The gap columns ask whether each energy tracks "
         "its own measurement better than the other energy does; the correlation column asks whether the "
         "two energies are distinct quantities at all, which is what separates the configurations and what "
@@ -314,7 +314,8 @@ def soft_numbers() -> None:
         pd.DataFrame(rows),
         "Every other number in the paper is recomputed from a stored artefact whenever the registry is "
         "rebuilt, or quoted from a named published table. These are reproducible by re-running the "
-        "notebook named, which takes hours, and are the softest numbers in the paper.",
+        "notebook named, which takes hours, and are the softest numbers in the paper. The notebooks "
+        "print in Chinese, and each line is quoted exactly as recorded so that it can be found there.",
     )
 
 

@@ -125,3 +125,64 @@ def test_no_stray_braces_survive_rendering():
             for match in re.finditer(r"\{[^{}]*\}", bare):
                 offenders.append(f"{name}:{number}: {match.group(0)}")
     assert not offenders, "single-brace tokens left in the prose:\n" + "\n".join(offenders)
+
+
+def running_text() -> str:
+    """The rendered article from the Introduction up to the supplementary index: what a journal counts."""
+    text = (ROOT / "paper" / "manuscript_rendered.md").read_text()
+    return text[text.index("## Introduction") : text.index("## Supplementary material")]
+
+
+def test_the_running_text_fits_the_strictest_journal():
+    """One manuscript goes to every journal, so it is held to the tightest length rule among them.
+
+    The limit is enforced where the submission folders are built, which is too late to notice: a
+    sentence added to answer a reviewer would pass every other test and fail only when someone next
+    tried to build a folder. Counting here uses the builder's own function, so the two cannot disagree
+    about what a word is.
+    """
+    import submissions
+
+    _, body = submissions.sections((ROOT / "paper" / "manuscript_rendered.md").read_text())
+    assert submissions.body_words(body) <= submissions.TEXT_ENVELOPE, (
+        f"the running text is {submissions.body_words(body):,} words; "
+        f"the manuscript is held to {submissions.TEXT_ENVELOPE:,}"
+    )
+
+
+def test_every_supplementary_item_in_the_index_is_cited_in_the_article():
+    """A table or figure the article lists but never points to is one a reader has no reason to open.
+
+    Condensing the article moved whole analyses into the supplementary note, and it would have been easy
+    to leave an item listed in the index with nothing in the text leading to it. The index is the list
+    of what exists; the running text has to mention each entry at least once.
+    """
+    text = (ROOT / "paper" / "manuscript_rendered.md").read_text()
+    index = text[text.index("## Supplementary material") : text.index("## References")]
+    article = running_text()
+    tables = sorted({int(n) for n in re.findall(r"^\| Table S(\d+) \|", index, flags=re.M)})
+    figures = sorted({int(n) for n in re.findall(r"^\| Figure S(\d+) \|", index, flags=re.M)})
+    assert tables and figures, "the supplementary index lists nothing, so this test would pass vacuously"
+    missing = [f"Table S{n}" for n in tables if not re.search(rf"Table S{n}(?!\d)", article)]
+    missing += [f"Fig. S{n}" for n in figures if not re.search(rf"Supplementary Fig\. S{n}(?!\d)", article)]
+    assert not missing, "listed in the supplementary index but never cited in the article: " + ", ".join(
+        missing
+    )
+
+
+def test_small_counts_are_spelled_from_the_registry_not_typed():
+    """``{{claim:w}}`` chooses how a count is spelled; it must not be able to change the count.
+
+    Writing "none of the three" instead of "0 of the three" is a matter of style, and the risk in
+    adding it is that a word is a place a number could be typed by hand again. So the two spellings are
+    checked against the same registry value: zero is "none" standing alone and "no" before a noun,
+    anything from one to twelve is its word, and a larger count falls back to digits rather than failing.
+    """
+    import render
+
+    claims = {"zero": {"value": 0.0}, "three": {"value": 3.0}, "big": {"value": 2777.0}}
+    text, missing = render.render(
+        "{{zero:w}} {{zero:wno}} {{three:w}} {{three:wno}} {{big:w}} {{three}}", claims
+    )
+    assert not missing
+    assert text == "none no three three 2,777 3"

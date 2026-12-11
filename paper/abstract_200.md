@@ -7,7 +7,7 @@ the split pinned by the measurements rather than fitted freely. We identify what
 recoverable: proteins whose same variants are measured both ways. Trained on every protein the two
 energies collapse together; restricting the readout to those paired proteins separates them with the
 functional energy intact. On a held-out protein with seven free energies known in kcal/mol, each
-energy tracks its own measurement in every comparison. On {{held_out_paired_proteins}} further
+energy tracks its own measurement in every comparison. On {{held_out_paired_proteins:w}} further
 held-out proteins the folding axis holds in every case, and within one protein the two energies lean
 opposite ways, which no single score can do. A census of {{mavedb_score_sets:,}} public score sets
 finds {{paired_proteins_either_side}} such human proteins, making the experiments rather than the

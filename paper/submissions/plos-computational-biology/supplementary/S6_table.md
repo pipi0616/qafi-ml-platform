@@ -1,4 +1,4 @@
-### Table S6 · The numbers parsed from a notebook's output rather than re-derived by the tests
+### S6 Table · The numbers parsed from a notebook's output rather than re-derived by the tests
 
 | Number                             | What it is                                               | Notebook                 |     Value | Line of output it is read from                                               |
 |:-----------------------------------|:---------------------------------------------------------|:-------------------------|----------:|:-----------------------------------------------------------------------------|
@@ -15,4 +15,4 @@
 | stability_ours_comparable_median   | our comparably trained model, median Spearman per domain | 14a_stability_kcal.ipynb |     0.764 | 1  我们的（可比版，270 个结构域）     0.691    0.723            0.764  0.736 |
 | stability_ours_comparable_spearman | our comparably trained model, pooled Spearman            | 14a_stability_kcal.ipynb |     0.691 | 1  我们的（可比版，270 个结构域）     0.691    0.723            0.764  0.736 |
 
-Every other number in the paper is recomputed from a stored artefact whenever the registry is rebuilt, or quoted from a named published table. These are reproducible by re-running the notebook named, which takes hours, and are the softest numbers in the paper.
+Every other number in the paper is recomputed from a stored artefact whenever the registry is rebuilt, or quoted from a named published table. These are reproducible by re-running the notebook named, which takes hours, and are the softest numbers in the paper. The notebooks print in Chinese, and each line is quoted exactly as recorded so that it can be found there.

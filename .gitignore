@@ -58,3 +58,12 @@ pipelines/*/.nextflow*
 /scratchpad/*
 !/scratchpad/memory_watchdog.sh
 logs/
+
+# Word and PDF built from the submission folders by paper/export.py: build products, different byte
+# for byte on every build. The figures in each folder are sources and stay tracked.
+/paper/submissions/*/manuscript.docx
+/paper/submissions/*/manuscript.pdf
+/paper/submissions/*/manuscript_with_figures.pdf
+/paper/submissions/*/cover_letter.docx
+/paper/submissions/*/cover_letter.pdf
+/paper/submissions/*/supplementary/*.pdf

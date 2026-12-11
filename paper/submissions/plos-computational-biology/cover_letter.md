@@ -1,4 +1,4 @@
-10 December 2026
+11 December 2026
 
 Dear Editors,
 
@@ -26,15 +26,16 @@ showing that about sixteen human proteins carry both readouts on the same varian
 experiments rather than architecture the binding constraint on this class of method.
 
 We think the paper suits PLOS Computational Biology because its contribution is a modelling result with
-an experimental consequence rather than a leaderboard position, and because the census is a negative
-result about the available data that a journal without a length limit can publish in full. What we hope
+an experimental consequence rather than a leaderboard position, and because it reports a negative
+result about the available data beside the positive ones. What we hope
 will interest the field is the specification it produces: the experiment that would most improve
 mechanism prediction is a particular and cheap one, and it has been done for about sixteen human
 proteins.
 
 We are explicit about scope. The contribution is an output that can be asked which mechanism is broken,
 not a more accurate score: on folding stability the model is behind specialised architectures, and on
-the functional axis a free zero-shot language-model score is level with ours. The limitations are
+the functional axis a free zero-shot language-model score is level with ours or ahead of it. The
+limitations are
 collected in one section, and the detailed analyses behind every result, including the comparisons that
 bound them, are in a supplementary note.
 
