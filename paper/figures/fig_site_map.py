@@ -41,7 +41,6 @@ sys.path.insert(0, "src")
 sys.path.insert(0, "paper")
 
 import style  # noqa: E402
-
 from qafi_core import sites  # noqa: E402
 
 MAP = Path("data/sites")

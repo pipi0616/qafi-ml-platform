@@ -28,7 +28,6 @@ sys.path.insert(0, "src")
 sys.path.insert(0, "paper")
 
 import style  # noqa: E402
-
 from qafi_core import validation  # noqa: E402
 
 OUT = Path("data/mavedb_paired")

@@ -72,6 +72,10 @@ packages = ["src/qafi_platform", "src/qafi_core", "src/pipeline"]
 line-length = 110
 target-version = "py312"
 extend-exclude = ["notebooks"]
+# Where first-party modules live. The paper's scripts import each other by bare name, and without
+# "paper" here whether `results` sorts as ours depended on an ignored results/ folder being on disk,
+# so the same file passed on a laptop and failed in CI.
+src = [".", "src", "paper"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]   # errors, pyflakes, import order, bugbear, modern syntax

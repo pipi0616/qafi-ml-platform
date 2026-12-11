@@ -25,9 +25,8 @@ import pandas as pd
 sys.path.insert(0, "paper")
 sys.path.insert(0, "src")
 
-import style  # noqa: E402
-
 import results  # noqa: E402
+import style  # noqa: E402
 
 OUT = Path("data/mavedb_paired")
 MIN_SHARED = 500

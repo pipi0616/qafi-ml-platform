@@ -30,7 +30,6 @@ sys.path.insert(0, "src")
 sys.path.insert(0, "paper")
 
 import style  # noqa: E402
-
 from qafi_core import energy, stability  # noqa: E402
 
 DOUBLES = Path("data/stability/doubles_benchmark.parquet")

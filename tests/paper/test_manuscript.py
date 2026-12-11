@@ -81,8 +81,12 @@ def test_the_leakage_check_can_actually_fail():
     the only thing it could have found, so the zero was guaranteed rather than earned. Injecting a
     test protein must raise it.
     """
+    import pytest
+
     import results
 
+    if not (ROOT / "data" / "models" / "train_variants.parquet").exists():
+        pytest.skip("the paper's artefacts are in the archived release, not on this branch")
     assert results.leaked() == 0
     assert results.leaked({"O43186"}) == 1  # CRX, a locked test protein
 
