@@ -6,7 +6,8 @@ threshold or subset the figure depends on, and what the alternative readings are
 different result from the main text — the numbers are the same registered numbers, rendered from the
 same artefacts. The last four sections, N1.12 to N1.15, give in full what the main text condenses: the
 chaperone analysis, the comparison with the other published decomposition, the Limitations and the
-Methods.
+Methods. Sources are cited where each section first names them and are listed at the end of the note,
+numbered separately from the article's references.
 
 ---
 
@@ -16,7 +17,7 @@ Methods.
 
 The configuration this paper ships was chosen on KRAS, a locked test protein, so a configuration
 preferred there has been chosen with the exam in view. We cannot undo that, so the whole exam is
-reported for every arm rather than the winner's score alone. Of the seven measured KRAS energies, the
+reported for every arm rather than the winner's score alone. Of the seven measured KRAS energies [@weng2024], the
 matching energy wins significantly on {{identifiability_paired_significant}} under the published
 readout, {{identifiability_all_significant}} with every protein in it,
 {{identifiability_unpinned_significant}} with the two-step fit undone and
@@ -93,8 +94,8 @@ needs is not two assays attached to a protein but the same variants read both wa
 ### The accuracy trade
 
 Neither arm is accurate in absolute terms. On the identifiability comparison's own metric — the
-correlation with the mean of KRAS's six measured binding energies — a zero-shot ESM-2 log-odds score
-reaches {{identifiability_esm2_binding:.3f}} and AlphaMissense {{identifiability_am_binding:.3f}}, both
+correlation with the mean of KRAS's six measured binding energies — a zero-shot ESM-2 [@lin2023] log-odds score
+reaches {{identifiability_esm2_binding:.3f}} and AlphaMissense [@cheng2023] {{identifiability_am_binding:.3f}}, both
 ahead of every configuration here. The comparison inverts on the folding axis, where we reach
 {{identifiability_paired_fold:.3f}} against ESM-2's {{identifiability_esm2_fold:.3f}} and
 AlphaMissense's {{identifiability_am_fold:.3f}}. A single score is the better predictor of KRAS binding
@@ -113,7 +114,7 @@ Holding out one paired training protein at a time asks the same question without
 protein, and gives the collinearity result the Results reports: with the readout as published the two
 energies correlate {{cv_collinearity_published:.3f}} on a held-out training protein, and with every one
 of the {{cv_proteins_everything}} entries in the training table allowed into the readout — the
-{{corpus_human_proteins}} human proteins and the {{mega_scale_domains}} mega-scale domains, which every
+{{corpus_human_proteins}} human proteins and the {{mega_scale_domains}} mega-scale domains [@tsuboyama2023], which every
 arm keeps in any case — they correlate {{cv_collinearity_everything:.3f}}
 (p = {{cv_collinearity_everything_p:.4f}} paired over the {{cv_folds}} proteins). The collapse is not a
 KRAS accident. The same exam does not support the stronger statement. The separation the two configurations achieve on a held-out protein differs by only
@@ -139,7 +140,7 @@ functional gap {{cv_mean_gap_func:.3f}}; the folding axis holds across folds
 {{cv_folds}} proteins is as much a statement about power as about the axis. Adding the four qualifying
 training-side proteins makes the two energies measurably more collinear,
 {{cv_collinearity_published:.3f}} to {{cv_collinearity_qualifying:.3f}}
-(p = {{cv_collinearity_qualifying_p:.3f}}). Adding ProteinGym's activity-only proteins does not improve
+(p = {{cv_collinearity_qualifying_p:.3f}}). Adding the activity-only proteins of ProteinGym [@notin2023] does not improve
 the separation either, although it does lift the functional energy's accuracy on KRAS binding (from
 {{binding_accuracy_baseline:.3f}} to {{binding_accuracy_with_activity:.3f}}) while making the two
 energies slightly more collinear ({{energies_correlation_baseline:.2f}} to
@@ -200,7 +201,7 @@ help — and not a statement about what a different architecture could extract f
 ### How independent the seven are
 
 The Bonferroni correction over the seven KRAS gaps is arithmetic within one protein and should be read
-as such. The seven measurements are six partners of one library plus its folding energy; their measured
+as such. The seven measurements [@weng2024] are six partners of one library plus its folding energy; their measured
 values correlate with one another at a median {{kras_all_pairs_correlation:.2f}} over all twenty-one
 pairs and {{kras_partner_correlation:.2f}} among the six binding ones, so the number of independent
 experiments behind them is nearer two — one abundance-type readout and one binding-type — than seven.
@@ -208,13 +209,13 @@ The same standard this paper applies to the other decomposition's measurements a
 the protein as the unit KRAS is n = 1. What the seven buy is not seven validations but a check that the
 result does not depend on which partner is asked.
 
-The inferred energies also share a model family with the readout: they were fitted by MoCHI under a
+The inferred energies also share a model family with the readout: they were fitted by MoCHI [@faure2024] under a
 thermodynamic model of the same kind, which is why the raw-fitness test matters more than the count of
 seven does.
 
 ### Scoring against raw fitness, and what a free score does there
 
-The same MaveDB release deposits the library's *raw* fitness alongside the inferred energies — KRAS's
+The same MaveDB release [@rubin2025] deposits the library's *raw* fitness alongside the inferred energies — KRAS's
 abundancePCA and the six bindingPCA assays, in three sequence blocks each — and each test below runs on
 a median of {{kras_fitness_variants:,}} variants. The correlations are lower than in Fig. 2a, as they
 should be, because fitness carries the assay's noise, which MoCHI's fit removes.
@@ -236,13 +237,13 @@ energy is ahead of a free score in {{kras_fitness_beats_esm2}} of the {{kras_fit
 across the inferred energies the right energy wins {{kras_right_energy_wins}} of
 {{kras_fitness_partners}} partner comparisons.
 
-On accuracy the two axes differ, as they do throughout. Our folding energy beats a free ESM-2 score on
+On accuracy the two axes differ, as they do throughout. Our folding energy beats a free ESM-2 [@lin2023] score on
 the abundance assay ({{kras_fitness_folding_median:.3f}} against {{kras_fitness_esm2_folding:.3f}},
 p = {{kras_fitness_folding_esm2_p:.3f}}), and ESM-2 is ahead of our functional energy on
 {{kras_fitness_esm2_ahead}} of the {{kras_fitness_partners_binding}} binding assays. Table S7 has the
 full table.
 
-On the inferred energies the same pattern holds: AlphaMissense predicts KRAS's measured binding better
+On the inferred energies the same pattern holds: AlphaMissense [@cheng2023] predicts KRAS's measured binding better
 than our functional energy does ({{alphamissense_binding:.3f}} against
 {{kras_binding_func_energy:.3f}}), and ESM-2's log-odds correlate {{kras_esm2_folding:.3f}} with
 measured folding and {{kras_esm2_binding:.3f}} with measured binding. Accuracy on a single measurement
@@ -284,7 +285,7 @@ for the split, {{crx_relatives_in_training}} proteins in the training *table* ar
 homeodomain transcription factors — so the hole in the split is real.
 
 What saves the result is narrower and more absolute than a homology argument: the model is fitted on the
-{{paired_training_proteins_published}} paired proteins and the mega-scale domains only, and
+{{paired_training_proteins_published}} paired proteins and the mega-scale domains [@tsuboyama2023] only, and
 {{crx_relatives_in_readout}} of CRX's relatives is among them. Those seven proteins never enter the fit
 at all, so there is nothing about CRX to remove. We confirmed this by refitting with them excluded and
 obtained the same rows and, to within run-to-run noise, the same numbers
@@ -299,7 +300,7 @@ The homology rule decides which proteins are held out together; it does not say 
 protein is from what the model was fitted on, and the fit sees much less than the training table holds.
 So that was measured. Each of the {{leakage_heldout_proteins:w}} held-out proteins a prediction is scored
 against a measurement on — KRAS, CYP2C9, G6PD, CRX, α-galactosidase A, the four further proteins of
-the head-to-head and the viral protease — was searched with MMseqs2 at its most sensitive setting against
+the head-to-head and the viral protease — was searched with MMseqs2 [@steinegger2017] at its most sensitive setting against
 all {{leakage_fitted_sequences}} sequences the published fit sees: the {{leakage_fitted_paired:w}} paired
 proteins and the {{leakage_fitted_domains}} mega-scale domains left after decontamination. Of these,
 {{leakage_confident_hits:w}} has an alignment at E < 1e-3. The most significant alignment found
@@ -308,7 +309,7 @@ what chance gives, so no pair comes near the 20% identity some journals take as 
 
 Two limits belong with that. A sequence search does not see a shared fold that has lost its sequence
 similarity, and structural superfamilies were not compared. And the stability benchmark of Table S11 is
-a different model on a different split: it keeps the split published with ThermoMPNN, which clusters
+a different model on a different split: it keeps the split published with ThermoMPNN [@dieckhaus2024], which clusters
 domains at 25% identity, because its purpose is to sit beside the published numbers.
 
 ---
@@ -337,7 +338,7 @@ the half of our decomposition that earns that description is the folding half. T
 case rests on being the term a thermodynamic readout *defines*, with the units and the additivity that
 follow and with an axis a conservation score does not have, not on being more accurate than one.
 
-The single scores need the same care in the other direction. ESM-2's near-zero preference on KRAS is a
+The single scores need the same care in the other direction. The near-zero preference of ESM-2 [@lin2023] on KRAS is a
 coincidence of that protein and not a property of single scores: across the four held-out proteins where a preference can be measured its one
 preference runs from {{esm2_preference_low:+.3f}} to {{esm2_preference_high:+.3f}}. What holds for every
 single score on every protein is only this — the one number it gives is the one answer it has.
@@ -348,9 +349,9 @@ single score on every protein is only this — the one number it gives is the on
 
 ### Where the library's fitness comes from
 
-The fitness values of the PDZ3 library used here are not the tables deposited with it. They are computed
+The fitness values of the PDZ3 library [@faure2022] used here are not the tables deposited with it. They are computed
 from the library's deposited sequencing reads (GEO GSE184042) by the repository's own pipeline, which
-runs DiMSum on them with the settings and the double-mutant filter of the published analysis. The two
+runs DiMSum [@faure2020] on them with the settings and the double-mutant filter of the published analysis. The two
 agree on the variants both hold: over {{pdz3_reads_shared_abundance:,}} abundance variants the two
 fitness values correlate at {{pdz3_reads_pearson_abundance:.6f}} (Pearson), and over
 {{pdz3_reads_shared_binding:,}} binding variants at {{pdz3_reads_pearson_binding:.6f}}. The recomputed
@@ -389,7 +390,7 @@ where the alternative has to be learned from double mutants of the protein in qu
 
 ### The published benchmark's rows
 
-Our pooled figure on the published double-mutant benchmark is comparable with the published ones because
+Our pooled figure on the published double-mutant benchmark [@li2026] is comparable with the published ones because
 it is scored on the rows they are scored on, and those rows are not all double mutants:
 {{doubles_synonymous:,}} of them ({{doubles_synonymous_share:.1%}}) carry a synonymous second
 substitution, which the benchmark counts and which is easier to predict. On the rows that really are
@@ -402,11 +403,11 @@ doubles whose components were both measured, while every predictor is scored on 
 the ceiling is larger than the column suggests.
 
 The published entries, for reference, are SPURS at
-{{doubles_published_spurs_doubles_directly:.2f}} predicting doubles directly, MutateEverything at {{doubles_published_mutateeverything:.2f}}, SPURS
-summed at {{doubles_published_spurs_additive:.2f}}, ThermoMPNN summed at
-{{doubles_published_thermompnn_additive:.2f}}, ProteinMPNN summed at
-{{doubles_published_proteinmpnn_additive:.2f}}, ESM-2 summed at
-{{doubles_published_esm2_additive:.2f}}, DDGun3D at {{doubles_published_ddgun_3d:.2f}} and DDGun
+{{doubles_published_spurs_doubles_directly:.2f}} predicting doubles directly, MutateEverything [@ouyang2023] at {{doubles_published_mutateeverything:.2f}}, SPURS
+summed at {{doubles_published_spurs_additive:.2f}}, ThermoMPNN [@dieckhaus2024] summed at
+{{doubles_published_thermompnn_additive:.2f}}, ProteinMPNN [@dauparas2022] summed at
+{{doubles_published_proteinmpnn_additive:.2f}}, ESM-2 [@lin2023] summed at
+{{doubles_published_esm2_additive:.2f}}, DDGun3D [@montanucci2019] at {{doubles_published_ddgun_3d:.2f}} and DDGun
 sequence-only at {{doubles_published_ddgun_seq:.2f}}. Our margin over the entries we beat is
 {{doubles_margin_abundance:.3f}} on abundance and {{doubles_margin_binding:.3f}} on binding.
 
@@ -414,7 +415,7 @@ sequence-only at {{doubles_published_ddgun_seq:.2f}}. Our margin over the entrie
 
 ## N1.6 The annotation enrichment: thresholds, controls and curation
 
-The annotation the classes are judged against is Swiss-Prot's: the {{uniprot_annotated_active}} active
+The annotation the classes are judged against is that of Swiss-Prot [@uniprot2025]: the {{uniprot_annotated_active}} active
 sites, {{uniprot_annotated_binding}} non-metal binding sites and {{uniprot_annotated_site}} other
 annotated residues that fall inside the {{site_map_proteins}} proteins on which the position classes
 were first drawn and the quartile chosen — the *site map* of this note — none of which the model sees.
@@ -455,7 +456,7 @@ than about the decomposition.
 
 ### The untrained baseline, class by class and axis by axis
 
-Classes built the same way from burial and a language model's log-odds, on the same
+Classes built the same way from burial and a language model's log-odds [@tsishyn2025], on the same
 {{site_map_positions:,}} positions and judged against the same annotations, get the functional half of
 the four-class pattern and not the structural one: the baseline's functional class is enriched
 {{control_trivial_functional:.2f}}-fold against ours at {{control_ours_functional:.2f}}, and its
@@ -492,7 +493,7 @@ position has one mechanism.
 ### The co-crystal contacts, protein by protein
 
 The denser check is the set of ligand, peptide and nucleic-acid contact residues taken from co-crystal
-structures — {{biolip_contacts:,}} residues across {{biolip_proteins}} proteins, metals excluded because
+structures [@yang2013; @zhang2024] — {{biolip_contacts:,}} residues across {{biolip_proteins}} proteins, metals excluded because
 a structural zinc is not function. Pooled, they are enriched {{biolip_functional:.2f}}-fold among
 functionally costly positions and depleted among structural ({{biolip_structural:.2f}}) and tolerant
 ones ({{biolip_tolerant:.2f}}); protein by protein, the direction holds in {{biolip_agree}} of the
@@ -532,7 +533,7 @@ touch each other and share a burial regime. That null is also what shows the tes
 random patch sits at percentile {{pockets_spatial_patch_median:.2f}} in every one of the
 {{pockets_spatial_tested}} proteins: a compact set of residues is more functionally costly than a
 scattered one before any pocket is considered. Where a single score can be compared directly on this
-task, the functional energy places the pocket ahead of ESM-2's log-odds in {{pockets_beating_esm2}} of
+task, the functional energy places the pocket ahead of the log-odds of ESM-2 [@lin2023] in {{pockets_beating_esm2}} of
 {{pockets_compared_with_esm2}} pockets.
 
 A further {{pockets_exploratory}} pockets were examined after the fact, two of them significant;
@@ -574,7 +575,7 @@ that a reader can take a different view.
 
 The census's listing is built from the release's own target mappings and keeps only the current version
 of each set, so a score set that carries no UniProt mapping there is invisible to it. The PTEN activity
-assay this model trains on, the lipid-phosphatase screen, is one of those: it is not among the 748 sets
+assay this model trains on, the lipid-phosphatase screen, is one of those: it is not among the {{mavedb_human_current}} sets
 the census can see at all. PTEN does reach the candidate list, through its abundance assays and two
 further sets *titled* as activity, and is then correctly dropped at curation because those two turn out
 to be imaging of GFP-tagged protein, which is an abundance readout under an activity title. The net
@@ -583,7 +584,7 @@ threshold because that panel is counted from the model's own label tables rather
 
 KRAS is the mirror image and we count it no better. Its abundancePCA and six bindingPCA assays are in
 the release, share thousands of variants, and are what the held-out test is scored against — but they
-are deposited in three sequence blocks each, and only the energies MoCHI fitted to them were ever
+are deposited in three sequence blocks each, and only the energies MoCHI [@faure2024] fitted to them were ever
 ingested into the label tables the threshold step counts from. So KRAS clears the rule and does not
 appear in the figure either.
 
@@ -600,7 +601,7 @@ so the conclusion does not depend on how the extra rows are weighed.
 
 The count in the Results is of human proteins, because the labels are human; the readout is not.
 Repeating the census over the whole release required grouping targets by their own sequence, since
-MaveDB maps a UniProt accession only to human targets, and it required one correction the human part
+MaveDB [@rubin2025] maps a UniProt accession only to human targets, and it required one correction the human part
 never meets: {{census_proteolysis_share:.0%}} of current protein-coding sets are proteolysis assays,
 which digest a library and read how much survives. Those measure folding, but read as activity assays
 — their titles name no abundance word — so they pair with an abundance assay on the same domain and
@@ -620,8 +621,8 @@ where no database query reaches is why a census of titles and counts, including 
 ours, over-counts.
 
 The first, that both assays read the same molecule, did not survive that test. Abundance in this field
-is measured almost entirely by fusion — to a fluorescent protein in VAMP-seq, to a DHFR fragment in the
-domainome's complementation assay — while activity is measured on the protein itself, so the arms
+is measured almost entirely by fusion — to a fluorescent protein in VAMP-seq [@matreyek2018], to a DHFR fragment in the
+domainome's complementation assay [@beltran2025] — while activity is measured on the protein itself, so the arms
 differ in reporter for {{census_reporter_mismatch}} targets, {{census_reporter_mismatch_ours}} of our own
 {{census_reporter_mismatch_total}} among them. The rule would remove CYP2C9 and CRX, which pass their
 held-out tests, so a reporter mismatch is a standing property of paired deep mutational scanning rather
@@ -642,7 +643,7 @@ not.
 The folding arm needs no such correction, and on it the transfer is clean: over {{plpro_positions}}
 positions and {{plpro_mutations:,}} variants of a viral protease with no human relative, on a predicted
 structure, abundance follows the folding energy at {{plpro_fold_right:.2f}} against the functional
-energy's {{plpro_fold_wrong:.2f}} and ESM-2's {{plpro_fold_esm2:.2f}}.
+energy's {{plpro_fold_wrong:.2f}} and {{plpro_fold_esm2:.2f}} for ESM-2 [@lin2023].
 
 ### Assay curation and its effect on the fit
 
@@ -660,9 +661,9 @@ robustness check and not a validation of the assumption.
 
 The census makes the next step concrete rather than aspirational, and what it names is a kind of
 experiment rather than a species. Nothing in the readout requires a human protein, and the mega-scale
-rows that supply its kcal/mol anchor are not human; the corpus outside human is nevertheless unusable
+rows [@tsuboyama2023] that supply its kcal/mol anchor are not human; the corpus outside human is nevertheless unusable
 — overwhelmingly proteolysis, and, where a genuine pair exists, disqualified by its own deposit. So the missing experiments are not "more deep mutational scans" but
-activity assays on proteins whose abundance has already been mapped, as ddPCA does both at once. A
+activity assays on proteins whose abundance has already been mapped, as ddPCA [@faure2022] does both at once. A
 dozen of those on unrelated proteins would do more for this method than any amount of architecture.
 
 Two incidental findings may be useful to others working with the same data. First, orienting an assay
@@ -680,14 +681,14 @@ screens filed among loss-of-function ones. We list the ones we excluded and why 
 ### Table S11 · Folding stability on the published mega-scale split
 
 {{mega_test_mutations:,}} mutations of {{mega_test_domains}} held-out domains, scored with the split
-published alongside ThermoMPNN so that the rows sit beside the published ones without re-running them.
-"Decontaminated" additionally removes the mega-scale domains homologous to this work's own locked test
+published alongside ThermoMPNN [@dieckhaus2024] so that the rows sit beside the published ones without re-running them.
+"Decontaminated" additionally removes the mega-scale domains [@tsuboyama2023] homologous to this work's own locked test
 proteins; the two-energy model's kcal/mol rows come from that decontaminated set, so every result
 elsewhere in this paper inherits it. The two fitted rows of ours are fitted on the published training
 and validation domains and on nothing else, which is the material the published rows are fitted on too;
-the first row has no parameters to fit. The published figures are quoted rather than re-measured:
-ThermoMPNN's pooled Spearman and RMSE from its own table, its median per domain from SPURS' re-run of
-it, and SPURS' two figures from its supplement, which reports no RMSE.
+the first row, burial multiplied by the language model's log-odds [@tsishyn2025], has no parameters to fit. The published figures are quoted rather than re-measured:
+ThermoMPNN's pooled Spearman and RMSE from its own table, its median per domain from the re-run of
+it published with SPURS [@li2026], and SPURS' two figures from its supplement, which reports no RMSE.
 
 | Model | Spearman | Median per domain | RMSE (kcal/mol) |
 |---|---|---|---|
@@ -713,7 +714,7 @@ folding energies are spread {{calibration_fold_spread:.2f}} times wider than the
 slope repairs them and an offset cannot: twenty measured variants beat the best constant in
 {{calibration_fold_affine_share:.0%}} of {{calibration_draws}} draws. The functional energy is
 under-dispersed instead, at {{calibration_bind_spread:.2f}} times the spread of KRAS's six measured
-binding energies, so it sits near the best constant with no calibration at all and an offset alone moves
+binding energies [@weng2024], so it sits near the best constant with no calibration at all and an offset alone moves
 it past. Twenty measured variants, one at each of twenty positions with every other position held out,
 put the folding energy at {{calibration_cell_fold_affine_20:.2f}} kcal/mol against the best constant's
 {{calibration_cell_fold_constant_20:.2f}}, near the {{calibration_cell_fold_affine_ceiling:.2f}} a fit
@@ -723,7 +724,7 @@ energies across proteins.
 
 Two caveats travel with the recipe. Two variants are not enough, since two points fix a line exactly and
 the worst tenth of such calibrations lands at {{calibration_fold_tail:.1f}} kcal/mol. And the recipe is
-not a property of this decomposition: a free ESM-2 log-odds score calibrated from the same twenty
+not a property of this decomposition: a free ESM-2 [@lin2023] log-odds score calibrated from the same twenty
 reaches {{calibration_cell_fold_esm_20:.2f}} where ours reaches
 {{calibration_cell_fold_affine_20:.2f}}, and our ceiling is the lowest of the three predictors on
 {{calibration_ours_best}} of the seven measurements, by margins of a few hundredths.
@@ -776,7 +777,7 @@ built for, where a single score has one calibration and must choose which energy
 
 The enrichment in N1.6 is measured on the {{site_map_proteins}} proteins the site map covers, which are
 also the proteins the quartile threshold was chosen on. Both energies were therefore scored for every
-possible substitution of the human reference proteome — {{proteome_substitutions:,}} substitutions over
+possible substitution of the human reference proteome [@uniprot2025] — {{proteome_substitutions:,}} substitutions over
 {{proteome_positions:,}} positions — so that the same classes, the same Swiss-Prot annotations and the
 same curation rule could be applied to proteins that contributed nothing to any of them.
 {{proteome_excluded}} proteins are removed: the {{site_map_proteins}} of the site map, the held-out
@@ -798,7 +799,7 @@ Contributing nothing to the fit is not the same as being unrelated to it. Of the
 {{proteome_related}} have a detectable homologue among the fitted sequences by the search described in
 N1.3: {{proteome_related_via_paired}} through a paired protein, {{proteome_related_via_families}} of
 those through the two chemokine receptors or the LDL receptor, whose families are large, and
-{{proteome_related_via_domains}} through a mega-scale domain. Leaving them out as well leaves
+{{proteome_related_via_domains}} through a mega-scale domain [@tsuboyama2023]. Leaving them out as well leaves
 {{proteome_unrelated_proteins:,}} proteins and the pattern where it was. The functional class is
 enriched {{proteome_unrelated_functional:.2f}}-fold ({{proteome_unrelated_functional_low:.2f}} to
 {{proteome_unrelated_functional_high:.2f}}), the mixed class {{proteome_unrelated_mixed:.2f}}-fold, and
@@ -837,12 +838,12 @@ measured where neither the classes nor the threshold had anything to learn from.
 ## N1.12 The chaperone list in full
 
 Migalastat is an approved pharmacological chaperone for Fabry disease, and the variants of
-α-galactosidase A that respond to it were measured, one at a time, in a cell assay. The protein is
+α-galactosidase A that respond to it were measured, one at a time, in a cell assay [@benjamin2017]. The protein is
 absent from every split and unrelated to any training protein under the alignment rule used throughout.
 Ranking its {{gla_labelled_substitutions}} labelled substitutions ({{gla_rescued}} of them rescued) by
 the functional energy alone, with nothing fitted, separates responders from non-responders at an AUROC
 of {{gla_auroc_functional:.3f}}, against {{gla_auroc_esm2:.3f}} for a zero-shot language model,
-{{gla_auroc_baseline:.3f}} for the zero-parameter baseline and {{gla_auroc_folding:.3f}} for our own
+{{gla_auroc_baseline:.3f}} for the zero-parameter baseline (burial × language-model log-odds [@tsishyn2025]) and {{gla_auroc_folding:.3f}} for our own
 folding energy (Fig. 4). Resampling whole positions and scoring every predictor on the same draws, the
 functional energy beats the zero-parameter baseline (gap {{gla_gap_over_baseline:.3f}},
 p = {{gla_gap_baseline_p:.3f}}) and our own folding energy (gap {{gla_gap_over_folding:.3f}},
@@ -866,11 +867,11 @@ on one axis and intact on the other, which these are not.
 
 ## N1.13 The other published decomposition, in full
 
-Several methods separate stability from function: Cagiada et al. classify positions with a trained model
-over an evolutionary score and a Rosetta ΔΔG, FunC-ESMs with two fixed thresholds over two language
-models and no training at all, DETANGO by decomposing language-model representations directly, and
-Otwinowski's three-state model is the direct ancestor of the readout used here. One of them, Galpern et
-al., publishes precomputed per-variant values for a set of cancer genes, so it can be scored on our
+Several methods separate stability from function: Cagiada et al. [@cagiada2023] classify positions with a trained model
+over an evolutionary score and a Rosetta ΔΔG, FunC-ESMs [@cagiada2025] with two fixed thresholds over two language
+models and no training at all, DETANGO [@ding2026] by decomposing language-model representations directly, and
+Otwinowski's three-state model [@otwinowski2018] is the direct ancestor of the readout used here. One of them, Galpern et
+al. [@galpern2026], publishes precomputed per-variant values for a set of cancer genes, so it can be scored on our
 held-out proteins without reimplementation: five of its proteins are locked test proteins here with
 measurements attached, giving {{galpern_measurements}} measurements on {{galpern_proteins}} proteins.
 Their paper does not run this test, so this is a new comparison rather than a failure to reproduce them.
@@ -889,7 +890,7 @@ functional energy here is pinned by activity assays.
 Two comparisons temper that. Their second term is a residual and is not meant to be read on its own, so
 what belongs beside our functional energy is their *combined* prediction; against that the median is
 {{galpern_functional_ours:.3f}} to {{galpern_total_functional:.3f}} and we are closer on
-{{galpern_total_wins}} of {{galpern_functional_measurements}}, which is a draw. And a single ESM-2
+{{galpern_total_wins}} of {{galpern_functional_measurements}}, which is a draw. And a single ESM-2 [@lin2023]
 log-odds score, which costs nothing and is not a decomposition at all, reaches a median
 {{galpern_esm2_functional:.3f}} on those same measurements against our
 {{galpern_functional_ours:.3f}}, and is ahead of our functional energy on {{galpern_esm2_ahead}} of
@@ -942,11 +943,11 @@ and not a validation of the assumption.
 
 **Conformational switching is outside the model.** SHP099 binds SHP2's autoinhibited state and mutations
 in that tunnel *activate* the protein, so a readout trained on loss of function is being asked the wrong
-question there. A three-state readout of the kind Otwinowski fitted could represent it; this one cannot,
+question there. A three-state readout of the kind Otwinowski fitted [@otwinowski2018] could represent it; this one cannot,
 and allosteric sites are where the pre-listed hit rate is lowest.
 
 **The splits control label leakage and not representation leakage.** Every residue enters the model
-through ESM-2's representation, and ESM-2 was pretrained on UniRef, which contains the test proteins'
+through ESM-2's representation, and ESM-2 [@lin2023] was pretrained on UniRef, which contains the test proteins'
 sequences and in most cases their close homologues. No sequence-based predictor built on a pretrained
 protein language model escapes this, including the published decompositions compared against here, but
 it means the held-out numbers describe performance on a protein whose family the representation has
@@ -961,20 +962,20 @@ seen, which is the realistic case and not the hardest one.
 Training uses four sources, each pinned to a release in `config/sources.toml` and fetched from the
 publisher into object storage before use.
 
-**Deep mutational scans.** The MaveDB bulk release of 25 June 2026 (Zenodo 20840937, CC0), which holds
+**Deep mutational scans.** The MaveDB bulk release of 25 June 2026 [@rubin2025] (Zenodo 20840937, CC0), which holds
 {{mavedb_score_sets:,}} score sets. Of these, {{mavedb_human_current}} are human, current (not superseded) and
 protein-coding with a UniProt mapping.
 
-**Abundance scans of human domains.** The Domainome AbundancePCA experiment (Beltran et al. 2025), which
+**Abundance scans of human domains.** The Domainome AbundancePCA experiment [@beltran2025], which
 MaveDB distributes as {{domainome_sets}} current score sets covering {{domainome_proteins}} proteins,
 is used as ordinary training data split by protein rather than held aside as a benchmark.
 
-**Stability in kcal/mol.** The mega-scale folding stability dataset of Tsuboyama et al. (2023, Zenodo
-7992926), using the train/validation/test split published with ThermoMPNN so that results sit beside
+**Stability in kcal/mol.** The mega-scale folding stability dataset of Tsuboyama et al. [@tsuboyama2023] (Zenodo
+7992926), using the train/validation/test split published with ThermoMPNN [@dieckhaus2024] so that results sit beside
 theirs without re-running anything.
 
-**Reference sequences and structures.** UniProt human reference proteome 2026_03; AlphaFold DB human
-structures v4.
+**Reference sequences and structures.** UniProt human reference proteome 2026_03 [@uniprot2025]; AlphaFold DB human
+structures v4 [@varadi2022].
 
 ### Labels
 
@@ -1024,7 +1025,7 @@ cannot fail.
 
 What that grouping guarantees is narrower than "every relative on one side". Set cover does not follow
 chains: a protein related to a group's representative joins it, but two proteins can be relatives of
-each other without sharing a representative. Measured against an independent mmseqs clustering at the
+each other without sharing a representative. Measured against an independent MMseqs2 clustering [@steinegger2017] at the
 same identity threshold, {{clusters_spanning_split}} clusters contain proteins from both sides, covering
 {{test_proteins_with_a_training_relative}} of the {{test_proteins_total}} locked test proteins. We keep
 the grouping because single linkage chains multi-domain proteins into unusable groups of hundreds, but
@@ -1041,7 +1042,7 @@ would change the benchmark rather than clean the training set).
 
 The two models in this paper have separate training sets. The folding-stability model behind Table S11
 is fitted on the published mega-scale training and validation domains and on nothing else, which is the
-same material ThermoMPNN and SPURS are fitted on, so that row is comparable with theirs. The two-energy
+same material ThermoMPNN and SPURS [@li2026] are fitted on, so that row is comparable with theirs. The two-energy
 model draws on the human corpus described above but is fitted on a small part of it, for the reason the
 readout section gives. {{mega_test_related_to_training}} of the {{mega_test_domains}} mega-scale test
 domains do have a relative in that human corpus — small domains of large signalling proteins, mostly —
@@ -1050,7 +1051,7 @@ not reach any number reported here.
 
 ### Features
 
-Each residue is represented by ESM-2 650M's embedding (1,280 dimensions) at a pinned Hugging Face
+Each residue is represented by ESM-2 650M's embedding [@lin2023] (1,280 dimensions) at a pinned Hugging Face
 revision, read in half-overlapping windows of 1,022 residues with each residue taken from the window
 where it is most central. Nine further features enter the model: relative solvent accessibility,
 pLDDT, contact counts within 8 Å and 12 Å, half-sphere exposure up and down, and three quantities from
@@ -1089,7 +1090,7 @@ Activity rows do not move a variant's folding energy: the per-variant ΔΔG_fold
 them, so only assays that see folding alone decide it, and the functional energy is left to explain
 whatever activity shows beyond that. The detach is on that head only — each protein's learned wild-type
 folding stability still receives gradient from activity rows, because the folded fraction they read
-depends on it. This is MoCHI's two-step fit expressed as one network, with that one exception.
+depends on it. This is MoCHI's two-step fit [@faure2024] expressed as one network, with that one exception.
 
 ### Which rows the readout is fitted on
 
@@ -1176,7 +1177,7 @@ null holds each protein's class sizes and annotation count fixed, which makes th
 class hypergeometric, so it is drawn from that distribution rather than by shuffling eleven million
 labels; it is checked against the published permutation on the site map before being used here. The
 control replaces the two energies with relative solvent accessibility and the language model's
-log-odds, and is run through the identical pipeline.
+log-odds [@tsishyn2025], and is run through the identical pipeline.
 
 ### Reproducibility
 
@@ -1205,3 +1206,9 @@ Two sources of drift were found and removed during this work: a live UniProt RES
 whatever is annotated on the day it runs — re-running it five weeks after the original analysis gave the
 same position counts and a different enrichment — now replaced by the pinned Swiss-Prot release listed
 above; and figures drawn from numbers typed by hand, now computed from the artefacts they describe.
+
+---
+
+## References
+
+<!-- the reference list is written here by paper/references.py -->

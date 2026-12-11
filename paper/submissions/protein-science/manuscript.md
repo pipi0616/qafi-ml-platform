@@ -22,7 +22,7 @@ Running title: Two free energies instead of one score
 
 Corresponding author's telephone: *(telephone: added from paper/private.toml when the manuscript is exported.)*
 
-Manuscript pages: 26, followed by 5 figures. Supplementary pages: 43, of which 2 are figures.
+Manuscript pages: 26, followed by 5 figures. Supplementary pages: 45, of which 2 are figures.
 
 Display items: 5 figures, no table in the main text.
 

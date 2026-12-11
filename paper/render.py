@@ -12,9 +12,13 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
-import references
+# Isolated mode leaves the script's own folder off the path, and the reference module lives there.
+sys.path.insert(0, str(Path(__file__).parent))
+
+import references  # noqa: E402
 
 RESULTS = Path("paper/results.json")
 # The main text, the supplementary note and the shorter abstracts two of the three journals ask for
@@ -77,6 +81,8 @@ def main() -> None:
     claims = json.loads(RESULTS.read_text())
     used: set[str] = set()
     missing: list[str] = []
+    records = references.load()
+    everything: list[str] = []
     for template, rendered in DOCUMENTS.items():
         if not template.exists():
             continue
@@ -84,15 +90,17 @@ def main() -> None:
         if references.CITATION.search(text) or references.LIST_MARKER in text:
             # Numbered here in the order of this file's own sections. A journal that orders its
             # sections differently numbers them again, in its own order, when its folder is built.
+            # The article and the note each carry their own list, of what each one cites.
             cited = references.order(text)
-            records = references.load()
-            references.check(cited, records)
+            references.check(cited, records, complete=False)
+            everything += cited
             text = references.number(text, cited)
             text = text.replace(references.LIST_MARKER, references.listing(cited, records))
         rendered.write_text(text)
         missing += absent
         used |= {m.group(1) for m in PLACEHOLDER.finditer(template.read_text())}
         print(f"wrote {rendered}")
+    references.check(everything, records)
     print(f"{len(used)} distinct claims used, {len(claims)} known")
     unused = sorted(set(claims) - used)
     if unused:

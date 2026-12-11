@@ -12,6 +12,11 @@ a citation to nothing is worse than no citation. And a record the text never cit
 reference list is a list of what was cited, and an entry nobody points to is either a citation that was
 dropped or a source that was never used.
 
+The supplementary note is a document of its own, so it carries its own list, numbered from one in the
+order the note cites. Each document's list holds what that document cites; the second refusal is
+therefore applied to the article and the note together, since a source the note needs and the article
+does not is still a source that was used.
+
 Journals differ in how the list is set, not in what it holds, so the styles are here and the builder
 picks one: Vancouver, which PLOS uses and the others accept at submission, and Elsevier's numbered
 style, which the Journal of Molecular Biology asks for with every author named.
@@ -39,6 +44,7 @@ DOTTED = {
     "Mol Biol Evol": "Mol. Biol. Evol.",
     "Nat Genet": "Nat. Genet.",
     "Nat Biotechnol": "Nat. Biotechnol.",
+    "BMC Bioinformatics": "BMC Bioinform.",
 }
 
 
@@ -60,13 +66,19 @@ def order(text: str) -> list[str]:
     return seen
 
 
-def check(cited: list[str], records: dict[str, dict]) -> None:
+def check(cited: list[str], records: dict[str, dict], complete: bool = True) -> None:
+    """Refuse a citation with no record and, over everything that cites, a record with no citation.
+
+    One document is checked with ``complete=False``: the note does not cite everything the article
+    does, nor the article everything the note does. The keys of all of them together are checked with
+    ``complete=True``.
+    """
     unknown = [key for key in cited if key not in records]
     if unknown:
-        raise SystemExit(f"the manuscript cites sources with no record in {RECORDS.name}: {unknown}")
+        raise SystemExit(f"the text cites sources with no record in {RECORDS.name}: {unknown}")
     unused = sorted(set(records) - set(cited))
-    if unused:
-        raise SystemExit(f"{RECORDS.name} holds records the manuscript never cites: {unused}")
+    if complete and unused:
+        raise SystemExit(f"{RECORDS.name} holds records neither the article nor the note cites: {unused}")
 
 
 def number(text: str, cited: list[str]) -> str:

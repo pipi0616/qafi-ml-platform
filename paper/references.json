@@ -1161,5 +1161,137 @@
   "journal_abbrev": "Genome Biol",
   "volume": "21",
   "pages": "207"
+ },
+ "dauparas2022": {
+  "authors": [
+   {
+    "family": "Dauparas",
+    "given": "J."
+   },
+   {
+    "family": "Anishchenko",
+    "given": "I."
+   },
+   {
+    "family": "Bennett",
+    "given": "N."
+   },
+   {
+    "family": "Bai",
+    "given": "H."
+   },
+   {
+    "family": "Ragotte",
+    "given": "R. J."
+   },
+   {
+    "family": "Milles",
+    "given": "L. F."
+   },
+   {
+    "family": "Wicky",
+    "given": "B. I. M."
+   },
+   {
+    "family": "Courbet",
+    "given": "A."
+   },
+   {
+    "family": "de Haas",
+    "given": "R. J."
+   },
+   {
+    "family": "Bethel",
+    "given": "N."
+   },
+   {
+    "family": "Leung",
+    "given": "P. J. Y."
+   },
+   {
+    "family": "Huddy",
+    "given": "T. F."
+   },
+   {
+    "family": "Pellock",
+    "given": "S."
+   },
+   {
+    "family": "Tischer",
+    "given": "D."
+   },
+   {
+    "family": "Chan",
+    "given": "F."
+   },
+   {
+    "family": "Koepnick",
+    "given": "B."
+   },
+   {
+    "family": "Nguyen",
+    "given": "H."
+   },
+   {
+    "family": "Kang",
+    "given": "A."
+   },
+   {
+    "family": "Sankaran",
+    "given": "B."
+   },
+   {
+    "family": "Bera",
+    "given": "A. K."
+   },
+   {
+    "family": "King",
+    "given": "N. P."
+   },
+   {
+    "family": "Baker",
+    "given": "D."
+   }
+  ],
+  "year": 2022,
+  "title": "Robust deep learning–based protein sequence design using ProteinMPNN",
+  "kind": "article",
+  "doi": "10.1126/science.add2187",
+  "journal": "Science",
+  "journal_abbrev": "Science",
+  "volume": "378",
+  "pages": "49–56"
+ },
+ "montanucci2019": {
+  "authors": [
+   {
+    "family": "Montanucci",
+    "given": "Ludovica"
+   },
+   {
+    "family": "Capriotti",
+    "given": "Emidio"
+   },
+   {
+    "family": "Frank",
+    "given": "Yotam"
+   },
+   {
+    "family": "Ben-Tal",
+    "given": "Nir"
+   },
+   {
+    "family": "Fariselli",
+    "given": "Piero"
+   }
+  ],
+  "year": 2019,
+  "title": "DDGun: an untrained method for the prediction of protein stability changes upon single and multiple point variations",
+  "kind": "article",
+  "doi": "10.1186/s12859-019-2923-1",
+  "journal": "BMC Bioinformatics",
+  "journal_abbrev": "BMC Bioinformatics",
+  "volume": "20(Suppl 14)",
+  "pages": "335"
  }
 }

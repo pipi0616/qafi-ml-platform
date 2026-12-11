@@ -198,11 +198,15 @@ def test_every_citation_has_a_checked_record_and_every_record_is_cited():
     """
     import references
 
-    template = (ROOT / "paper" / "manuscript.md").read_text()
-    cited = references.order(template)
     records = references.load()
-    assert cited, "the manuscript cites nothing, so this test would pass vacuously"
-    assert not [key for key in cited if key not in records], "cited with no record"
+    cited = []
+    for name in ("manuscript.md", "supplementary_note.md"):
+        here = references.order((ROOT / "paper" / name).read_text())
+        assert here, f"{name} cites nothing, so this test would pass vacuously"
+        assert not [key for key in here if key not in records], f"{name} cites a source with no record"
+        cited += here
+    # The note has a list of its own, so a record may be cited by either; one cited by neither is a
+    # source that was dropped from the text or never used.
     assert not sorted(set(records) - set(cited)), "recorded and never cited"
     for key, entry in records.items():
         where = entry.get("server") if entry["kind"] == "preprint" else entry.get("pages")
@@ -224,6 +228,7 @@ def test_no_note_to_the_authors_reaches_a_manuscript():
     files = [ROOT / "paper" / "manuscript_rendered.md", ROOT / "paper" / "supplementary_note_rendered.md"]
     files += sorted((ROOT / "paper" / "submissions").glob("*/manuscript.md"))
     files += sorted((ROOT / "paper" / "submissions").glob("*/cover_letter.md"))
+    files += sorted((ROOT / "paper" / "submissions").glob("*/supplementary/*.md"))
     offenders = []
     for path in files:
         for number, line in enumerate(path.read_text().splitlines(), 1):
@@ -232,3 +237,28 @@ def test_no_note_to_the_authors_reaches_a_manuscript():
             )
             offenders += [f"{path.relative_to(ROOT)}:{number}: {hit!r}" for hit in hits]
     assert not offenders, "a note to the authors is in a file that is sent:\n" + "\n".join(offenders)
+
+
+def test_the_note_lists_what_the_note_cites():
+    """The note is read on its own, so a source it names must be in a list at its own end.
+
+    It went out once naming two dozen published methods and data sets with no citation and no list:
+    the article's references were complete and the note, which holds the full Methods, had none. Its
+    numbers are its own, counted from one in the order the note cites, and the list has exactly as
+    many entries as the note has sources.
+    """
+    import references
+
+    cited = references.order((ROOT / "paper" / "supplementary_note.md").read_text())
+    rendered = (ROOT / "paper" / "supplementary_note_rendered.md").read_text()
+    listed = rendered[rendered.index("## References") :]
+    entries = re.findall(r"^(\d+)\. ", listed, flags=re.M)
+    assert [int(n) for n in entries] == list(range(1, len(cited) + 1))
+    in_text = {int(n) for group in references.NUMBERED.findall(rendered) for n in group.split(",")}
+    assert in_text == set(range(1, len(cited) + 1)), "a number in the note and its list do not match"
+    notes = sorted((ROOT / "paper" / "submissions").glob("*/supplementary/*note_1.md"))
+    notes += sorted((ROOT / "paper" / "submissions").glob("*/supplementary/S1_text.md"))
+    for path in notes:
+        text = path.read_text()
+        assert "## References" in text, f"{path.relative_to(ROOT)} has no reference list"
+        assert text.count("doi") >= len(cited), f"{path.relative_to(ROOT)} lists fewer sources than it cites"

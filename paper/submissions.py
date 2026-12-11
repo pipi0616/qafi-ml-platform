@@ -31,13 +31,17 @@ import datetime
 import json
 import re
 import shutil
+import sys
 from pathlib import Path
 
-import references
-import render
+# Isolated mode leaves the script's own folder off the path, and these two modules live there.
+sys.path.insert(0, str(Path(__file__).parent))
+
+import references  # noqa: E402
+import render  # noqa: E402
 
 RENDERED = Path("paper/manuscript_rendered.md")
-NOTE = Path("paper/supplementary_note_rendered.md")
+NOTE = Path("paper/supplementary_note.md")
 FIGURES = Path("paper/figures")
 TABLES = Path("paper/tables")
 OUT = Path("paper/submissions")
@@ -875,10 +879,12 @@ def cite(manuscript: str, spec: dict) -> str:
     The order is the journal's because the sections are: one journal has the Methods before the
     Results, and a source first cited in the Methods is then an early number there and a late one
     elsewhere. The list holds what this manuscript cites, so a source cited only in a statement the
-    journal takes outside the manuscript is not in it.
+    journal takes outside the manuscript is not in it. The supplementary note goes through here as
+    well, and gets a list of its own.
     """
     cited = references.order(manuscript)
     records = references.load()
+    references.check(cited, records, complete=False)
     manuscript = references.number(manuscript, cited)
     manuscript = manuscript.replace(
         references.LIST_MARKER, references.listing(cited, records, spec.get("reference_style", "vancouver"))
@@ -1019,7 +1025,12 @@ def main() -> None:
             else:
                 shutil.copy(table, folder / "supplementary" / name)
         if NOTE.exists():
-            note = NOTE.read_text()
+            # From the template, as the manuscript is: the note carries its own reference list, numbered
+            # in the order the note cites and set in this journal's style.
+            note, absent = render.render(NOTE.read_text(), registry)
+            if absent:
+                raise SystemExit(f"the note cites claims the registry does not have: {sorted(set(absent))}")
+            note = cite(note, spec)
             if spec.get("plos_labels"):
                 (folder / "supplementary" / "S1_text.md").write_text(plos_labels(note))
             else:
