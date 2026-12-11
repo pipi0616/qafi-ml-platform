@@ -676,8 +676,9 @@ Parquet, listed in `paper/artefacts.txt` and deposited at the release DOI below.
 
 Three public inputs are opened as well, and are fetched rather than archived. Recomputing the numbers
 reads the pinned Swiss-Prot flat file and the fitness deposited with the PDZ3 library. It also reads the
-AlphaMissense scores for KRAS, as does one panel of Fig. 2, and those could not be archived in any case,
-because the predictions are distributed under a non-commercial licence. BioLiP is the one input that
+AlphaMissense scores for KRAS, which could not be archived in any case, because the predictions are
+distributed under a non-commercial licence. The figures and the tables are built from the archive
+alone. BioLiP is the one input that
 carries no version, and the archive is what fixes it: Fig. 3 is drawn, and its numbers are quoted, from
 the tables derived from the copy used here, and the file itself is read only if those tables are
 derived again.

@@ -182,36 +182,6 @@ def panel_one_score(ax, rows: pd.DataFrame) -> None:
     style.frame(ax)
 
 
-def _published_single_scores() -> list[tuple[str, float]]:
-    """AlphaMissense on the same KRAS substitutions, if the extract is on disk.
-
-    The scores come from AlphaMissense's own release rather than from our lake, so the comparison can be
-    redone from public files; when the extract is absent the panel simply omits that row rather than
-    quoting a number nothing here can reproduce.
-    """
-    path = Path("data/alphamissense/kras_scores.parquet")
-    if not path.exists():
-        return []
-    scores = pd.read_parquet(path)
-    table = pd.read_parquet(OUT / f"kras_predictions_{MODEL}.parquet").merge(
-        scores, on=["position", "ref_aa", "alt_aa"], how="inner"
-    )
-    out = []
-    for column, name in [("am_pathogenicity", "AlphaMissense")]:
-        if column not in table:
-            continue
-        folding = table.dropna(subset=["folding", column])
-        # AlphaMissense is positive = damaging, so it is negated to match "positive = favourable".
-        rho_fold = stats.spearmanr(-folding.folding, -folding[column]).statistic
-        binding = [
-            stats.spearmanr(-g[c], -g[column]).statistic
-            for c, _ in MEASUREMENTS[1:]
-            for g in [table.dropna(subset=[c, column])]
-        ]
-        out.append((name, rho_fold - float(np.median(binding))))
-    return out
-
-
 def panel_calibration(ax) -> dict:
     """Predicted against measured, in kcal/mol, where both exist on a protein nothing was trained on.
 

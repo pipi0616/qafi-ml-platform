@@ -138,8 +138,7 @@ From an archived release alone the template renders, the tables build and the fi
 the registry opens three public inputs as well, which are pinned in `config/sources.toml` and fetched
 rather than archived: the Swiss-Prot flat file of the human proteome (`data/knowledge/`), the fitness
 tables deposited with the PSD95-PDZ3 library (`data/dms/`), and the KRAS rows of AlphaMissense's
-predictions (`data/alphamissense/kras_scores.parquet`), without which one panel of Fig. 2 is also drawn
-without its AlphaMissense row. Fig. 3 is drawn from the tables stored under `data/sites/`;
+predictions (`data/alphamissense/kras_scores.parquet`). Fig. 3 is drawn from the tables stored under `data/sites/`;
 `paper/figures/fig_site_map.py --derive` recomputes them, and that is the one step that reads BioLiP.
 
 The artefacts are derived from public data and keep their sources' terms: MaveDB (CC0), ProteinGym (MIT),
