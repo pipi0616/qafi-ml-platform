@@ -3,7 +3,7 @@
 Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun
 `paper/submissions.py`, or the three folders will stop agreeing with each other.
 
-- manuscript.md — 6,973 words in the file, 4,987 of running text, sections in
+- manuscript.md — 7,031 words in the file, 4,992 of running text, sections in
   this journal's order
 - cover_letter.md — dated 11 December 2026; the 6 suggested reviewers are in paper/private.toml and reach the exported letter, not this file
 - figures/ — 7 files, PDF for submission and PNG for preview
@@ -26,12 +26,12 @@ Applied:
 - An AI disclosure statement is required in the manuscript: what was used, which parts it affected, and how its output was verified.
 - The title page carries the running title and the counts of manuscript pages, supplementary pages, tables and figures, which are filled in once the file is converted.
 - A cover letter is mandatory and must carry a significance synopsis, at least six suggested reviewers with e-mail addresses, and a note of each one's expertise; a submission without it is returned.
-- Citations in the body are preferred as author-year. The manuscript names its sources in prose and carries a numbered list, which Free Format Submission explicitly allows at initial submission: 'manuscripts using other formats may be submitted'.
+- Citations in the body are preferred as author-year. The manuscript cites by number and carries a numbered list in order of citation, which Free Format Submission explicitly allows at initial submission: 'manuscripts using other formats may be submitted'.
 - A PDF of text and figures is accepted for initial submission; Word or LaTeX plus TIFF or EPS is required only on acceptance.
 - Data sharing is mandated and a data availability statement is selected in the submission system, so it is a separate file here.
 - CRediT contributions are mandatory and cannot be changed after acceptance.
 
-Length: the journal asks that an article not exceed about 5,000 words of text. The running text here is 4,987 words, counting the Introduction, the Results, the Discussion and the Methods; the figure legends are a further 561 and are not in that count.
+Length: the journal asks that an article not exceed about 5,000 words of text. The running text here is 4,992 words, counting the Introduction, the Results, the Discussion and the Methods; the figure legends are a further 561 and are not in that count.
 
 This journal numbers main-text tables with Roman numerals. The manuscript has no main-text table -- the comparison that was one is now a supplementary table -- so there is nothing to renumber; the supplementary tables keep S1 to S13.
 

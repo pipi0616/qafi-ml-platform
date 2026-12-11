@@ -3,7 +3,7 @@
 Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun
 `paper/submissions.py`, or the three folders will stop agreeing with each other.
 
-- manuscript.md — 7,176 words in the file, 4,987 of running text, sections in
+- manuscript.md — 7,234 words in the file, 4,992 of running text, sections in
   this journal's order
 - cover_letter.md — dated 11 December 2026; the 4 suggested reviewers are in paper/private.toml and reach the exported letter, not this file, since this journal takes them in its submission system
 - figures/ — 7 files, PDF for submission and PNG for preview

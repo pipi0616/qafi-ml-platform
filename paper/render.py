@@ -14,6 +14,8 @@ import json
 import re
 from pathlib import Path
 
+import references
+
 RESULTS = Path("paper/results.json")
 # The main text, the supplementary note and the shorter abstracts two of the three journals ask for
 # are all rendered the same way: a number moved into the note to make room in the main text, or kept in
@@ -79,6 +81,14 @@ def main() -> None:
         if not template.exists():
             continue
         text, absent = render(template.read_text(), claims)
+        if references.CITATION.search(text) or references.LIST_MARKER in text:
+            # Numbered here in the order of this file's own sections. A journal that orders its
+            # sections differently numbers them again, in its own order, when its folder is built.
+            cited = references.order(text)
+            records = references.load()
+            references.check(cited, records)
+            text = references.number(text, cited)
+            text = text.replace(references.LIST_MARKER, references.listing(cited, records))
         rendered.write_text(text)
         missing += absent
         used |= {m.group(1) for m in PLACEHOLDER.finditer(template.read_text())}

@@ -1,0 +1,1137 @@
+{
+ "tsuboyama2023": {
+  "authors": [
+   {
+    "family": "Tsuboyama",
+    "given": "Kotaro"
+   },
+   {
+    "family": "Dauparas",
+    "given": "Justas"
+   },
+   {
+    "family": "Chen",
+    "given": "Jonathan"
+   },
+   {
+    "family": "Laine",
+    "given": "Elodie"
+   },
+   {
+    "family": "Mohseni Behbahani",
+    "given": "Yasser"
+   },
+   {
+    "family": "Weinstein",
+    "given": "Jonathan J."
+   },
+   {
+    "family": "Mangan",
+    "given": "Niall M."
+   },
+   {
+    "family": "Ovchinnikov",
+    "given": "Sergey"
+   },
+   {
+    "family": "Rocklin",
+    "given": "Gabriel J."
+   }
+  ],
+  "year": 2023,
+  "title": "Mega-scale experimental analysis of protein folding stability in biology and design",
+  "kind": "article",
+  "doi": "10.1038/s41586-023-06328-6",
+  "journal": "Nature",
+  "journal_abbrev": "Nature",
+  "volume": "620",
+  "pages": "434–444",
+  "data": "10.5281/zenodo.7992926"
+ },
+ "dieckhaus2024": {
+  "authors": [
+   {
+    "family": "Dieckhaus",
+    "given": "Henry"
+   },
+   {
+    "family": "Brocidiacono",
+    "given": "Michael"
+   },
+   {
+    "family": "Randolph",
+    "given": "Nicholas Z."
+   },
+   {
+    "family": "Kuhlman",
+    "given": "Brian"
+   }
+  ],
+  "year": 2024,
+  "title": "Transfer learning to leverage larger datasets for improved prediction of protein stability changes",
+  "kind": "article",
+  "doi": "10.1073/pnas.2314853121",
+  "journal": "Proceedings of the National Academy of Sciences",
+  "journal_abbrev": "Proc Natl Acad Sci U S A",
+  "volume": "121",
+  "pages": "e2314853121"
+ },
+ "li2026": {
+  "authors": [
+   {
+    "family": "Li",
+    "given": "Ziang"
+   },
+   {
+    "family": "Luo",
+    "given": "Yunan"
+   }
+  ],
+  "year": 2026,
+  "title": "Generalizable and scalable protein stability prediction with rewired protein generative models",
+  "kind": "article",
+  "doi": "10.1038/s41467-025-67609-4",
+  "journal": "Nature Communications",
+  "journal_abbrev": "Nat Commun",
+  "volume": "17",
+  "pages": "891"
+ },
+ "faure2022": {
+  "authors": [
+   {
+    "family": "Faure",
+    "given": "Andre J."
+   },
+   {
+    "family": "Domingo",
+    "given": "Júlia"
+   },
+   {
+    "family": "Schmiedel",
+    "given": "Jörn M."
+   },
+   {
+    "family": "Hidalgo-Carcedo",
+    "given": "Cristina"
+   },
+   {
+    "family": "Diss",
+    "given": "Guillaume"
+   },
+   {
+    "family": "Lehner",
+    "given": "Ben"
+   }
+  ],
+  "year": 2022,
+  "title": "Mapping the energetic and allosteric landscapes of protein binding domains",
+  "kind": "article",
+  "doi": "10.1038/s41586-022-04586-4",
+  "journal": "Nature",
+  "journal_abbrev": "Nature",
+  "volume": "604",
+  "pages": "175–183"
+ },
+ "faure2024": {
+  "authors": [
+   {
+    "family": "Faure",
+    "given": "Andre J."
+   },
+   {
+    "family": "Lehner",
+    "given": "Ben"
+   }
+  ],
+  "year": 2024,
+  "title": "MoCHI: neural networks to fit interpretable models and quantify energies, energetic couplings, epistasis, and allostery from deep mutational scanning data",
+  "kind": "article",
+  "doi": "10.1186/s13059-024-03444-y",
+  "journal": "Genome Biology",
+  "journal_abbrev": "Genome Biol",
+  "volume": "25",
+  "pages": "303"
+ },
+ "weng2024": {
+  "authors": [
+   {
+    "family": "Weng",
+    "given": "Chenchun"
+   },
+   {
+    "family": "Faure",
+    "given": "Andre J."
+   },
+   {
+    "family": "Escobedo",
+    "given": "Albert"
+   },
+   {
+    "family": "Lehner",
+    "given": "Ben"
+   }
+  ],
+  "year": 2024,
+  "title": "The energetic and allosteric landscape for KRAS inhibition",
+  "kind": "article",
+  "doi": "10.1038/s41586-023-06954-0",
+  "journal": "Nature",
+  "journal_abbrev": "Nature",
+  "volume": "626",
+  "pages": "643–652"
+ },
+ "beltran2025": {
+  "authors": [
+   {
+    "family": "Beltran",
+    "given": "Antoni"
+   },
+   {
+    "family": "Jiang",
+    "given": "Xiang’er"
+   },
+   {
+    "family": "Shen",
+    "given": "Yue"
+   },
+   {
+    "family": "Lehner",
+    "given": "Ben"
+   }
+  ],
+  "year": 2025,
+  "title": "Site-saturation mutagenesis of 500 human protein domains",
+  "kind": "article",
+  "doi": "10.1038/s41586-024-08370-4",
+  "journal": "Nature",
+  "journal_abbrev": "Nature",
+  "volume": "637",
+  "pages": "885–894"
+ },
+ "cheng2023": {
+  "authors": [
+   {
+    "family": "Cheng",
+    "given": "Jun"
+   },
+   {
+    "family": "Novati",
+    "given": "Guido"
+   },
+   {
+    "family": "Pan",
+    "given": "Joshua"
+   },
+   {
+    "family": "Bycroft",
+    "given": "Clare"
+   },
+   {
+    "family": "Žemgulytė",
+    "given": "Akvilė"
+   },
+   {
+    "family": "Applebaum",
+    "given": "Taylor"
+   },
+   {
+    "family": "Pritzel",
+    "given": "Alexander"
+   },
+   {
+    "family": "Wong",
+    "given": "Lai Hong"
+   },
+   {
+    "family": "Zielinski",
+    "given": "Michal"
+   },
+   {
+    "family": "Sargeant",
+    "given": "Tobias"
+   },
+   {
+    "family": "Schneider",
+    "given": "Rosalia G."
+   },
+   {
+    "family": "Senior",
+    "given": "Andrew W."
+   },
+   {
+    "family": "Jumper",
+    "given": "John"
+   },
+   {
+    "family": "Hassabis",
+    "given": "Demis"
+   },
+   {
+    "family": "Kohli",
+    "given": "Pushmeet"
+   },
+   {
+    "family": "Avsec",
+    "given": "Žiga"
+   }
+  ],
+  "year": 2023,
+  "title": "Accurate proteome-wide missense variant effect prediction with AlphaMissense",
+  "kind": "article",
+  "doi": "10.1126/science.adg7492",
+  "journal": "Science",
+  "journal_abbrev": "Science",
+  "volume": "381",
+  "pages": "eadg7492",
+  "data": "10.5281/zenodo.8360242"
+ },
+ "galpern2026": {
+  "authors": [
+   {
+    "family": "Galpern",
+    "given": "Ezequiel A."
+   },
+   {
+    "family": "Sanchis",
+    "given": "Xavier Soler"
+   },
+   {
+    "family": "Pugh",
+    "given": "Charles W. J."
+   },
+   {
+    "family": "Billeci",
+    "given": "Federico"
+   },
+   {
+    "family": "Frazer",
+    "given": "Jonathan"
+   },
+   {
+    "family": "Dias",
+    "given": "Mafalda"
+   }
+  ],
+  "year": 2026,
+  "title": "Blending physics-based and inverse folding models to disentangle variant effects on stability and function",
+  "kind": "preprint",
+  "doi": "10.64898/2026.07.30.741764",
+  "server": "bioRxiv",
+  "data": "10.5281/zenodo.21241135"
+ },
+ "benjamin2017": {
+  "authors": [
+   {
+    "family": "Benjamin",
+    "given": "Elfrida R."
+   },
+   {
+    "family": "Della Valle",
+    "given": "Maria Cecilia"
+   },
+   {
+    "family": "Wu",
+    "given": "Xiaoyang"
+   },
+   {
+    "family": "Katz",
+    "given": "Evan"
+   },
+   {
+    "family": "Pruthi",
+    "given": "Farhana"
+   },
+   {
+    "family": "Bond",
+    "given": "Sarah"
+   },
+   {
+    "family": "Bronfin",
+    "given": "Benjamin"
+   },
+   {
+    "family": "Williams",
+    "given": "Hadis"
+   },
+   {
+    "family": "Yu",
+    "given": "Julie"
+   },
+   {
+    "family": "Bichet",
+    "given": "Daniel G."
+   },
+   {
+    "family": "Germain",
+    "given": "Dominique P."
+   },
+   {
+    "family": "Giugliani",
+    "given": "Roberto"
+   },
+   {
+    "family": "Hughes",
+    "given": "Derralynn"
+   },
+   {
+    "family": "Schiffmann",
+    "given": "Raphael"
+   },
+   {
+    "family": "Wilcox",
+    "given": "William R."
+   },
+   {
+    "family": "Desnick",
+    "given": "Robert J."
+   },
+   {
+    "family": "Kirk",
+    "given": "John"
+   },
+   {
+    "family": "Barth",
+    "given": "Jay"
+   },
+   {
+    "family": "Barlow",
+    "given": "Carrolee"
+   },
+   {
+    "family": "Valenzano",
+    "given": "Kenneth J."
+   },
+   {
+    "family": "Castelli",
+    "given": "Jeff"
+   },
+   {
+    "family": "Lockhart",
+    "given": "David J."
+   }
+  ],
+  "year": 2017,
+  "title": "The validation of pharmacogenetics for the identification of Fabry patients to be treated with migalastat",
+  "kind": "article",
+  "doi": "10.1038/gim.2016.122",
+  "journal": "Genetics in Medicine",
+  "journal_abbrev": "Genet Med",
+  "volume": "19",
+  "pages": "430–438"
+ },
+ "tsishyn2025": {
+  "authors": [
+   {
+    "family": "Tsishyn",
+    "given": "Matsvei"
+   },
+   {
+    "family": "Hermans",
+    "given": "Pauline"
+   },
+   {
+    "family": "Rooman",
+    "given": "Marianne"
+   },
+   {
+    "family": "Pucci",
+    "given": "Fabrizio"
+   }
+  ],
+  "year": 2025,
+  "title": "Residue conservation and solvent accessibility are (almost) all you need for predicting mutational effects in proteins",
+  "kind": "article",
+  "doi": "10.1093/bioinformatics/btaf322",
+  "journal": "Bioinformatics",
+  "journal_abbrev": "Bioinformatics",
+  "volume": "41",
+  "pages": "btaf322"
+ },
+ "lin2023": {
+  "authors": [
+   {
+    "family": "Lin",
+    "given": "Zeming"
+   },
+   {
+    "family": "Akin",
+    "given": "Halil"
+   },
+   {
+    "family": "Rao",
+    "given": "Roshan"
+   },
+   {
+    "family": "Hie",
+    "given": "Brian"
+   },
+   {
+    "family": "Zhu",
+    "given": "Zhongkai"
+   },
+   {
+    "family": "Lu",
+    "given": "Wenting"
+   },
+   {
+    "family": "Smetanin",
+    "given": "Nikita"
+   },
+   {
+    "family": "Verkuil",
+    "given": "Robert"
+   },
+   {
+    "family": "Kabeli",
+    "given": "Ori"
+   },
+   {
+    "family": "Shmueli",
+    "given": "Yaniv"
+   },
+   {
+    "family": "dos Santos Costa",
+    "given": "Allan"
+   },
+   {
+    "family": "Fazel-Zarandi",
+    "given": "Maryam"
+   },
+   {
+    "family": "Sercu",
+    "given": "Tom"
+   },
+   {
+    "family": "Candido",
+    "given": "Salvatore"
+   },
+   {
+    "family": "Rives",
+    "given": "Alexander"
+   }
+  ],
+  "year": 2023,
+  "title": "Evolutionary-scale prediction of atomic-level protein structure with a language model",
+  "kind": "article",
+  "doi": "10.1126/science.ade2574",
+  "journal": "Science",
+  "journal_abbrev": "Science",
+  "volume": "379",
+  "pages": "1123–1130"
+ },
+ "rubin2025": {
+  "authors": [
+   {
+    "family": "Rubin",
+    "given": "Alan F."
+   },
+   {
+    "family": "Stone",
+    "given": "Jeremy"
+   },
+   {
+    "family": "Bianchi",
+    "given": "Aisha Haley"
+   },
+   {
+    "family": "Capodanno",
+    "given": "Benjamin J."
+   },
+   {
+    "family": "Da",
+    "given": "Estelle Y."
+   },
+   {
+    "family": "Dias",
+    "given": "Mafalda"
+   },
+   {
+    "family": "Esposito",
+    "given": "Daniel"
+   },
+   {
+    "family": "Frazer",
+    "given": "Jonathan"
+   },
+   {
+    "family": "Fu",
+    "given": "Yunfan"
+   },
+   {
+    "family": "Grindstaff",
+    "given": "Sally B."
+   },
+   {
+    "family": "Harrington",
+    "given": "Matthew R."
+   },
+   {
+    "family": "Li",
+    "given": "Iris"
+   },
+   {
+    "family": "McEwen",
+    "given": "Abbye E."
+   },
+   {
+    "family": "Min",
+    "given": "Joseph K."
+   },
+   {
+    "family": "Moore",
+    "given": "Nick"
+   },
+   {
+    "family": "Moscatelli",
+    "given": "Olivia G."
+   },
+   {
+    "family": "Ong",
+    "given": "Jesslyn"
+   },
+   {
+    "family": "Polunina",
+    "given": "Polina V."
+   },
+   {
+    "family": "Rollins",
+    "given": "Joshua E."
+   },
+   {
+    "family": "Rollins",
+    "given": "Nathan J."
+   },
+   {
+    "family": "Snyder",
+    "given": "Ashley E."
+   },
+   {
+    "family": "Tam",
+    "given": "Amy"
+   },
+   {
+    "family": "Wakefield",
+    "given": "Matthew J."
+   },
+   {
+    "family": "Ye",
+    "given": "Shenyi Sunny"
+   },
+   {
+    "family": "Starita",
+    "given": "Lea M."
+   },
+   {
+    "family": "Bryant",
+    "given": "Vanessa L."
+   },
+   {
+    "family": "Marks",
+    "given": "Debora S."
+   },
+   {
+    "family": "Fowler",
+    "given": "Douglas M."
+   }
+  ],
+  "year": 2025,
+  "title": "MaveDB 2024: a curated community database with over seven million variant effects from multiplexed functional assays",
+  "kind": "article",
+  "doi": "10.1186/s13059-025-03476-y",
+  "journal": "Genome Biology",
+  "journal_abbrev": "Genome Biol",
+  "volume": "26",
+  "pages": "13",
+  "data": "10.5281/zenodo.20840937"
+ },
+ "notin2023": {
+  "authors": [
+   {
+    "family": "Notin",
+    "given": "Pascal"
+   },
+   {
+    "family": "Kollasch",
+    "given": "Aaron"
+   },
+   {
+    "family": "Ritter",
+    "given": "Daniel"
+   },
+   {
+    "family": "Niekerk",
+    "given": "Lood Van"
+   },
+   {
+    "family": "Paul",
+    "given": "Steffanie"
+   },
+   {
+    "family": "Spinner",
+    "given": "Han"
+   },
+   {
+    "family": "Rollins",
+    "given": "Nathan"
+   },
+   {
+    "family": "Shaw",
+    "given": "Ada"
+   },
+   {
+    "family": "Orenbuch",
+    "given": "Rose"
+   },
+   {
+    "family": "Weitzman",
+    "given": "Ruben"
+   },
+   {
+    "family": "Frazer",
+    "given": "Jonathan"
+   },
+   {
+    "family": "Dias",
+    "given": "Mafalda"
+   },
+   {
+    "family": "Franceschi",
+    "given": "Dinko"
+   },
+   {
+    "family": "Gal",
+    "given": "Yarin"
+   },
+   {
+    "family": "Marks",
+    "given": "Debora"
+   }
+  ],
+  "year": 2023,
+  "title": "ProteinGym: Large-Scale Benchmarks for Protein Fitness Prediction and Design",
+  "kind": "proceedings",
+  "doi": "10.52202/075280-2810",
+  "journal": "Advances in Neural Information Processing Systems",
+  "journal_abbrev": "Adv Neural Inf Process Syst",
+  "volume": "36",
+  "pages": "64331–64379"
+ },
+ "varadi2022": {
+  "authors": [
+   {
+    "family": "Varadi",
+    "given": "Mihaly"
+   },
+   {
+    "family": "Anyango",
+    "given": "Stephen"
+   },
+   {
+    "family": "Deshpande",
+    "given": "Mandar"
+   },
+   {
+    "family": "Nair",
+    "given": "Sreenath"
+   },
+   {
+    "family": "Natassia",
+    "given": "Cindy"
+   },
+   {
+    "family": "Yordanova",
+    "given": "Galabina"
+   },
+   {
+    "family": "Yuan",
+    "given": "David"
+   },
+   {
+    "family": "Stroe",
+    "given": "Oana"
+   },
+   {
+    "family": "Wood",
+    "given": "Gemma"
+   },
+   {
+    "family": "Laydon",
+    "given": "Agata"
+   },
+   {
+    "family": "Žídek",
+    "given": "Augustin"
+   },
+   {
+    "family": "Green",
+    "given": "Tim"
+   },
+   {
+    "family": "Tunyasuvunakool",
+    "given": "Kathryn"
+   },
+   {
+    "family": "Petersen",
+    "given": "Stig"
+   },
+   {
+    "family": "Jumper",
+    "given": "John"
+   },
+   {
+    "family": "Clancy",
+    "given": "Ellen"
+   },
+   {
+    "family": "Green",
+    "given": "Richard"
+   },
+   {
+    "family": "Vora",
+    "given": "Ankur"
+   },
+   {
+    "family": "Lutfi",
+    "given": "Mira"
+   },
+   {
+    "family": "Figurnov",
+    "given": "Michael"
+   },
+   {
+    "family": "Cowie",
+    "given": "Andrew"
+   },
+   {
+    "family": "Hobbs",
+    "given": "Nicole"
+   },
+   {
+    "family": "Kohli",
+    "given": "Pushmeet"
+   },
+   {
+    "family": "Kleywegt",
+    "given": "Gerard"
+   },
+   {
+    "family": "Birney",
+    "given": "Ewan"
+   },
+   {
+    "family": "Hassabis",
+    "given": "Demis"
+   },
+   {
+    "family": "Velankar",
+    "given": "Sameer"
+   }
+  ],
+  "year": 2022,
+  "title": "AlphaFold Protein Structure Database: massively expanding the structural coverage of protein-sequence space with high-accuracy models",
+  "kind": "article",
+  "doi": "10.1093/nar/gkab1061",
+  "journal": "Nucleic Acids Research",
+  "journal_abbrev": "Nucleic Acids Res",
+  "volume": "50",
+  "pages": "D439–D444"
+ },
+ "yang2013": {
+  "authors": [
+   {
+    "family": "Yang",
+    "given": "Jianyi"
+   },
+   {
+    "family": "Roy",
+    "given": "Ambrish"
+   },
+   {
+    "family": "Zhang",
+    "given": "Yang"
+   }
+  ],
+  "year": 2013,
+  "title": "BioLiP: a semi-manually curated database for biologically relevant ligand–protein interactions",
+  "kind": "article",
+  "doi": "10.1093/nar/gks966",
+  "journal": "Nucleic Acids Research",
+  "journal_abbrev": "Nucleic Acids Res",
+  "volume": "41",
+  "pages": "D1096–D1103"
+ },
+ "zhang2024": {
+  "authors": [
+   {
+    "family": "Zhang",
+    "given": "Chengxin"
+   },
+   {
+    "family": "Zhang",
+    "given": "Xi"
+   },
+   {
+    "family": "Freddolino",
+    "given": "Lydia"
+   },
+   {
+    "family": "Zhang",
+    "given": "Yang"
+   }
+  ],
+  "year": 2024,
+  "title": "BioLiP2: an updated structure database for biologically relevant ligand–protein interactions",
+  "kind": "article",
+  "doi": "10.1093/nar/gkad630",
+  "journal": "Nucleic Acids Research",
+  "journal_abbrev": "Nucleic Acids Res",
+  "volume": "52",
+  "pages": "D404–D412"
+ },
+ "cagiada2023": {
+  "authors": [
+   {
+    "family": "Cagiada",
+    "given": "Matteo"
+   },
+   {
+    "family": "Bottaro",
+    "given": "Sandro"
+   },
+   {
+    "family": "Lindemose",
+    "given": "Søren"
+   },
+   {
+    "family": "Schenstrøm",
+    "given": "Signe M."
+   },
+   {
+    "family": "Stein",
+    "given": "Amelie"
+   },
+   {
+    "family": "Hartmann-Petersen",
+    "given": "Rasmus"
+   },
+   {
+    "family": "Lindorff-Larsen",
+    "given": "Kresten"
+   }
+  ],
+  "year": 2023,
+  "title": "Discovering functionally important sites in proteins",
+  "kind": "article",
+  "doi": "10.1038/s41467-023-39909-0",
+  "journal": "Nature Communications",
+  "journal_abbrev": "Nat Commun",
+  "volume": "14",
+  "pages": "4175"
+ },
+ "cagiada2025": {
+  "authors": [
+   {
+    "family": "Cagiada",
+    "given": "Matteo"
+   },
+   {
+    "family": "Jonsson",
+    "given": "Nicolas"
+   },
+   {
+    "family": "Lindorff-Larsen",
+    "given": "Kresten"
+   }
+  ],
+  "year": 2025,
+  "title": "Decoding molecular mechanisms for loss-of-function variants in the human proteome",
+  "kind": "preprint",
+  "doi": "10.7554/elife.108160.1",
+  "server": "eLife"
+ },
+ "ding2026": {
+  "authors": [
+   {
+    "family": "Ding",
+    "given": "Kerr"
+   },
+   {
+    "family": "Li",
+    "given": "Ziang"
+   },
+   {
+    "family": "Tu",
+    "given": "Tony"
+   },
+   {
+    "family": "Luo",
+    "given": "Jiaqi"
+   },
+   {
+    "family": "Luo",
+    "given": "Yunan"
+   }
+  ],
+  "year": 2026,
+  "title": "Deconvolving mutation effects on protein stability and function with disentangled protein language models",
+  "kind": "preprint",
+  "doi": "10.64898/2026.02.03.703560",
+  "server": "bioRxiv"
+ },
+ "otwinowski2018": {
+  "authors": [
+   {
+    "family": "Otwinowski",
+    "given": "Jakub"
+   }
+  ],
+  "year": 2018,
+  "title": "Biophysical Inference of Epistasis and the Effects of Mutations on Protein Stability and Function",
+  "kind": "article",
+  "doi": "10.1093/molbev/msy141",
+  "journal": "Molecular Biology and Evolution",
+  "journal_abbrev": "Mol Biol Evol",
+  "volume": "35",
+  "pages": "2345–2354"
+ },
+ "ouyang2023": {
+  "authors": [
+   {
+    "family": "Ouyang-Zhang",
+    "given": "Jeffrey"
+   },
+   {
+    "family": "Diaz",
+    "given": "Daniel"
+   },
+   {
+    "family": "Klivans",
+    "given": "Adam"
+   },
+   {
+    "family": "Kraehenbuehl",
+    "given": "Philipp"
+   }
+  ],
+  "year": 2023,
+  "title": "Predicting a Protein's Stability under a Million Mutations",
+  "kind": "proceedings",
+  "doi": "10.52202/075280-3332",
+  "journal": "Advances in Neural Information Processing Systems",
+  "journal_abbrev": "Adv Neural Inf Process Syst",
+  "volume": "36",
+  "pages": "76229–76247"
+ },
+ "matreyek2018": {
+  "authors": [
+   {
+    "family": "Matreyek",
+    "given": "Kenneth A."
+   },
+   {
+    "family": "Starita",
+    "given": "Lea M."
+   },
+   {
+    "family": "Stephany",
+    "given": "Jason J."
+   },
+   {
+    "family": "Martin",
+    "given": "Beth"
+   },
+   {
+    "family": "Chiasson",
+    "given": "Melissa A."
+   },
+   {
+    "family": "Gray",
+    "given": "Vanessa E."
+   },
+   {
+    "family": "Kircher",
+    "given": "Martin"
+   },
+   {
+    "family": "Khechaduri",
+    "given": "Arineh"
+   },
+   {
+    "family": "Dines",
+    "given": "Jennifer N."
+   },
+   {
+    "family": "Hause",
+    "given": "Ronald J."
+   },
+   {
+    "family": "Bhatia",
+    "given": "Smita"
+   },
+   {
+    "family": "Evans",
+    "given": "William E."
+   },
+   {
+    "family": "Relling",
+    "given": "Mary V."
+   },
+   {
+    "family": "Yang",
+    "given": "Wenjian"
+   },
+   {
+    "family": "Shendure",
+    "given": "Jay"
+   },
+   {
+    "family": "Fowler",
+    "given": "Douglas M."
+   }
+  ],
+  "year": 2018,
+  "title": "Multiplex assessment of protein variant abundance by massively parallel sequencing",
+  "kind": "article",
+  "doi": "10.1038/s41588-018-0122-z",
+  "journal": "Nature Genetics",
+  "journal_abbrev": "Nat Genet",
+  "volume": "50",
+  "pages": "874–882"
+ },
+ "uniprot2025": {
+  "authors": [
+   {
+    "family": "The UniProt Consortium",
+    "given": ""
+   }
+  ],
+  "year": 2025,
+  "title": "UniProt: the Universal Protein Knowledgebase in 2025",
+  "kind": "article",
+  "doi": "10.1093/nar/gkae1010",
+  "journal": "Nucleic Acids Research",
+  "journal_abbrev": "Nucleic Acids Res",
+  "volume": "53",
+  "pages": "D609–D617"
+ },
+ "steinegger2017": {
+  "authors": [
+   {
+    "family": "Steinegger",
+    "given": "Martin"
+   },
+   {
+    "family": "Söding",
+    "given": "Johannes"
+   }
+  ],
+  "year": 2017,
+  "title": "MMseqs2 enables sensitive protein sequence searching for the analysis of massive data sets",
+  "kind": "article",
+  "doi": "10.1038/nbt.3988",
+  "journal": "Nature Biotechnology",
+  "journal_abbrev": "Nat Biotechnol",
+  "volume": "35",
+  "pages": "1026–1028"
+ }
+}

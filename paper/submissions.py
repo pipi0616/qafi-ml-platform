@@ -33,6 +33,9 @@ import re
 import shutil
 from pathlib import Path
 
+import references
+import render
+
 RENDERED = Path("paper/manuscript_rendered.md")
 NOTE = Path("paper/supplementary_note_rendered.md")
 FIGURES = Path("paper/figures")
@@ -190,9 +193,9 @@ JOURNALS = {
             "A cover letter is mandatory and must carry a significance synopsis, at least six"
             " suggested reviewers with e-mail addresses, and a note of each one's expertise; a"
             " submission without it is returned.",
-            "Citations in the body are preferred as author-year. The manuscript names its sources in"
-            " prose and carries a numbered list, which Free Format Submission explicitly allows at"
-            " initial submission: 'manuscripts using other formats may be submitted'.",
+            "Citations in the body are preferred as author-year. The manuscript cites by number and"
+            " carries a numbered list in order of citation, which Free Format Submission explicitly"
+            " allows at initial submission: 'manuscripts using other formats may be submitted'.",
             "A PDF of text and figures is accepted for initial submission; Word or LaTeX plus TIFF or"
             " EPS is required only on acceptance.",
             "Data sharing is mandated and a data availability statement is selected in the submission"
@@ -209,6 +212,7 @@ JOURNALS = {
     },
     "nar-genomics-and-bioinformatics": {
         "name": "NAR Genomics and Bioinformatics",
+        "citations": "parentheses",
         "abstract": Path("paper/abstract_200_rendered.md"),
         "abstract_cap": 200,
         "order": [
@@ -259,7 +263,8 @@ JOURNALS = {
             "Tables and figures are embedded in the text to facilitate reviewing, numbered"
             " consecutively in Arabic numerals with captions; high-resolution images are required by"
             " revision at the latest.",
-            "References follow NAR's numbered style. Preprints with a DOI may appear in the main list"
+            "References follow NAR's numbered style, cited in the text as (1). Preprints with a DOI may"
+            " appear in the main list"
             " and are tagged at copy-editing; URLs are embedded in the main text rather than cited.",
             "A PDF is the only file required at submission; LaTeX sources are requested at revision."
             " The OUP 'Modern Large' LaTeX template is the recommended one.",
@@ -416,7 +421,7 @@ def reviewer_block(spec: dict) -> str:
 # The statements themselves, written once. Which of them sits in the manuscript and which goes into the
 # submission system is the journal's decision, not the statement's, so each one is available both as a
 # manuscript section and as a standalone file.
-def data_availability(body: dict[str, str]) -> str:
+def data_availability(body: dict[str, str], in_manuscript: bool = False) -> str:
     """The manuscript's own data and code section, which is the statement all three journals want.
 
     It is taken from the manuscript rather than written again here: it names the inputs, the pinned
@@ -425,6 +430,9 @@ def data_availability(body: dict[str, str]) -> str:
     have been a second, worse version of the same text.
     """
     text = body["Data and code availability"]
+    if not in_manuscript:
+        # Outside a manuscript there is no reference list for a citation to point into.
+        text = re.sub(r"\s*\[@[^\]]+\]", "", text)
     return text.split("\n", 1)[1].strip() + "\n\nAll novel components are open source."
 
 
@@ -601,7 +609,9 @@ def assemble(spec: dict, front: str, body: dict[str, str], tables: int) -> str:
         "Keywords": keywords_section(),
         "Title page": title_page(tables, 5),
         "Supplementary Material": supplementary_material(tables),
-        "Data availability": statement_section("Data availability", data_availability(body)),
+        "Data availability": statement_section(
+            "Data availability", data_availability(body, in_manuscript=True)
+        ),
         "Supplementary data": statement_section("Supplementary data", SUPPLEMENTARY_SENTENCE),
         "Author contributions": statement_section("Author contributions", CONTRIBUTIONS),
         "Funding": statement_section("Funding", FUNDING),
@@ -668,10 +678,34 @@ def words(text: str) -> int:
 
 
 def body_words(body: dict[str, str]) -> int:
-    """The running text a journal counts: introduction through methods, without captions."""
+    """The running text a journal counts: introduction through methods, without captions.
+
+    A citation is not a word, whether it is still a marker or already a number in brackets.
+    """
     return sum(
-        words(body[name]) for name in ("Introduction", "Results", "Discussion", "Methods") if name in body
+        words(references.without_citations(body[name]))
+        for name in ("Introduction", "Results", "Discussion", "Methods")
+        if name in body
     )
+
+
+def cite(manuscript: str, spec: dict) -> str:
+    """Number the citations in the order this journal's own sections put them, and write its list.
+
+    The order is the journal's because the sections are: one journal has the Methods before the
+    Results, and a source first cited in the Methods is then an early number there and a late one
+    elsewhere. The list holds what this manuscript cites, so a source cited only in a statement the
+    journal takes outside the manuscript is not in it.
+    """
+    cited = references.order(manuscript)
+    records = references.load()
+    manuscript = references.number(manuscript, cited)
+    manuscript = manuscript.replace(
+        references.LIST_MARKER, references.listing(cited, records, spec.get("reference_style", "vancouver"))
+    )
+    if spec.get("citations") == "parentheses":
+        manuscript = references.NUMBERED.sub(lambda m: f"({m.group(1)})", manuscript)
+    return manuscript
 
 
 def check(spec: dict, abstract: str, running: int) -> list[str]:
@@ -706,10 +740,14 @@ def check(spec: dict, abstract: str, running: int) -> list[str]:
 
 
 def main() -> None:
-    text = RENDERED.read_text()
+    # Built from the template rather than from the rendered manuscript: the rendered file has its
+    # citations numbered in its own section order, and each journal needs them numbered in its own.
+    registry = json.loads(Path("paper/results.json").read_text())
+    text, missing = render.render(Path("paper/manuscript.md").read_text(), registry)
+    if missing:
+        raise SystemExit(f"the manuscript cites claims the registry does not have: {sorted(set(missing))}")
     title = text.split("\n", 1)[0].lstrip("# ").strip()
     front, body = sections(text)
-    registry = json.loads(Path("paper/results.json").read_text())
     quoted = len(set(re.findall(r"\{\{([a-z0-9_]+)", Path("paper/manuscript.md").read_text())))
     today = datetime.date.today().strftime("%-d %B %Y")
     email = "shaopeiye55@gmail.com"
@@ -737,7 +775,7 @@ def main() -> None:
         folder = OUT / journal
         (folder / "figures").mkdir(parents=True)
         (folder / "supplementary").mkdir(parents=True)
-        (folder / "manuscript.md").write_text(assemble(spec, front, body, len(tables)))
+        (folder / "manuscript.md").write_text(cite(assemble(spec, front, body, len(tables)), spec))
         (folder / "cover_letter.md").write_text(
             COVER.format(
                 today=today,

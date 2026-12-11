@@ -3,7 +3,7 @@
 Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun
 `paper/submissions.py`, or the three folders will stop agreeing with each other.
 
-- manuscript.md — 7,127 words in the file, 4,987 of running text, sections in
+- manuscript.md — 7,218 words in the file, 4,992 of running text, sections in
   this journal's order
 - cover_letter.md — dated 11 December 2026; the 6 suggested reviewers are in paper/private.toml and reach the exported letter, not this file
 - figures/ — 7 files, PDF for submission and PNG for preview
@@ -21,7 +21,7 @@ Applied:
 - Equal contribution is marked with a dagger and the journal's exact footnote, corresponding authors with an asterisk, and the relative contributions of all authors appear under Acknowledgements as the guidelines require.
 - Use of AI tools must be disclosed both in the cover letter and in the Methods or Acknowledgements; it is in the Acknowledgements here and in the cover letter.
 - Tables and figures are embedded in the text to facilitate reviewing, numbered consecutively in Arabic numerals with captions; high-resolution images are required by revision at the latest.
-- References follow NAR's numbered style. Preprints with a DOI may appear in the main list and are tagged at copy-editing; URLs are embedded in the main text rather than cited.
+- References follow NAR's numbered style, cited in the text as (1). Preprints with a DOI may appear in the main list and are tagged at copy-editing; URLs are embedded in the main text rather than cited.
 - A PDF is the only file required at submission; LaTeX sources are requested at revision. The OUP 'Modern Large' LaTeX template is the recommended one.
 - Novel bioinformatics components must be open source and functional at submission, and the data behind the results must be accessible at submission -- a condition of review, not of acceptance.
 - At least six suggested reviewers at submission, and an ORCID iD for the submitting author.

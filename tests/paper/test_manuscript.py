@@ -186,3 +186,49 @@ def test_small_counts_are_spelled_from_the_registry_not_typed():
     )
     assert not missing
     assert text == "none no three three 2,777 3"
+
+
+def test_every_citation_has_a_checked_record_and_every_record_is_cited():
+    """The reference list is what the text cites, no more and no less.
+
+    The first reference list was typed, and it had a paper's title wrong, entries with no volume or
+    page, and three sources the text names with no entry at all. The records now come from the
+    publishers, and what holds them to the text is this: a citation with no record is a citation to
+    nothing, and a record nobody cites is a source that was dropped from the text or never used.
+    """
+    import references
+
+    template = (ROOT / "paper" / "manuscript.md").read_text()
+    cited = references.order(template)
+    records = references.load()
+    assert cited, "the manuscript cites nothing, so this test would pass vacuously"
+    assert not [key for key in cited if key not in records], "cited with no record"
+    assert not sorted(set(records) - set(cited)), "recorded and never cited"
+    for key, entry in records.items():
+        where = entry.get("server") if entry["kind"] == "preprint" else entry.get("pages")
+        assert entry["authors"] and entry["title"] and entry["year"] and entry["doi"] and where, (
+            f"{key} is missing a field a reference needs"
+        )
+
+
+def test_no_note_to_the_authors_reaches_a_manuscript():
+    """What is sent to a journal must not carry a reminder addressed to whoever was preparing it.
+
+    Three got through before this test existed: a line under the references saying which fields were
+    still to complete, a character count beside a running title, and a note beside the contributions
+    telling each author to confirm theirs. Every one was in a file described as ready.
+    """
+    import references
+
+    reminders = ("to fill in", "to complete", "before submission", "should confirm", "«", "[@")
+    files = [ROOT / "paper" / "manuscript_rendered.md", ROOT / "paper" / "supplementary_note_rendered.md"]
+    files += sorted((ROOT / "paper" / "submissions").glob("*/manuscript.md"))
+    files += sorted((ROOT / "paper" / "submissions").glob("*/cover_letter.md"))
+    offenders = []
+    for path in files:
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            hits = [word for word in reminders if word in line] + [references.LIST_MARKER] * (
+                references.LIST_MARKER in line
+            )
+            offenders += [f"{path.relative_to(ROOT)}:{number}: {hit!r}" for hit in hits]
+    assert not offenders, "a note to the authors is in a file that is sent:\n" + "\n".join(offenders)
