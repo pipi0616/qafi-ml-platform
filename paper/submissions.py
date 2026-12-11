@@ -156,9 +156,9 @@ JOURNALS = {
         "separate_statements": ["data_availability.md", "author_contributions.md"],
         "reviewers": 6,
         "supply": [
-            "a telephone number and a fax number for the corresponding author, which the title page"
-            " and the checklist both ask for and the manuscript does not carry",
-            "manufacturer names and addresses for any brand-name product named in the text",
+            "the title page and the checklist ask for a telephone and a fax number for the"
+            " corresponding author: the telephone number is added at export from paper/private.toml,"
+            " and there is no fax number to give",
         ],
         "verified": "the detailed instructions for authors, read in full",
         "notes": [
@@ -230,10 +230,6 @@ JOURNALS = {
         "reviewers": 6,
         "separate_statements": [],
         "supply": [
-            "the affiliations must carry Department/Division/Unit, Institution, Town, Postal Code and"
-            " Country; the second affiliation has no postal code and the third has neither a department"
-            " nor a postal code",
-            "an ORCID iD for Lan Wang, if the submitting author is not Shaopei Ye or Peng Chen",
             "the guidelines say the relative contributions of all authors must appear under"
             " Acknowledgements as well as in the mandatory Author contributions statement; the"
             " Acknowledgements here point to that section rather than repeating it, which is worth"
@@ -394,33 +390,27 @@ result is public and pinned to a release.
 
 
 def reviewer_block(spec: dict) -> str:
-    """The suggested reviewers a journal asks for, as slots rather than as names.
+    """Where the suggested reviewers go in a cover letter, without the reviewers.
 
     Protein Science returns any submission whose cover letter does not carry at least six suggested
     reviewers with e-mail addresses and a note of their expertise, and NAR Genomics and Bioinformatics
-    asks for six at submission. The expertise each slot should match is filled in here; the names and
-    addresses are not, because inventing a researcher's e-mail address would be worse than leaving the
-    line blank.
+    asks for six at submission. Their names and addresses are not written here: this repository is
+    public, and a list of people's e-mail addresses beside a note that we would like them to judge our
+    work is not something to publish. The letter in the repository carries a marker, and
+    ``paper/export.py`` replaces it from ``paper/private.toml`` when it writes the file that is sent.
     """
     if spec["reviewers"] < 6:
         return ""
-    wanted = [
-        "mega-scale or high-throughput folding stability measurement",
-        "machine-learned prediction of protein stability",
-        "deep mutational scanning of enzyme or signalling proteins",
-        "variant effect prediction and its benchmarks",
-        "protein biophysics: the fold and function split, or chaperone pharmacology",
-        "statistical identifiability in biological models",
-    ]
-    lines = [
-        "",
-        f"We suggest the following {spec['reviewers']} reviewers. None has been a co-author or"
-        " collaborator of ours in the past five years.",
-        "",
-    ]
-    lines += [f"{i}. *(name, e-mail)* — {area}" for i, area in enumerate(wanted, 1)]
-    lines.append("")
-    return "\n".join(lines)
+    return "\n".join(
+        [
+            "",
+            f"We suggest the following {spec['reviewers']} reviewers. None has been a co-author or"
+            " collaborator of ours in the past five years.",
+            "",
+            REVIEWERS_MARKER,
+            "",
+        ]
+    )
 
 
 # The statements themselves, written once. Which of them sits in the manuscript and which goes into the
@@ -585,6 +575,7 @@ def title_page(tables: int, figures: int) -> str:
     return (
         "## Title page\n\n"
         f"Running title: {SHORT_TITLE}\n\n"
+        f"Corresponding author's telephone: {TELEPHONE_MARKER}\n\n"
         f"{PAGE_COUNTS}\n\n"
         f"Display items: {figures} figures, no table in the main text.\n\n"
         f"Supplementary material: Supplementary Note 1 (`supplementary_note_1.md`), {tables}"
@@ -663,6 +654,13 @@ TEXT_ENVELOPE = 5000
 
 # Protein Science's title page carries the page counts, which do not exist until the file is converted.
 PAGE_COUNTS = "*(page counts: filled in by paper/export.py when the manuscript is converted.)*"
+
+# Two things a submission needs and a public repository must not carry: the corresponding author's
+# telephone number and the suggested reviewers' names and addresses. The tracked files hold these
+# markers; paper/export.py fills them from paper/private.toml, which is not committed, into the Word
+# and PDF files only.
+TELEPHONE_MARKER = "*(telephone: added from paper/private.toml when the manuscript is exported.)*"
+REVIEWERS_MARKER = "*(suggested reviewers: added from paper/private.toml when the letter is exported.)*"
 
 
 def words(text: str) -> int:
@@ -791,7 +789,9 @@ def main() -> None:
             "",
             f"- manuscript.md — {count:,} words in the file, {running:,} of running text, sections in",
             "  this journal's order",
-            f"- cover_letter.md — dated {today}; name {spec['reviewers']} reviewers before sending",
+            f"- cover_letter.md — dated {today}; the {spec['reviewers']} suggested reviewers are in"
+            " paper/private.toml and reach the exported letter, not this file"
+            + ("" if spec["reviewers"] >= 6 else ", since this journal takes them in its submission system"),
             f"- figures/ — {len(FIGURE_ORDER)} files, PDF for submission and PNG for preview",
             f"- supplementary/ — the supplementary note and {len(tables)} tables",
         ]
@@ -832,9 +832,9 @@ def main() -> None:
             readme += [f"- {item}" for item in spec["unverified"]]
         readme += [
             "",
-            "Still to supply: the archived release DOI in the data availability statement, and the",
-            "suggested reviewers. The author contributions and the AI disclosure state what was actually",
-            "done, and each author has to confirm them before they are sent.",
+            "Still to supply: the archived release DOI in the data availability statement. The author",
+            "contributions and the AI disclosure state what was actually done, and each author has to",
+            "confirm them before they are sent.",
             "",
             f"The registry holds {len(registry)} numbers; the article quotes {quoted} of them and the",
             "supplementary note and the abstracts the others.",

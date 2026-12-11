@@ -2814,19 +2814,19 @@
   "section": "published"
  },
  "archive_files": {
-  "value": 65.0,
+  "value": 63.0,
   "route": "computed",
   "source": "files the manuscript is built from",
   "section": "archive"
  },
  "archive_megabytes": {
-  "value": 41.806395,
+  "value": 41.638237,
   "route": "computed",
   "source": "their total size, uncompressed",
   "section": "archive"
  },
  "archive_parquet_megabytes": {
-  "value": 41.165845,
+  "value": 41.145785,
   "route": "computed",
   "source": "how much of that is Parquet",
   "section": "archive"

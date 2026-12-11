@@ -11,8 +11,11 @@ beside the sources in every folder:
 * ``cover_letter.docx`` and ``cover_letter.pdf``;
 * in ``supplementary/``, a PDF of the note and of every table, each table on a landscape page.
 
-It also fills in the one line that cannot exist before conversion: Protein Science's title page carries
-the page counts.
+It also fills in what the tracked Markdown cannot carry. Protein Science's title page wants the page
+counts, which do not exist before conversion. And two things are kept out of a public repository on
+purpose -- the corresponding author's telephone number and the suggested reviewers' names and addresses
+-- so the Markdown holds a marker for each and they are written from ``paper/private.toml``, which is
+not committed, into the Word and PDF files only.
 
 The Word and PDF files are build products and are not committed -- a PDF differs byte for byte on every
 build -- so this is the command to run on the day of submission, which is also the day the cover letter
@@ -31,12 +34,15 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
 import submissions  # noqa: E402
 from md2docx import convert  # noqa: E402
+
+PRIVATE = Path(__file__).parent / "private.toml"
 
 FIGURE = re.compile(r"^(?:Fig|Figure)(\d+)\.pdf$")
 SUPPLEMENTARY_FIGURE = re.compile(r"^(?:S(\d+)_fig|FigureS(\d+))\.pdf$")
@@ -105,11 +111,47 @@ def to_pdf(docx: Path) -> Path:
     return pdf
 
 
-def document(source: Path, **options) -> Path:
-    """Markdown to DOCX and PDF beside it, through a copy whose tables have been given widths."""
+def private() -> dict[str, str]:
+    """What each marker in the tracked Markdown is replaced by in the files that are sent."""
+    if not PRIVATE.exists():
+        print(f"{PRIVATE} is missing: the telephone number and the reviewers are left as markers")
+        return {}
+    details = tomllib.loads(PRIVATE.read_text())
+    listed = "\n".join(
+        f"{i}. {r['name']}, {r['affiliation']} ({r['email']}) — {r['expertise']}"
+        for i, r in enumerate(details.get("reviewers", []), 1)
+    )
+    filled = {}
+    if details.get("telephone"):
+        filled[submissions.TELEPHONE_MARKER] = f"{details['telephone']} (no fax)"
+    if listed:
+        filled[submissions.REVIEWERS_MARKER] = listed
+    return filled
+
+
+def reviewers_for_the_form(folder: Path, wanted: int) -> None:
+    """A journal that takes reviewers in its submission system still needs them to hand."""
+    if not PRIVATE.exists():
+        return
+    reviewers = tomllib.loads(PRIVATE.read_text()).get("reviewers", [])
+    chosen = [r for r in reviewers if r.get("plos")][:wanted] if wanted < len(reviewers) else reviewers
+    lines = [f"# Suggested reviewers to enter in the submission system ({len(chosen)})", ""]
+    lines += [f"- {r['name']}, {r['affiliation']}, {r['email']} — {r['expertise']}" for r in chosen]
+    (folder / "reviewers_private.md").write_text("\n".join(lines) + "\n")
+
+
+def document(source: Path, fill: dict[str, str] | None = None, **options) -> Path:
+    """Markdown to DOCX and PDF beside it, through a copy whose tables have been given widths.
+
+    ``fill`` replaces markers in that copy only, so what it carries reaches the exported files and
+    never the tracked source.
+    """
     with tempfile.TemporaryDirectory() as scratch:
         prepared = Path(scratch) / source.name
-        prepared.write_text(widen_tables(source.read_text()))
+        text = source.read_text()
+        for marker, value in (fill or {}).items():
+            text = text.replace(marker, value)
+        prepared.write_text(widen_tables(text))
         target = source.with_suffix(".docx")
         convert(prepared, target, **options)
     return to_pdf(target)
@@ -147,7 +189,8 @@ def join(parts: list[Path], target: Path) -> None:
     )
 
 
-def export(folder: Path) -> None:
+def export(folder: Path, reviewers: int) -> None:
+    fill = private()
     supplementary = []
     for source in sorted((folder / "supplementary").glob("*.md")):
         stem = source.stem.lower()
@@ -165,7 +208,7 @@ def export(folder: Path) -> None:
     )
 
     source = folder / "manuscript.md"
-    manuscript = document(source)
+    manuscript = document(source, fill)
     if submissions.PAGE_COUNTS in source.read_text():
         # The counts go on the title page, so the file is converted once to learn them and again to
         # carry them. One line replaces another of about its length, which cannot move a page break,
@@ -177,11 +220,12 @@ def export(folder: Path) -> None:
             f" {extra_pages}, of which {len(extra)} are figures."
         )
         source.write_text(source.read_text().replace(submissions.PAGE_COUNTS, line))
-        manuscript = document(source)
+        manuscript = document(source, fill)
         if pages(manuscript) != counted:
             raise SystemExit(f"{folder.name}: writing the page count changed the page count")
 
-    document(folder / "cover_letter.md", line_numbers=False, double_spaced=False)
+    document(folder / "cover_letter.md", fill, line_numbers=False, double_spaced=False)
+    reviewers_for_the_form(folder, reviewers)
     join([manuscript, *figures, *extra], folder / "manuscript_with_figures.pdf")
     print(
         f"{folder.name:34s} manuscript {pages(manuscript)} pages,"
@@ -195,8 +239,8 @@ def main() -> None:
         need(tool)
     submissions.main()
     print()
-    for journal in submissions.JOURNALS:
-        export(submissions.OUT / journal)
+    for journal, spec in submissions.JOURNALS.items():
+        export(submissions.OUT / journal, spec["reviewers"])
 
 
 if __name__ == "__main__":

@@ -1,4 +1,3 @@
-data/alphamissense/kras_scores.parquet
 data/fabry/comparison.parquet
 data/fabry/ranking.parquet
 data/fabry/ranking_16.parquet
@@ -61,5 +60,4 @@ data/stability/doubles_benchmark.parquet
 data/stability/related_to_locked.parquet
 data/stability/test_domains_related_to_training.parquet
 dbt/seeds/protein_split.csv
-notebooks/F_science/14a_stability_kcal.ipynb
-notebooks/F_science/14d_site_map.ipynb
+paper/recorded_output.json

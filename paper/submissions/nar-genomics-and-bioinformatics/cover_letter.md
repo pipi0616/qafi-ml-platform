@@ -54,12 +54,7 @@ disclosure.
 
 We suggest the following 6 reviewers. None has been a co-author or collaborator of ours in the past five years.
 
-1. *(name, e-mail)* — mega-scale or high-throughput folding stability measurement
-2. *(name, e-mail)* — machine-learned prediction of protein stability
-3. *(name, e-mail)* — deep mutational scanning of enzyme or signalling proteins
-4. *(name, e-mail)* — variant effect prediction and its benchmarks
-5. *(name, e-mail)* — protein biophysics: the fold and function split, or chaperone pharmacology
-6. *(name, e-mail)* — statistical identifiability in biological models
+*(suggested reviewers: added from paper/private.toml when the letter is exported.)*
 
 Yours sincerely,
 

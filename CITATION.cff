@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software or its archived artefacts, please cite the archived release."
+type: software
+title: "QAFI ML platform: code, manuscript sources and archived artefacts for \"Two free energies instead of one score\""
+authors:
+  - family-names: Ye
+    given-names: Shaopei
+    affiliation: "Faculty of Biology, Universitat de Barcelona"
+    orcid: "https://orcid.org/0009-0006-3598-0469"
+repository-code: "https://github.com/pipi0616/qafi-ml-platform"
+license: MIT
+keywords:
+  - protein stability
+  - variant effect prediction
+  - deep mutational scanning
+  - thermodynamic model

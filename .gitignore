@@ -67,3 +67,9 @@ logs/
 /paper/submissions/*/cover_letter.docx
 /paper/submissions/*/cover_letter.pdf
 /paper/submissions/*/supplementary/*.pdf
+
+# What a submission needs and a public repository must not carry: the corresponding author's telephone
+# number and the suggested reviewers' names and addresses. paper/export.py reads this file and writes
+# its contents into the Word and PDF files only.
+/paper/private.toml
+/paper/submissions/*/reviewers_private.md

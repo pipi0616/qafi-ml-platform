@@ -1148,7 +1148,9 @@ other papers with the table they come from, and 12 are parsed out of the recorde
 of a notebook that takes hours to run. Those last 12 are reproducible by re-running that
 notebook, but they are not re-derived by the test suite, and a reader auditing this paper should treat
 them as the softest numbers in it. They are listed in S6 Table with their notebook and the line of output
-each is read from.
+each is read from. The repository strips a notebook's outputs when it is committed, so those lines are
+also kept as text beside the registry, which reads them from there, so that these numbers too can be
+rebuilt from the archived release.
 
 The distinction between the two routes is softer than the words suggest. A *recomputed* number is one
 layer of arithmetic over a Parquet file, and those files are written by the same scripts and notebooks;

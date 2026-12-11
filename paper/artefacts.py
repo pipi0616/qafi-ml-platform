@@ -36,11 +36,13 @@ LIST = ROOT / "paper" / "artefacts.txt"
 
 # Public inputs: pinned by release, DOI or accession in config/sources.toml and fetched by the
 # ingestion step. Redistributing them here would be both unnecessary and, for some of them, a
-# licensing question that is not ours to answer.
-INPUTS = ("data/knowledge/", "data/dms/", "data/sites/biolip/")
+# licensing question that is not ours to answer. For one it is answered: AlphaMissense's predictions are
+# CC BY-NC-SA, which an archive released under the MIT licence cannot carry, so the table of its KRAS
+# scores is left out although it is small and a build does open it.
+INPUTS = ("data/knowledge/", "data/dms/", "data/sites/biolip/", "data/alphamissense/")
 
 # Produced by the run that is being traced, so archiving them would archive the output beside its input.
-OUTPUTS = ("paper/figures/", "paper/tables/", "paper/results.json")
+OUTPUTS = ("paper/figures/", "paper/tables/", "paper/results.json", "paper/artefacts.txt")
 
 
 def trace() -> list[str]:

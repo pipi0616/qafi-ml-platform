@@ -112,8 +112,30 @@ dbt/            staging, marts, features, tests
 airflow/        DAG that triggers the Databricks job
 containers/     Dockerfiles: platform image, API image
 infra/dev/      Terraform for every AWS resource
+paper/          the manuscript as a template, the registry that fills in its numbers, the submission builder
 tests/          unit tests and golden tests of published numbers
 ```
+
+## The paper
+
+`paper/` holds the manuscript *Two free energies instead of one score: predicting what a mutation costs a
+protein's fold and its function* as a template. Every number in it is a placeholder: `paper/results.py`
+computes it from a stored artefact, `paper/render.py` fills it in, and a test fails if the text cites a
+number the registry does not hold.
+
+```
+uv run python paper/render.py      # fill the template from the registry
+uv run python paper/results.py     # recompute the registry (also reads the public inputs it is built on)
+uv run python paper/export.py      # build each journal's folder, as Markdown, Word and PDF
+```
+
+The artefacts those scripts read are listed in `paper/artefacts.txt`. The main branch carries no data,
+so they are not on it: each archived release adds them at the paths the scripts expect, which makes the
+archive self-contained. They are derived from public data and keep their sources' terms: MaveDB (CC0),
+ProteinGym (MIT), the mega-scale stability set of Tsuboyama et al. (CC BY 4.0), the supplementary
+energies of Galpern et al. (CC BY 4.0), UniProt (CC BY 4.0), the Protein Data Bank (CC0), BioLiP, and the
+migalastat amenability table of Benjamin et al. The AlphaMissense scores one comparison uses are
+CC BY-NC-SA and are fetched from their own release rather than archived here.
 
 ## Status
 

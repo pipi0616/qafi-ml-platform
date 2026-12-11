@@ -3,9 +3,9 @@
 Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun
 `paper/submissions.py`, or the three folders will stop agreeing with each other.
 
-- manuscript.md — 6,946 words in the file, 4,987 of running text, sections in
+- manuscript.md — 6,973 words in the file, 4,987 of running text, sections in
   this journal's order
-- cover_letter.md — dated 11 December 2026; name 6 reviewers before sending
+- cover_letter.md — dated 11 December 2026; the 6 suggested reviewers are in paper/private.toml and reach the exported letter, not this file
 - figures/ — 7 files, PDF for submission and PNG for preview
 - supplementary/ — the supplementary note and 10 tables
 - data_availability.md, author_contributions.md — the statements this journal takes
@@ -36,16 +36,15 @@ Length: the journal asks that an article not exceed about 5,000 words of text. T
 This journal numbers main-text tables with Roman numerals. The manuscript has no main-text table -- the comparison that was one is now a supplementary table -- so there is nothing to renumber; the supplementary tables keep S1 to S13.
 
 **This journal asks for something the manuscript does not yet carry:**
-- a telephone number and a fax number for the corresponding author, which the title page and the checklist both ask for and the manuscript does not carry
-- manufacturer names and addresses for any brand-name product named in the text
+- the title page and the checklist ask for a telephone and a fax number for the corresponding author: the telephone number is added at export from paper/private.toml, and there is no fax number to give
 
 **Not verified — check on the journal's own page before submitting:**
 - whether the journal's 'about 5,000 words of text' counts figure legends: the running text is under it without them and over it with them (both counts are in the length line above)
 - whether a summarised Methods, with the full protocol in the supplementary note, is acceptable here: the article was condensed to fit every journal's length rule after the guidelines were read, and they were not re-read for this point
 
-Still to supply: the archived release DOI in the data availability statement, and the
-suggested reviewers. The author contributions and the AI disclosure state what was actually
-done, and each author has to confirm them before they are sent.
+Still to supply: the archived release DOI in the data availability statement. The author
+contributions and the AI disclosure state what was actually done, and each author has to
+confirm them before they are sent.
 
 The registry holds 476 numbers; the article quotes 160 of them and the
 supplementary note and the abstracts the others.

@@ -5,10 +5,10 @@ Peng Chen^1^, Lan Wang^2^, Shaopei Ye^3,\*^
 ^1^ Department of Otorhinolaryngology, The Second People's Hospital of Meishan, No. 288 Dongpo Avenue
 South Section 4, Dongpo District, Meishan 620020, Sichuan Province, China
 
-^2^ Department of Otorhinolaryngology Head and Neck Surgery, Chengdu Fifth People's Hospital, Chengdu,
-Sichuan, China
+^2^ Department of Otorhinolaryngology Head and Neck Surgery, Chengdu Fifth People's Hospital, No. 33
+Mashi Street, Wenjiang District, Chengdu 611130, Sichuan Province, China
 
-^3^ Universitat de Barcelona, Barcelona, Spain
+^3^ Faculty of Biology, Universitat de Barcelona, Av. Diagonal 643, 08028 Barcelona, Spain
 
 \* Corresponding author: Shaopei Ye, shaopeiye55@gmail.com
 

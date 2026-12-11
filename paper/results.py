@@ -17,6 +17,7 @@ manuscript cites a claim this file does not produce.
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -37,20 +38,46 @@ FABRY = Path("data/fabry")
 SITES = Path("data/sites")
 NOTEBOOKS = Path("notebooks/F_science")
 OUTPUT = Path("paper/results.json")
+RECORDED = Path("paper/recorded_output.json")
+
+# Set by ``--record``: read the executed notebooks afresh and rewrite the recorded lines from them.
+RECORD = False
+_lines_read: dict[str, set[str]] = {}
 
 
 # --- the three routes ------------------------------------------------------------------------------
 
 
 def notebook_text(name: str) -> str:
-    """Every saved output of a notebook, as one string to search."""
+    """Every saved output of an executed notebook, as one string to search."""
     notebook = json.loads((NOTEBOOKS / name).read_text())
     pieces = []
     for cell in notebook["cells"]:
         for output in cell.get("outputs", []):
             pieces.append("".join(output.get("text", [])))
             pieces.append("".join(output.get("data", {}).get("text/plain", [])))
-    return "\n".join(pieces)
+    text = "\n".join(pieces)
+    if not text.strip():
+        raise SystemExit(f"{name} has no saved output to record from; run the notebook first")
+    return text
+
+
+def recorded_text(name: str) -> str:
+    """The lines of a notebook's output that this registry reads, as they were recorded.
+
+    The repository strips the outputs from a notebook when it is committed, because an output can carry
+    an account identifier or a local path, so a clone holds every notebook and none of the lines these
+    numbers are read from. The lines that are read are therefore kept as text, in
+    ``paper/recorded_output.json`` -- those lines and no others, for the reason the outputs are stripped
+    at all. ``--record`` rewrites the file from the executed notebooks; without it the file is the
+    source, which is what lets the registry be rebuilt from the archived release.
+    """
+    if not RECORDED.exists():
+        raise SystemExit(f"{RECORDED} is missing; rebuild it with `paper/results.py --record`")
+    lines = json.loads(RECORDED.read_text()).get(name)
+    if not lines:
+        raise SystemExit(f"{RECORDED} holds no recorded line for {name}")
+    return "\n".join(lines)
 
 
 def from_notebook(name: str, pattern: str, group: int = 1, says: str = "") -> tuple[float, str]:
@@ -59,11 +86,12 @@ def from_notebook(name: str, pattern: str, group: int = 1, says: str = "") -> tu
     These are the only numbers in the paper that the test suite does not re-derive, so the provenance
     they carry has to name the notebook: the supplementary table of soft numbers is built from it.
     """
-    text = notebook_text(name)
+    text = notebook_text(name) if RECORD else recorded_text(name)
     match = re.search(pattern, text)
     if match is None:
         raise SystemExit(f"{name}: no output line matches {pattern!r}")
     line = next(line for line in text.splitlines() if match.group(0).split("\n")[0] in line)
+    _lines_read.setdefault(name, set()).add(line)
     # Printed tables use thousands separators; the registry stores the number.
     value = float(match.group(group).replace(",", "").replace(",", ""))
     return value, f"{name} · {says or 'printed output'} · printed as: {line.strip()}"
@@ -2699,7 +2727,19 @@ def collect() -> dict:
 
 
 def main() -> None:
+    global RECORD
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--record",
+        action="store_true",
+        help="read the executed notebooks afresh and rewrite the lines recorded from their output",
+    )
+    RECORD = parser.parse_args().record
     claims = collect()
+    if RECORD:
+        recorded = {name: sorted(lines) for name, lines in sorted(_lines_read.items())}
+        RECORDED.write_text(json.dumps(recorded, indent=1, ensure_ascii=False) + "\n")
+        print(f"recorded {sum(map(len, recorded.values()))} lines of notebook output in {RECORDED}")
     OUTPUT.write_text(json.dumps(claims, indent=1, ensure_ascii=False) + "\n")
     table = pd.DataFrame(claims).T
     print(table.to_string())

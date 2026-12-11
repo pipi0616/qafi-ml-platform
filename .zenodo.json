@@ -1,0 +1,35 @@
+{
+  "title": "QAFI ML platform: code, manuscript sources and archived artefacts for \"Two free energies instead of one score\"",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Ye, Shaopei",
+      "affiliation": "Faculty of Biology, Universitat de Barcelona",
+      "orcid": "0009-0006-3598-0469"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Chen, Peng",
+      "affiliation": "Department of Otorhinolaryngology, The Second People's Hospital of Meishan",
+      "orcid": "0009-0001-1105-6638",
+      "type": "Supervisor"
+    },
+    {
+      "name": "Wang, Lan",
+      "affiliation": "Department of Otorhinolaryngology Head and Neck Surgery, Chengdu Fifth People's Hospital",
+      "type": "Researcher"
+    }
+  ],
+  "description": "<p>The code, the manuscript sources and the intermediate artefacts behind the manuscript <em>Two free energies instead of one score: predicting what a mutation costs a protein's fold and its function</em> (Chen, Wang and Ye).</p><p>The manuscript is a template whose numbers are placeholders. <code>paper/results.py</code> computes every number from the artefacts listed in <code>paper/artefacts.txt</code>, which this archive carries at the paths the scripts read them from, and <code>paper/render.py</code> fills the template from that registry, so a number in the text can be checked against the artefact it came from without a GPU and without the cloud.</p><p>The code is released under the MIT licence. The artefacts are derived from public data and keep their sources' terms: MaveDB (CC0), ProteinGym (MIT), the mega-scale stability set of Tsuboyama et al. (CC BY 4.0), the supplementary energies of Galpern et al. (CC BY 4.0), UniProt (CC BY 4.0), the Protein Data Bank (CC0), BioLiP and the migalastat amenability table of Benjamin et al. No input is redistributed, and the AlphaMissense scores a build also reads are left out because they are licensed CC BY-NC-SA.</p>",
+  "keywords": [
+    "protein stability",
+    "variant effect prediction",
+    "deep mutational scanning",
+    "thermodynamic model",
+    "identifiability",
+    "protein language model"
+  ]
+}
