@@ -131,7 +131,8 @@ uv run python paper/export.py      # build each journal's folder, as Markdown, W
 
 The artefacts those scripts read are listed in `paper/artefacts.txt`. The main branch carries no data,
 so they are not on it: each archived release adds them at the paths the scripts expect, which makes the
-archive self-contained. They are derived from public data and keep their sources' terms: MaveDB (CC0),
+archive self-contained. The release the manuscript was produced from is v1.0.0, archived at
+[doi.org/10.5281/zenodo.25086471](https://doi.org/10.5281/zenodo.25086471). They are derived from public data and keep their sources' terms: MaveDB (CC0),
 ProteinGym (MIT), the mega-scale stability set of Tsuboyama et al. (CC BY 4.0), the supplementary
 energies of Galpern et al. (CC BY 4.0), UniProt (CC BY 4.0), the Protein Data Bank (CC0), BioLiP, and the
 migalastat amenability table of Benjamin et al. The AlphaMissense scores one comparison uses are

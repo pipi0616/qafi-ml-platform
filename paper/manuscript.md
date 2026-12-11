@@ -684,8 +684,8 @@ the AlphaMissense scores for KRAS, because those predictions are distributed und
 licence; it is extracted from the pinned release instead.
 
 The code is at https://github.com/pipi0616/qafi-ml-platform under the MIT licence, and the release this manuscript was
-produced from, with those artefacts at the paths the scripts read them from, is archived at *(to fill
-in: archived release DOI)*.
+produced from, with those artefacts at the paths the scripts read them from, is archived on
+Zenodo as release v1.0.0, https://doi.org/10.5281/zenodo.25086471.
 
 The manuscript itself is in the repository as a template whose numbers are placeholders, with the script
 that fills them from the registry. Rendering it is the fastest way to check that a number in the text is

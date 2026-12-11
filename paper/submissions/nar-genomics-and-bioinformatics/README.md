@@ -3,7 +3,7 @@
 Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun
 `paper/submissions.py`, or the three folders will stop agreeing with each other.
 
-- manuscript.md — 7,128 words in the file, 4,987 of running text, sections in
+- manuscript.md — 7,127 words in the file, 4,987 of running text, sections in
   this journal's order
 - cover_letter.md — dated 11 December 2026; the 6 suggested reviewers are in paper/private.toml and reach the exported letter, not this file
 - figures/ — 7 files, PDF for submission and PNG for preview
@@ -34,9 +34,8 @@ Applied:
 **Not verified — check on the journal's own page before submitting:**
 - whether a summarised Methods, with the full protocol in the supplementary note, is acceptable here: the article was condensed to fit every journal's length rule after the guidelines were read, and they were not re-read for this point
 
-Still to supply: the archived release DOI in the data availability statement. The author
-contributions and the AI disclosure state what was actually done, and each author has to
-confirm them before they are sent.
+Nothing in these files is left to fill in. The author contributions and the AI disclosure
+state what was actually done, and each author has to confirm them before they are sent.
 
 The registry holds 476 numbers; the article quotes 160 of them and the
 supplementary note and the abstracts the others.

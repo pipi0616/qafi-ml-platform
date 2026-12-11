@@ -832,9 +832,8 @@ def main() -> None:
             readme += [f"- {item}" for item in spec["unverified"]]
         readme += [
             "",
-            "Still to supply: the archived release DOI in the data availability statement. The author",
-            "contributions and the AI disclosure state what was actually done, and each author has to",
-            "confirm them before they are sent.",
+            "Nothing in these files is left to fill in. The author contributions and the AI disclosure",
+            "state what was actually done, and each author has to confirm them before they are sent.",
             "",
             f"The registry holds {len(registry)} numbers; the article quotes {quoted} of them and the",
             "supplementary note and the abstracts the others.",

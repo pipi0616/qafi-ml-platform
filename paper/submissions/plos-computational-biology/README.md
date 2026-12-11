@@ -27,9 +27,8 @@ Applied:
 **Not verified — check on the journal's own page before submitting:**
 - whether a summarised Methods, with the full protocol in the supplementary note, is acceptable here: the article was condensed to fit every journal's length rule after the guidelines were read, and they were not re-read for this point
 
-Still to supply: the archived release DOI in the data availability statement. The author
-contributions and the AI disclosure state what was actually done, and each author has to
-confirm them before they are sent.
+Nothing in these files is left to fill in. The author contributions and the AI disclosure
+state what was actually done, and each author has to confirm them before they are sent.
 
 The registry holds 476 numbers; the article quotes 160 of them and the
 supplementary note and the abstracts the others.
