@@ -40,6 +40,10 @@ DOUBLE_COLUMN = 7.1
 
 def use() -> None:
     """Apply the manuscript's rcParams. Call once per figure script."""
+    # The figures are written to files and never shown, and a file should not depend on the machine
+    # that drew it: the windowing backend a laptop picks rounds a canvas to a different number of
+    # pixels than the one a server has.
+    plt.switch_backend("Agg")
     mpl.rcParams.update(
         {
             "figure.facecolor": SURFACE,

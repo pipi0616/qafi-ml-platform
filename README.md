@@ -130,16 +130,24 @@ uv run python paper/export.py      # build each journal's folder, as Markdown, W
 ```
 
 The artefacts those scripts read are listed in `paper/artefacts.txt`. The main branch carries no data,
-so they are not on it: each archived release adds them at the paths the scripts expect, which makes the
-archive self-contained. The releases are archived at
-[doi.org/10.5281/zenodo.25086470](https://doi.org/10.5281/zenodo.25086470); the manuscript names the one it
-was produced from.
+so they are not on it: each archived release adds them at the paths the scripts expect. The releases are
+archived at [doi.org/10.5281/zenodo.25086470](https://doi.org/10.5281/zenodo.25086470); the manuscript
+names the one it was produced from.
+
+From an archived release alone the template renders, the tables build and the figures draw. Recomputing
+the registry opens three public inputs as well, which are pinned in `config/sources.toml` and fetched
+rather than archived: the Swiss-Prot flat file of the human proteome (`data/knowledge/`), the fitness
+tables deposited with the PSD95-PDZ3 library (`data/dms/`), and the KRAS rows of AlphaMissense's
+predictions (`data/alphamissense/kras_scores.parquet`), without which one panel of Fig. 2 is also drawn
+without its AlphaMissense row. Fig. 3 is drawn from the tables stored under `data/sites/`;
+`paper/figures/fig_site_map.py --derive` recomputes them, and that is the one step that reads BioLiP.
 
 The artefacts are derived from public data and keep their sources' terms: MaveDB (CC0), ProteinGym (MIT),
 the mega-scale stability set of Tsuboyama et al. (CC BY 4.0), the supplementary energies of Galpern et al.
-(CC BY 4.0), UniProt (CC BY 4.0), the Protein Data Bank (CC0), BioLiP, and the migalastat amenability
-table of Benjamin et al. The AlphaMissense scores one comparison uses are CC BY-NC-SA and are fetched
-from their own release rather than archived here.
+(CC BY 4.0), UniProt (CC BY 4.0), the Protein Data Bank (CC0), BioLiP, the sequencing reads Faure et al.
+deposited in GEO (GSE184042), and the migalastat amenability table of Benjamin et al. The AlphaMissense
+scores one comparison uses are CC BY-NC-SA and are fetched from their own release rather than archived
+here.
 
 To run the model rather than reproduce the paper, see [`examples/`](examples/): the trained weights and
 one worked example, KRAS, with its sample input and expected output.

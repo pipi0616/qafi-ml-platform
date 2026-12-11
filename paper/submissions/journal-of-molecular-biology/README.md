@@ -3,7 +3,7 @@
 Built from the template `paper/manuscript.md` and the registry; do not edit here, edit the
 template and rerun `paper/export.py`, or the folders will stop agreeing with each other.
 
-- manuscript.md — 7,928 words in the file, 4,987 of running text, sections in
+- manuscript.md — 8,049 words in the file, 4,987 of running text, sections in
   this journal's order
 - cover_letter.md — dated 11 December 2026; the 6 suggested reviewers are in paper/private.toml and reach reviewers_private.md for the submission system, not the letter
 - figures/ — 7 files, PDF for submission and PNG for preview
@@ -41,5 +41,5 @@ Applied:
 Nothing in these files is left to fill in. The author contributions and the AI disclosure
 state what was actually done, and each author has to confirm them before they are sent.
 
-The registry holds 497 numbers; the article quotes 162 of them and the
+The registry holds 501 numbers; the article quotes 162 of them and the
 supplementary note and the abstracts the others.

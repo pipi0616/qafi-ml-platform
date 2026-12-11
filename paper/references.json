@@ -1133,5 +1133,33 @@
   "journal_abbrev": "Nat Biotechnol",
   "volume": "35",
   "pages": "1026–1028"
+ },
+ "faure2020": {
+  "authors": [
+   {
+    "family": "Faure",
+    "given": "Andre J."
+   },
+   {
+    "family": "Schmiedel",
+    "given": "Jörn M."
+   },
+   {
+    "family": "Baeza-Centurion",
+    "given": "Pablo"
+   },
+   {
+    "family": "Lehner",
+    "given": "Ben"
+   }
+  ],
+  "year": 2020,
+  "title": "DiMSum: an error model and pipeline for analyzing deep mutational scanning data and diagnosing common experimental pathologies",
+  "kind": "article",
+  "doi": "10.1186/s13059-020-02091-3",
+  "journal": "Genome Biology",
+  "journal_abbrev": "Genome Biol",
+  "volume": "21",
+  "pages": "207"
  }
 }

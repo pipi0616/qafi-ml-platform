@@ -346,6 +346,16 @@ single score on every protein is only this — the one number it gives is the on
 
 ## N1.5 Additivity: the link function and the benchmark's rows
 
+### Where the library's fitness comes from
+
+The fitness values of the PDZ3 library used here are not the tables deposited with it. They are computed
+from the library's deposited sequencing reads (GEO GSE184042) by the repository's own pipeline, which
+runs DiMSum on them with the settings and the double-mutant filter of the published analysis. The two
+agree on the variants both hold: over {{pdz3_reads_shared_abundance:,}} abundance variants the two
+fitness values correlate at {{pdz3_reads_pearson_abundance:.6f}} (Pearson), and over
+{{pdz3_reads_shared_binding:,}} binding variants at {{pdz3_reads_pearson_binding:.6f}}. The recomputed
+tables are the ones in the archive.
+
 ### What the inversion assumes
 
 Inverting the readout needs the library's wild-type folding and functional energies, which its scores

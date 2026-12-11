@@ -1,3 +1,11 @@
+data/dms/results/abundance/fitness/psd95_pdz3_abundance/fitness_doubles.txt
+data/dms/results/abundance/fitness/psd95_pdz3_abundance/fitness_silent.txt
+data/dms/results/abundance/fitness/psd95_pdz3_abundance/fitness_singles.txt
+data/dms/results/abundance/fitness/psd95_pdz3_abundance/fitness_wildtype.txt
+data/dms/results/binding/fitness/psd95_pdz3_binding/fitness_doubles.txt
+data/dms/results/binding/fitness/psd95_pdz3_binding/fitness_silent.txt
+data/dms/results/binding/fitness/psd95_pdz3_binding/fitness_singles.txt
+data/dms/results/binding/fitness/psd95_pdz3_binding/fitness_wildtype.txt
 data/fabry/comparison.parquet
 data/fabry/ranking.parquet
 data/fabry/ranking_16.parquet

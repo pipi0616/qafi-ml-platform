@@ -1664,7 +1664,7 @@ def stability_claims() -> dict:
 
 
 def additivity_claims() -> dict:
-    """Free energies add and fitness does not, recomputed from the authors' own deposited fitness."""
+    """Free energies add and fitness does not, on the PDZ3 library's fitness as computed from its reads."""
     path = PAIRED / "additivity.parquet"
     if not path.exists():
         return {}
@@ -2750,6 +2750,33 @@ def leakage_claims() -> dict:
     return claims
 
 
+def reads_claims() -> dict:
+    """The PDZ3 library's fitness as this repository computes it from the reads, against the deposit.
+
+    The additivity panel does not use the fitness tables Faure et al. deposited. It uses the tables the
+    reads-to-fitness pipeline writes from their sequencing reads, which is a substitution a reader is
+    owed a number for: how closely the two agree, over the variants both hold.
+    """
+    from qafi_core import dms
+
+    out = {}
+    for assay, name in (("abundance", "Abundance"), ("binding", "Binding")):
+        ours = dms.read_fitness(f"data/dms/results/{assay}/fitness/psd95_pdz3_{assay}")
+        deposited = dms.read_published(f"data/dms/GSE184042_fitness_PSD95-PDZ3_{name}_supp.txt.gz")
+        _, summary = dms.compare(ours, deposited)
+        out[f"pdz3_reads_pearson_{assay}"] = (
+            float(summary["pearson"]),
+            "computed",
+            f"Pearson correlation of {assay} fitness, recomputed from the reads against the deposited table",
+        )
+        out[f"pdz3_reads_shared_{assay}"] = (
+            int(summary["shared"]),
+            "computed",
+            f"{assay} variants both tables hold, which is what that correlation is over",
+        )
+    return out
+
+
 def archive_claims() -> dict:
     """The artefact set the data availability statement promises, measured rather than asserted.
 
@@ -2798,6 +2825,7 @@ def collect() -> dict:
         ("proteome", proteome_claims),
         ("published", published_claims),
         ("leakage", leakage_claims),
+        ("reads", reads_claims),
         ("archive", archive_claims),
     ]:
         for key, entry in builder().items():

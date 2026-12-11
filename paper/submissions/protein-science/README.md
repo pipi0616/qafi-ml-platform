@@ -45,5 +45,5 @@ This journal numbers main-text tables with Roman numerals. The manuscript has no
 Nothing in these files is left to fill in. The author contributions and the AI disclosure
 state what was actually done, and each author has to confirm them before they are sent.
 
-The registry holds 497 numbers; the article quotes 162 of them and the
+The registry holds 501 numbers; the article quotes 162 of them and the
 supplementary note and the abstracts the others.

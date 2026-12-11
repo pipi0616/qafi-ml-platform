@@ -16,7 +16,15 @@ c  Pockets that real drugs occupy, each ranked inside its own protein, active-si
 Everything is read from disk; nothing is refitted here. The two energies behind the maps come from 14c,
 the maps themselves from 14d (``data/sites/positions.parquet`` and ``data/sites/pocket_targets.parquet``).
 
-Run: uv run python -I paper/figures/fig_site_map.py
+The script does two things that are kept apart. Deriving the three tables reads the two annotation files,
+the pinned Swiss-Prot release and BioLiP, and stores what it computes under ``data/sites``; drawing reads
+only those stored tables. The stored tables are also what the manuscript's registry reads and what the
+archive carries, so the figure, the numbers in the text and the archive rest on one derivation. That
+matters most for BioLiP, whose file is replaced every week and carries no version: redrawing the figure
+cannot quietly move it to a later copy than the one the text was written from.
+
+Run: uv run python -I paper/figures/fig_site_map.py            # draw from the stored tables
+     uv run python -I paper/figures/fig_site_map.py --derive   # recompute them from the two files first
 """
 
 from __future__ import annotations
@@ -381,14 +389,71 @@ def report(uniprot: pd.DataFrame, biolip: pd.DataFrame, pockets: pd.DataFrame) -
         )
 
 
-def main() -> None:
-    style.use()
+def derive() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """The three tables from their sources, stored where the figure and the registry read them.
+
+    This is the only path that opens the Swiss-Prot flat file and BioLiP.
+    """
     uniprot, positions = uniprot_rows()
     sequences = pd.read_parquet(SEQUENCES).set_index("uniprot_id").sequence.to_dict()
     # BioLiP's annotation file is 78 MB gzipped, so panels b and c share one read of it.
     lines = sites.read_biolip(BIOLIP, set(positions.uniprot_id) | {u for u, _, _ in DRUGS.values()})
     biolip = biolip_rows(positions, lines, sequences)
     pockets = pocket_rows(positions, lines, sequences)
+    # The panel marks what the Results treats as the test: a pocket against compact patches of its own
+    # size in its own protein, not against that protein's other residues taken one at a time.
+    spatial = MAP / "pocket_spatial_null.parquet"
+    if spatial.exists():
+        # A separate column, never the `p` one. Overwriting `p` here made the artefact mean two
+        # different things depending on which script ran last, and silently turned the registry's
+        # residue-level counts into the patch-null counts.
+        against_patches = pd.read_parquet(spatial).set_index("pocket")["p spatial"].to_dict()
+        pockets = pockets.assign(p_spatial=pockets.pocket.map(against_patches))
+    else:
+        pockets = pockets.assign(p_spatial=np.nan)
+
+    # Parquet does not carry a frame's attrs, and neither the registry nor the drawing reruns this
+    # derivation, so the counts that sit beside each table become columns of it.
+    uniprot.assign(
+        source="uniprot",
+        non_metal_in_map=uniprot.attrs["in_map"],
+        metal_in_map=uniprot.attrs["metal_in_map"],
+        functional_with_metals=uniprot.attrs["functional_with_metals"],
+        mixed_with_metals=uniprot.attrs["mixed_with_metals"],
+        proteins=uniprot.attrs["proteins"],
+        swissprot_sites=uniprot.attrs["sites"],
+        swissprot_proteins=uniprot.attrs["site_proteins"],
+    ).to_parquet(MAP / "enrichment_uniprot.parquet")
+    biolip.assign(source="biolip").to_parquet(MAP / "enrichment_biolip.parquet")
+    pockets.to_parquet(MAP / "drug_pockets.parquet", index=False)
+    pd.Series(dict(biolip.attrs)).to_frame("value").to_parquet(MAP / "biolip_summary.parquet")
+    return stored()
+
+
+def stored() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """The three tables as the last derivation stored them, with their counts back beside them."""
+    uniprot = pd.read_parquet(MAP / "enrichment_uniprot.parquet")
+    first = uniprot.iloc[0]
+    uniprot.attrs.update(
+        proteins=int(first["proteins"]),
+        sites=int(first["swissprot_sites"]),
+        site_proteins=int(first["swissprot_proteins"]),
+        in_map=int(first["non_metal_in_map"]),
+        metal_in_map=int(first["metal_in_map"]),
+        functional_with_metals=float(first["functional_with_metals"]),
+        mixed_with_metals=float(first["mixed_with_metals"]),
+    )
+    biolip = pd.read_parquet(MAP / "enrichment_biolip.parquet")
+    summary = pd.read_parquet(MAP / "biolip_summary.parquet")["value"]
+    biolip.attrs.update({name: int(summary[name]) for name in ("proteins", "contacts", "agree", "tested")})
+    biolip.attrs["p"] = float(summary["p"])
+    pockets = pd.read_parquet(MAP / "drug_pockets.parquet")
+    return uniprot, biolip, pockets
+
+
+def main() -> None:
+    style.use()
+    uniprot, biolip, pockets = derive() if "--derive" in sys.argv[1:] else stored()
 
     fig = plt.figure(figsize=(style.DOUBLE_COLUMN, 5.3))
     grid = fig.add_gridspec(2, 2, height_ratios=[1.0, 1.65], hspace=0.7, wspace=0.42)
@@ -417,20 +482,8 @@ def main() -> None:
         f"\nnucleic-acid contacts, metals excluded\n{biolip.attrs['agree']} of {biolip.attrs['tested']} "
         f"proteins agree (sign test p = {biolip.attrs['p']:.0e})",
     )
-    # Twenty-one pre-listed pockets are twenty-one tests of one hypothesis, so the panel titles report
-    # the count that survives a false-discovery correction over that family rather than the raw count,
-    # and they count only the pre-listed pockets: the ones added afterwards are drawn but not tallied.
-    # The panel marks what the Results treats as the test: a pocket against compact patches of its own
-    # size in its own protein, not against that protein's other residues taken one at a time.
-    spatial = Path("data/sites/pocket_spatial_null.parquet")
-    if spatial.exists():
-        # A separate column, never the `p` one. Overwriting `p` here made the artefact mean two
-        # different things depending on which script ran last, and silently turned the registry's
-        # residue-level counts into the patch-null counts.
-        against_patches = pd.read_parquet(spatial).set_index("pocket")["p spatial"].to_dict()
-        pockets = pockets.assign(p_spatial=pockets.pocket.map(against_patches))
-    else:
-        pockets = pockets.assign(p_spatial=np.nan)
+    # Twenty-one pre-listed pockets are twenty-one tests of one hypothesis, so the panel titles count
+    # only the pre-listed pockets: the ones added afterwards are drawn but not tallied.
     prelisted = pockets[pockets["listed in advance"]]
     cut = 0.05
     for ax, kind, label, legend in [
@@ -450,20 +503,6 @@ def main() -> None:
     for ax, letter, dx in [(ax_a, "a", -0.26), (ax_b, "b", -0.26), (ax_c, "c", -0.62), (ax_d, "d", -0.62)]:
         style.panel_label(ax, letter, dx=dx)
     path = style.save(fig, "fig_site_map")
-    # The manuscript's registry reads these instead of a number typed into prose.
-    artefacts = Path("data/sites")
-    # Parquet does not carry a frame's attrs, and the registry reads this file rather than rerunning
-    # the figure, so the curation counts become columns.
-    uniprot.assign(
-        source="uniprot",
-        non_metal_in_map=uniprot.attrs["in_map"],
-        metal_in_map=uniprot.attrs["metal_in_map"],
-        functional_with_metals=uniprot.attrs["functional_with_metals"],
-        mixed_with_metals=uniprot.attrs["mixed_with_metals"],
-    ).to_parquet(artefacts / "enrichment_uniprot.parquet")
-    biolip.assign(source="biolip").to_parquet(artefacts / "enrichment_biolip.parquet")
-    pockets.to_parquet(artefacts / "drug_pockets.parquet", index=False)
-    pd.Series(dict(biolip.attrs)).to_frame("value").to_parquet(artefacts / "biolip_summary.parquet")
     report(uniprot, biolip, pockets)
     print(f"\nwrote {path}")
 

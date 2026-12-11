@@ -2939,32 +2939,56 @@
   "source": "and its upper bound",
   "section": "leakage"
  },
+ "pdz3_reads_pearson_abundance": {
+  "value": 0.999997,
+  "route": "computed",
+  "source": "Pearson correlation of abundance fitness, recomputed from the reads against the deposited table",
+  "section": "reads"
+ },
+ "pdz3_reads_shared_abundance": {
+  "value": 6291.0,
+  "route": "computed",
+  "source": "abundance variants both tables hold, which is what that correlation is over",
+  "section": "reads"
+ },
+ "pdz3_reads_pearson_binding": {
+  "value": 0.999989,
+  "route": "computed",
+  "source": "Pearson correlation of binding fitness, recomputed from the reads against the deposited table",
+  "section": "reads"
+ },
+ "pdz3_reads_shared_binding": {
+  "value": 7901.0,
+  "route": "computed",
+  "source": "binding variants both tables hold, which is what that correlation is over",
+  "section": "reads"
+ },
  "archive_files": {
-  "value": 66.0,
+  "value": 74.0,
   "route": "computed",
   "source": "files the manuscript is built from",
   "section": "archive"
  },
  "archive_megabytes": {
-  "value": 41.652499,
+  "value": 44.888756,
   "route": "computed",
   "source": "their total size, uncompressed",
   "section": "archive"
  },
  "archive_parquet_megabytes": {
-  "value": 41.15994,
+  "value": 41.161676,
   "route": "computed",
   "source": "how much of that is Parquet",
   "section": "archive"
  },
  "claims_total": {
-  "value": 497,
+  "value": 501,
   "route": "computed",
   "source": "numbers the manuscript's registry holds",
   "section": "provenance"
  },
  "claims_computed": {
-  "value": 468,
+  "value": 472,
   "route": "computed",
   "source": "recomputed from stored artefacts on every rebuild",
   "section": "provenance"

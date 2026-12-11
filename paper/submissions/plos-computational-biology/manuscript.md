@@ -573,7 +573,7 @@ null.
 
 Every number in this paper is read from a stored artefact by a registry that the manuscript is rendered
 through, and a test fails if the text cites a number the registry does not hold. Of its
-497 numbers, 468 are recomputed from stored artefacts, 17
+501 numbers, 472 are recomputed from stored artefacts, 17
 are quoted from other papers, and 12 are parsed from a notebook's recorded output and
 are the softest numbers here (S6 Table).
 

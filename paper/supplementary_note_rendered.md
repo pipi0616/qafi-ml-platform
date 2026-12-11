@@ -346,6 +346,16 @@ single score on every protein is only this — the one number it gives is the on
 
 ## N1.5 Additivity: the link function and the benchmark's rows
 
+### Where the library's fitness comes from
+
+The fitness values of the PDZ3 library used here are not the tables deposited with it. They are computed
+from the library's deposited sequencing reads (GEO GSE184042) by the repository's own pipeline, which
+runs DiMSum on them with the settings and the double-mutant filter of the published analysis. The two
+agree on the variants both hold: over 6,291 abundance variants the two
+fitness values correlate at 0.999997 (Pearson), and over
+7,901 binding variants at 0.999989. The recomputed
+tables are the ones in the archive.
+
 ### What the inversion assumes
 
 Inverting the readout needs the library's wild-type folding and functional energies, which its scores
@@ -1174,7 +1184,7 @@ Every number in this paper is read from an artefact in the repository, produced 
 `config/sources.toml`, by a single registry that the manuscript is rendered through: the text holds named
 placeholders, rendering fails if a name is missing, and a test fails if the text cites a number the
 registry does not hold. That is weaker than re-deriving every number from raw input on every run, and the
-difference is worth naming. Of the 497 numbers in the registry, 468 are
+difference is worth naming. Of the 501 numbers in the registry, 472 are
 recomputed from stored artefacts whenever the registry is rebuilt, 17 are quoted from
 other papers with the table they come from, and 12 are parsed out of the recorded output
 of a notebook that takes hours to run. Those last 12 are reproducible by re-running that

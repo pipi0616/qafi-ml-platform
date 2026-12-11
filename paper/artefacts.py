@@ -39,7 +39,12 @@ LIST = ROOT / "paper" / "artefacts.txt"
 # licensing question that is not ours to answer. For one it is answered: AlphaMissense's predictions are
 # CC BY-NC-SA, which an archive released under the MIT licence cannot carry, so the table of its KRAS
 # scores is left out although it is small and a build does open it.
-INPUTS = ("data/knowledge/", "data/dms/", "data/sites/biolip/", "data/alphamissense/")
+#
+# The prefix under data/dms/ is the fitness the authors of the PDZ3 library deposited in GEO, and it is
+# no wider than that on purpose. The rest of that directory is what this repository's own pipeline
+# computed from the library's reads: nobody publishes those tables, so they are artefacts, and a rule
+# that excluded the whole directory once left six files a figure opens out of the archive.
+INPUTS = ("data/knowledge/", "data/dms/GSE184042_", "data/sites/biolip/", "data/alphamissense/")
 
 # Produced by the run that is being traced, so archiving them would archive the output beside its input.
 OUTPUTS = ("paper/figures/", "paper/tables/", "paper/results.json", "paper/artefacts.txt")
@@ -94,11 +99,16 @@ def trace() -> list[str]:
 
     results.collect()
 
+    # A figure script that keeps a derivation behind --derive is traced with it, so that the archive
+    # carries what the derivation reads as well as the tables it stores. The others ignore the flag.
+    argv = sys.argv
     for script in sorted((ROOT / "paper" / "figures").glob("*.py")) + [ROOT / "paper" / "tables.py"]:
+        sys.argv = [str(script), "--derive"]
         try:
             runpy.run_path(str(script), run_name="__main__")
         except SystemExit:
             pass
+    sys.argv = argv
 
     builtins.open, gzip.open = plain_open, gz_open
     Path.read_text, Path.read_bytes = read_text, read_bytes
