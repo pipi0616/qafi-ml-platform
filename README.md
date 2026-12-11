@@ -20,18 +20,18 @@ challenges) from research scripts into that system.
 |---|---|---|
 | **Predict folding stability in kcal/mol** | Median Spearman 0.76 per domain on the published mega-scale split, against ThermoMPNN's 0.77 and SPURS' 0.83; beats the zero-parameter baseline of burial-weighted language-model log-odds (0.58) | [14a](notebooks/F_science/14a_stability_kcal.ipynb) |
 | **Turn sequencing reads into fitness** | Reprocessed a published experiment from raw FASTQ: **Pearson 1.0000** against the authors' deposited values, on both phenotypes | [14b](notebooks/F_science/14b_reads_to_fitness.ipynb) |
-| **Separate stability from function** | On KRAS, held out with its only relative: the folding energy tracks measured folding, the functional energy tracks binding to all six partners — **7 of 7** in direction, 6 significant when whole positions are resampled. Across the four held-out proteins measured both ways the folding side holds in **4 of 4** and the functional side in 3, CRX the cleanest (0.435 against 0.112). One ESM-2 score gives the same answer for both | [14c](notebooks/F_science/14c_two_energies.ipynb), [14g](notebooks/F_science/14g_paired_data_ceiling.ipynb) |
-| **Say how much more paired data would help** | A survey of MaveDB's whole public corpus: **11** proteins have ≥500 variants measured both ways, the model already used 9, and adding the other two changes nothing measurable. The limit is the experiments that exist, not the pipeline | [14g](notebooks/F_science/14g_paired_data_ceiling.ipynb) |
+| **Separate stability from function** | On KRAS, held out with its only relative: the folding energy tracks measured folding, the functional energy tracks binding to all six partners — **7 of 7** in direction, 6 significant when whole positions are resampled. Across the four held-out proteins measured both ways the folding side holds in **4 of 4** and the functional side in 3, CRX the cleanest (0.438 against 0.108). On accuracy the folding energy is ahead of a free ESM-2 score and the functional energy is not | [14c](notebooks/F_science/14c_two_energies.ipynb), [14g](notebooks/F_science/14g_paired_data_ceiling.ipynb) |
+| **Say how much more paired data would help** | A survey of MaveDB's whole public release: **16** human proteins have ≥500 variants measured both ways, 13 of them where a model could train on them. The model uses 9, and adding the other four changes nothing measurable (p = 0.11). The limit is the experiments that exist, not the pipeline | [14g](notebooks/F_science/14g_paired_data_ceiling.ipynb) |
 | **Predict combinations** | Energies add: ~5,000 unseen double mutants of a training protein at **R² 0.74 and 0.84** (singles to doubles); adding fitness instead gives a negative R². On the published double-mutant benchmark, the 22,081 doubles of the held-out domains, summing our singles scores **0.496 Spearman** against ThermoMPNN-additive's 0.45 and SPURS-additive's 0.52 | [14c](notebooks/F_science/14c_two_energies.ipynb), [14a](notebooks/F_science/14a_stability_kcal.ipynb) |
-| **Map what each position is for** | Positions called functionally costly are enriched **3.3×** for UniProt active and binding sites (structural ones are depleted). The KRAS switch-II and ABL1 myristoyl pockets, which marketed drugs bind, land in the top quarter of their own protein. Served through the API and the agent | [14d](notebooks/F_science/14d_site_map.ipynb) |
-| **Tell which variants a drug can rescue** | Migalastat's published amenability list for GLA: **AUROC 0.769** against 0.725 for a zero-shot language model, on a protein absent from every split | [14e](notebooks/F_science/14e_chaperone_rescue.ipynb) |
+| **Map what each position is for** | Positions called functionally costly are enriched **6.3×** for Swiss-Prot active and binding sites on 118 proteins and **7.2×** across 20,516 human proteins never used in fitting, while structurally costly ones are depleted (0.36× and 0.28×). Of 21 pockets of marketed drugs listed in advance, 9 beat compact patches of their own protein; allosteric pockets are where it is weakest. Served through the API and the agent | [14d](notebooks/F_science/14d_site_map.ipynb) |
+| **Tell which variants a drug can rescue** | Migalastat's published amenability list for GLA, a protein absent from every split: the functional energy alone, nothing fitted, ranks responders at **AUROC 0.760**, against 0.729 for a zero-shot language model (a lead that is not significant) and 0.693 for our own folding energy (significant) | [14e](notebooks/F_science/14e_chaperone_rescue.ipynb) |
 | **Say what the model is worth before any measurement** | On 128 held-out assays it ranks variants at **0.58 Spearman** with nothing measured, against 0.42 for a free zero-shot model (better in 97% of them). The standard few-shot pipeline needs ~288 measured variants to match that — three 96-well plates. A guided design loop then finds **7 of the top 1%** against 4 for random picking | [14x](notebooks/F_science/14x_low_n_and_design.ipynb) |
 | **Tell a generator which positions it may not change** | Inverse folding alone cannot find them: AUROC **0.532 at p = 0.28** on the KRAS positions that lose binding while folding is fine, and last of seven rankings once an assay reads activity. Distance and burial cannot either (0.530). Our functional energy beats the conservation ranking published work falls back on across 146 held-out assays, **p = 6.3e-11** | [15c](notebooks/G_design/15c_which_positions.ipynb) |
 | **Add to a generator that already saw these proteins** | ProteinMPNN was pretrained on their structures, so the ablation is the test: generator alone 0.496 median Spearman, **generator plus our two energies 0.612, better in 130 of 132 assays** (p = 2.5e-23); adding ESM-2 instead reaches 0.527. Our folding energy alone scores 0.621, so for ranking we add more than the generator does | [15b](notebooks/G_design/15b_variant_ablation.ipynb) |
 | **Run a design campaign that can be audited** | Intent screened against an allow-list, positions ranked, the protected set hashed into the provenance; 560 positions, 280 held fixed, four designs changing 245-259 positions and **none touching a protected position** | [15d](notebooks/G_design/15d_campaign_pipeline.ipynb) |
 | **Score the proteome and serve it** | 217,670,004 missense variants of 20,652 human proteins; a lookup scans 6.5 MB of a 2.6 GB table, ~0.15 s per request warm | [09c](notebooks/C_ml/09c_proteome_scoring.ipynb), [10](notebooks/D_serving_ai/10a_lake_athena.ipynb) |
 
-Every number is reproduced by its notebook and recorded in MLflow.
+Every number is reproduced by its notebook and recorded in MLflow. Where the manuscript in [`paper/`](paper/) reports the same result, the row quotes the manuscript, whose numbers are computed by `paper/results.py` for the published model; the chapter records under `docs/` keep each number as its notebook first produced it, sometimes under a different protocol, so a few differ from this table.
 
 **Start here: [`docs/contributions.md`](docs/contributions.md)** — what is new in the method, in how it is
 validated and in how it is built, each claim with its number and its notebook, and a section on what is
@@ -131,12 +131,18 @@ uv run python paper/export.py      # build each journal's folder, as Markdown, W
 
 The artefacts those scripts read are listed in `paper/artefacts.txt`. The main branch carries no data,
 so they are not on it: each archived release adds them at the paths the scripts expect, which makes the
-archive self-contained. The release the manuscript was produced from is v1.0.0, archived at
-[doi.org/10.5281/zenodo.25086471](https://doi.org/10.5281/zenodo.25086471). They are derived from public data and keep their sources' terms: MaveDB (CC0),
-ProteinGym (MIT), the mega-scale stability set of Tsuboyama et al. (CC BY 4.0), the supplementary
-energies of Galpern et al. (CC BY 4.0), UniProt (CC BY 4.0), the Protein Data Bank (CC0), BioLiP, and the
-migalastat amenability table of Benjamin et al. The AlphaMissense scores one comparison uses are
-CC BY-NC-SA and are fetched from their own release rather than archived here.
+archive self-contained. The releases are archived at
+[doi.org/10.5281/zenodo.25086470](https://doi.org/10.5281/zenodo.25086470); the manuscript names the one it
+was produced from.
+
+The artefacts are derived from public data and keep their sources' terms: MaveDB (CC0), ProteinGym (MIT),
+the mega-scale stability set of Tsuboyama et al. (CC BY 4.0), the supplementary energies of Galpern et al.
+(CC BY 4.0), UniProt (CC BY 4.0), the Protein Data Bank (CC0), BioLiP, and the migalastat amenability
+table of Benjamin et al. The AlphaMissense scores one comparison uses are CC BY-NC-SA and are fetched
+from their own release rather than archived here.
+
+To run the model rather than reproduce the paper, see [`examples/`](examples/): the trained weights and
+one worked example, KRAS, with its sample input and expected output.
 
 ## Status
 
