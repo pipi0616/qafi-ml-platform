@@ -293,6 +293,24 @@ obtained the same rows and, to within run-to-run noise, the same numbers
 is a check on the plumbing rather than an ablation. The {{crx_relatives_in_training}} relatives would
 matter to a model fitted on the whole table, and this one is not.
 
+### Sequence similarity to what the fit saw
+
+The homology rule decides which proteins are held out together; it does not say how far a held-out
+protein is from what the model was fitted on, and the fit sees much less than the training table holds.
+So that was measured. Each of the {{leakage_heldout_proteins:w}} held-out proteins a prediction is scored
+against a measurement on — KRAS, CYP2C9, G6PD, CRX, α-galactosidase A, the four further proteins of
+the head-to-head and the viral protease — was searched with MMseqs2 at its most sensitive setting against
+all {{leakage_fitted_sequences}} sequences the published fit sees: the {{leakage_fitted_paired:w}} paired
+proteins and the {{leakage_fitted_domains}} mega-scale domains left after decontamination. The number
+with an alignment at E < 1e-3 is {{leakage_confident_hits:w}}. The most significant alignment found
+between any of them and any fitted sequence has an E-value of {{leakage_lowest_evalue:.1f}}, which is
+what chance gives, so no pair comes near the 20% identity some journals take as their default.
+
+Two limits belong with that. A sequence search does not see a shared fold that has lost its sequence
+similarity, and structural superfamilies were not compared. And the stability benchmark of Table S11 is
+a different model on a different split: it keeps the split published with ThermoMPNN, which clusters
+domains at 25% identity, because its purpose is to sit beside the published numbers.
+
 ---
 
 ## N1.4 Two numbers leaning apart: the control in full
@@ -765,6 +783,20 @@ class sizes and annotation count held fixed, the annotated count in a class is h
 makes {{proteome_draws:,}} draws over eleven million positions cheap. That the fast form agrees with the
 published permutation is checked on the site map itself before it is used here, and the check is a
 command-line flag on the script rather than a claim.
+
+Contributing nothing to the fit is not the same as being unrelated to it. Of these proteins,
+{{proteome_related}} have a detectable homologue among the fitted sequences by the search described in
+N1.3: {{proteome_related_via_paired}} through a paired protein, {{proteome_related_via_families}} of
+those through the two chemokine receptors or the LDL receptor, whose families are large, and
+{{proteome_related_via_domains}} through a mega-scale domain. Leaving them out as well leaves
+{{proteome_unrelated_proteins:,}} proteins and the pattern where it was. The functional class is
+enriched {{proteome_unrelated_functional:.2f}}-fold ({{proteome_unrelated_functional_low:.2f}} to
+{{proteome_unrelated_functional_high:.2f}}), the mixed class {{proteome_unrelated_mixed:.2f}}-fold, and
+the structural and tolerant classes are depleted to {{proteome_unrelated_structural:.2f}} and
+{{proteome_unrelated_tolerant:.2f}}; the control reaches {{proteome_unrelated_functional_control:.2f}},
+{{proteome_unrelated_mixed_control:.2f}}, {{proteome_unrelated_structural_control:.2f}} and
+{{proteome_unrelated_tolerant_control:.2f}} on the same four. The result does not rest on relatives of
+what was fitted.
 
 ### Table S13 · Annotation enrichment on the held-out proteome
 

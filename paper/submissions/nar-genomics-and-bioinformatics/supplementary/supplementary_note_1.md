@@ -293,6 +293,24 @@ obtained the same rows and, to within run-to-run noise, the same numbers
 is a check on the plumbing rather than an ablation. The 7 relatives would
 matter to a model fitted on the whole table, and this one is not.
 
+### Sequence similarity to what the fit saw
+
+The homology rule decides which proteins are held out together; it does not say how far a held-out
+protein is from what the model was fitted on, and the fit sees much less than the training table holds.
+So that was measured. Each of the ten held-out proteins a prediction is scored
+against a measurement on — KRAS, CYP2C9, G6PD, CRX, α-galactosidase A, the four further proteins of
+the head-to-head and the viral protease — was searched with MMseqs2 at its most sensitive setting against
+all 227 sequences the published fit sees: the nine paired
+proteins and the 218 mega-scale domains left after decontamination. The number
+with an alignment at E < 1e-3 is none. The most significant alignment found
+between any of them and any fitted sequence has an E-value of 1.3, which is
+what chance gives, so no pair comes near the 20% identity some journals take as their default.
+
+Two limits belong with that. A sequence search does not see a shared fold that has lost its sequence
+similarity, and structural superfamilies were not compared. And the stability benchmark of Table S11 is
+a different model on a different split: it keeps the split published with ThermoMPNN, which clusters
+domains at 25% identity, because its purpose is to sit beside the published numbers.
+
 ---
 
 ## N1.4 Two numbers leaning apart: the control in full
@@ -766,6 +784,20 @@ makes 2,000 draws over eleven million positions cheap. That the fast form agrees
 published permutation is checked on the site map itself before it is used here, and the check is a
 command-line flag on the script rather than a claim.
 
+Contributing nothing to the fit is not the same as being unrelated to it. Of these proteins,
+737 have a detectable homologue among the fitted sequences by the search described in
+N1.3: 508 through a paired protein, 418 of
+those through the two chemokine receptors or the LDL receptor, whose families are large, and
+256 through a mega-scale domain. Leaving them out as well leaves
+19,779 proteins and the pattern where it was. The functional class is
+enriched 7.14-fold (6.86 to
+7.44), the mixed class 2.59-fold, and
+the structural and tolerant classes are depleted to 0.27 and
+0.16; the control reaches 5.33,
+2.03, 0.50 and
+0.23 on the same four. The result does not rest on relatives of
+what was fitted.
+
 ### Table S13 · Annotation enrichment on the held-out proteome
 
 | Class | Positions | Odds ratio | 95% interval | Control | Control's interval | *p* |
@@ -1142,7 +1174,7 @@ Every number in this paper is read from an artefact in the repository, produced 
 `config/sources.toml`, by a single registry that the manuscript is rendered through: the text holds named
 placeholders, rendering fails if a name is missing, and a test fails if the text cites a number the
 registry does not hold. That is weaker than re-deriving every number from raw input on every run, and the
-difference is worth naming. Of the 476 numbers in the registry, 447 are
+difference is worth naming. Of the 497 numbers in the registry, 468 are
 recomputed from stored artefacts whenever the registry is rebuilt, 17 are quoted from
 other papers with the table they come from, and 12 are parsed out of the recorded output
 of a notebook that takes hours to run. Those last 12 are reproducible by re-running that

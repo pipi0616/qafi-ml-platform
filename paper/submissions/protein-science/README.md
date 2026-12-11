@@ -3,7 +3,7 @@
 Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun
 `paper/submissions.py`, or the three folders will stop agreeing with each other.
 
-- manuscript.md — 7,031 words in the file, 4,992 of running text, sections in
+- manuscript.md — 7,026 words in the file, 4,987 of running text, sections in
   this journal's order
 - cover_letter.md — dated 11 December 2026; the 6 suggested reviewers are in paper/private.toml and reach the exported letter, not this file
 - figures/ — 7 files, PDF for submission and PNG for preview
@@ -31,7 +31,7 @@ Applied:
 - Data sharing is mandated and a data availability statement is selected in the submission system, so it is a separate file here.
 - CRediT contributions are mandatory and cannot be changed after acceptance.
 
-Length: the journal asks that an article not exceed about 5,000 words of text. The running text here is 4,992 words, counting the Introduction, the Results, the Discussion and the Methods; the figure legends are a further 561 and are not in that count.
+Length: the journal asks that an article not exceed about 5,000 words of text. The running text here is 4,987 words, counting the Introduction, the Results, the Discussion and the Methods; the figure legends are a further 561 and are not in that count.
 
 This journal numbers main-text tables with Roman numerals. The manuscript has no main-text table -- the comparison that was one is now a supplementary table -- so there is nothing to renumber; the supplementary tables keep S1 to S13.
 
@@ -45,5 +45,5 @@ This journal numbers main-text tables with Roman numerals. The manuscript has no
 Nothing in these files is left to fill in. The author contributions and the AI disclosure
 state what was actually done, and each author has to confirm them before they are sent.
 
-The registry holds 476 numbers; the article quotes 160 of them and the
+The registry holds 497 numbers; the article quotes 162 of them and the
 supplementary note and the abstracts the others.

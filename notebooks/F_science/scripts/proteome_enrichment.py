@@ -50,6 +50,7 @@ SITES = Path("data/sites")
 MODELS = Path("data/models")
 PAIRED = Path("data/mavedb_paired")
 SWISSPROT = Path("data/knowledge/uniprot_sprot_human.dat.gz")
+RELATED = Path("data/homology/proteome_vs_fit.parquet")
 CLASSES = ("functional", "structural", "mixed", "tolerant")
 
 
@@ -115,9 +116,7 @@ def trivial_classes(positions: pd.DataFrame) -> pd.DataFrame:
     handle = pq.ParquetFile(MODELS / "proteome_residues.parquet")
     for batch in handle.iter_batches(batch_size=200_000, columns=columns):
         frame = batch.to_pandas()
-        frame = frame[
-            [(u, p) in wanted for u, p in zip(frame.uniprot_id, frame.position, strict=True)]
-        ]
+        frame = frame[[(u, p) in wanted for u, p in zip(frame.uniprot_id, frame.position, strict=True)]]
         if frame.empty:
             continue
         logprobs = np.stack(frame.logprobs.to_numpy())
@@ -270,6 +269,11 @@ def main() -> None:
     parser.add_argument("--draws", type=int, default=2000)
     parser.add_argument("--check", action="store_true", help="only verify the null against the paper")
     parser.add_argument("--no-control", action="store_true", help="skip the burial and log-odds control")
+    parser.add_argument(
+        "--unrelated",
+        action="store_true",
+        help="also leave out every protein with a detectable homologue among the fitted sequences",
+    )
     args = parser.parse_args()
 
     if args.check:
@@ -277,6 +281,20 @@ def main() -> None:
         return
 
     excluded = used_in_fitting()
+    target = "enrichment.parquet"
+    if args.unrelated:
+        # Contributing nothing to the fit is not the same as being unrelated to what was fitted: the
+        # paralogues of a fitted receptor are in the held-out proteome. This removes every protein
+        # MMseqs2 can align to a fitted sequence at E < 1e-3, and writes beside the main result
+        # rather than over it, because it is a check on that result and not a replacement for it.
+        hits = pd.read_parquet(RELATED)
+        related = sorted(set(hits.loc[hits.evalue < 1e-3, "query"]) - set(excluded.uniprot_id))
+        print(f"{len(related):,} further proteins left out for a homologue among the fitted sequences")
+        excluded = pd.concat(
+            [excluded, pd.DataFrame({"uniprot_id": related, "reason": "homologue of a fitted sequence"})],
+            ignore_index=True,
+        )
+        target = "enrichment_unrelated.parquet"
     annotated = non_metal_sites()
     positions = atlas_positions(set(excluded.uniprot_id))
     carries = positions.uniprot_id.isin(set(annotated.uniprot_id))
@@ -293,9 +311,10 @@ def main() -> None:
         rows += report("burial and language model", counts(control, annotated), args.draws)
 
     OUT.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(rows).to_parquet(OUT / "enrichment.parquet", index=False)
-    excluded.to_parquet(OUT / "held_out_proteins.parquet", index=False)
-    print(f"wrote {OUT}/enrichment.parquet and {OUT}/held_out_proteins.parquet")
+    pd.DataFrame(rows).to_parquet(OUT / target, index=False)
+    if not args.unrelated:
+        excluded.to_parquet(OUT / "held_out_proteins.parquet", index=False)
+    print(f"wrote {OUT}/{target}")
 
 
 if __name__ == "__main__":

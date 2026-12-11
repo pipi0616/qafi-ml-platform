@@ -2813,6 +2813,132 @@
   "source": "ThermoMPNN summed over components, same table",
   "section": "published"
  },
+ "leakage_heldout_proteins": {
+  "value": 10.0,
+  "route": "computed",
+  "source": "held-out proteins a prediction is scored against a measurement on",
+  "section": "leakage"
+ },
+ "leakage_fitted_sequences": {
+  "value": 227.0,
+  "route": "computed",
+  "source": "sequences the published fit sees: the paired proteins and the mega-scale domains",
+  "section": "leakage"
+ },
+ "leakage_fitted_paired": {
+  "value": 9.0,
+  "route": "computed",
+  "source": "of them paired proteins",
+  "section": "leakage"
+ },
+ "leakage_fitted_domains": {
+  "value": 218.0,
+  "route": "computed",
+  "source": "and mega-scale domains, after the decontamination",
+  "section": "leakage"
+ },
+ "leakage_confident_hits": {
+  "value": 0.0,
+  "route": "computed",
+  "source": "held-out proteins with an alignment to a fitted sequence at E < 1e-3",
+  "section": "leakage"
+ },
+ "leakage_lowest_evalue": {
+  "value": 1.344,
+  "route": "computed",
+  "source": "the most significant alignment found at all, between any of them and any fitted sequence",
+  "section": "leakage"
+ },
+ "proteome_related": {
+  "value": 737.0,
+  "route": "computed",
+  "source": "proteins of the held-out proteome with a detectable homologue among the fitted sequences",
+  "section": "leakage"
+ },
+ "proteome_related_via_paired": {
+  "value": 508.0,
+  "route": "computed",
+  "source": "of them related to a paired protein",
+  "section": "leakage"
+ },
+ "proteome_related_via_domains": {
+  "value": 256.0,
+  "route": "computed",
+  "source": "and related to a mega-scale domain",
+  "section": "leakage"
+ },
+ "proteome_related_via_families": {
+  "value": 418.0,
+  "route": "computed",
+  "source": "related to CXCR4, CCR5 or the LDL receptor, the three fitted proteins with large families",
+  "section": "leakage"
+ },
+ "proteome_unrelated_proteins": {
+  "value": 19779.0,
+  "route": "computed",
+  "source": "proteins left when those are removed as well",
+  "section": "leakage"
+ },
+ "proteome_unrelated_functional": {
+  "value": 7.140863,
+  "route": "computed",
+  "source": "odds of an annotation in the functional class, on proteins with no fitted relative",
+  "section": "leakage"
+ },
+ "proteome_unrelated_functional_control": {
+  "value": 5.331708,
+  "route": "computed",
+  "source": "the burial and language-model control on the same proteins",
+  "section": "leakage"
+ },
+ "proteome_unrelated_structural": {
+  "value": 0.273266,
+  "route": "computed",
+  "source": "odds of an annotation in the structural class, on proteins with no fitted relative",
+  "section": "leakage"
+ },
+ "proteome_unrelated_structural_control": {
+  "value": 0.504313,
+  "route": "computed",
+  "source": "the burial and language-model control on the same proteins",
+  "section": "leakage"
+ },
+ "proteome_unrelated_mixed": {
+  "value": 2.58705,
+  "route": "computed",
+  "source": "odds of an annotation in the mixed class, on proteins with no fitted relative",
+  "section": "leakage"
+ },
+ "proteome_unrelated_mixed_control": {
+  "value": 2.034588,
+  "route": "computed",
+  "source": "the burial and language-model control on the same proteins",
+  "section": "leakage"
+ },
+ "proteome_unrelated_tolerant": {
+  "value": 0.156306,
+  "route": "computed",
+  "source": "odds of an annotation in the tolerant class, on proteins with no fitted relative",
+  "section": "leakage"
+ },
+ "proteome_unrelated_tolerant_control": {
+  "value": 0.231906,
+  "route": "computed",
+  "source": "the burial and language-model control on the same proteins",
+  "section": "leakage"
+ },
+ "proteome_unrelated_functional_low": {
+  "value": 6.85625,
+  "route": "computed",
+  "source": "the protein-level bootstrap's lower bound",
+  "section": "leakage"
+ },
+ "proteome_unrelated_functional_high": {
+  "value": 7.43893,
+  "route": "computed",
+  "source": "and its upper bound",
+  "section": "leakage"
+ },
  "archive_files": {
   "value": 64.0,
   "route": "computed",
@@ -2832,13 +2958,13 @@
   "section": "archive"
  },
  "claims_total": {
-  "value": 476,
+  "value": 497,
   "route": "computed",
   "source": "numbers the manuscript's registry holds",
   "section": "provenance"
  },
  "claims_computed": {
-  "value": 447,
+  "value": 468,
   "route": "computed",
   "source": "recomputed from stored artefacts on every rebuild",
   "section": "provenance"

@@ -2650,6 +2650,106 @@ def _published_model_name() -> str:
     return str(comparison.sort_values("proteins").iloc[0].model)
 
 
+def leakage_claims() -> dict:
+    """How close the held-out proteins are to what the fit saw, measured rather than argued.
+
+    Two searches with MMseqs2 at its most sensitive setting. The proteins a prediction is scored against
+    a measurement on, against every sequence the published fit sees. And the held-out proteome the
+    annotation enrichment is measured on, which gave the fit nothing but is not thereby unrelated to it,
+    with the enrichment repeated on the proteins that have no detectable relative among the fitted
+    sequences.
+    """
+    summary = pd.read_parquet("data/homology/leakage_summary.parquet").set_index("scope")
+    measured = summary.loc["held-out proteins scored against a measurement"]
+    proteome = summary.loc["held-out proteome"]
+    table = pd.read_parquet("data/proteome/enrichment_unrelated.parquet")
+    ours = table[table.classes == "ours"].set_index("class")
+    control = table[table.classes != "ours"].set_index("class")
+    claims = {
+        "leakage_heldout_proteins": (
+            int(measured["searched"]),
+            "computed",
+            "held-out proteins a prediction is scored against a measurement on",
+        ),
+        "leakage_fitted_sequences": (
+            int(measured["fitted sequences"]),
+            "computed",
+            "sequences the published fit sees: the paired proteins and the mega-scale domains",
+        ),
+        "leakage_fitted_paired": (
+            int(measured["fitted paired proteins"]),
+            "computed",
+            "of them paired proteins",
+        ),
+        "leakage_fitted_domains": (
+            int(measured["fitted mega-scale domains"]),
+            "computed",
+            "and mega-scale domains, after the decontamination",
+        ),
+        "leakage_confident_hits": (
+            int(measured["with a confident hit"]),
+            "computed",
+            "held-out proteins with an alignment to a fitted sequence at E < 1e-3",
+        ),
+        "leakage_lowest_evalue": (
+            float(measured["lowest E-value of any hit"]),
+            "computed",
+            "the most significant alignment found at all, between any of them and any fitted sequence",
+        ),
+        "proteome_related": (
+            int(proteome["with a confident hit"]),
+            "computed",
+            "proteins of the held-out proteome with a detectable homologue among the fitted sequences",
+        ),
+        "proteome_related_via_paired": (
+            int(proteome["through a paired protein"]),
+            "computed",
+            "of them related to a paired protein",
+        ),
+        "proteome_related_via_domains": (
+            int(proteome["through a mega-scale domain"]),
+            "computed",
+            "and related to a mega-scale domain",
+        ),
+        "proteome_related_via_families": (
+            int(proteome["through the three large families"]),
+            "computed",
+            "related to CXCR4, CCR5 or the LDL receptor, the three fitted proteins with large families",
+        ),
+        "proteome_unrelated_proteins": (
+            int(ours.proteins.max()),
+            "computed",
+            "proteins left when those are removed as well",
+        ),
+    }
+    for name in ("functional", "structural", "mixed", "tolerant"):
+        claims |= {
+            f"proteome_unrelated_{name}": (
+                float(ours.loc[name, "odds ratio"]),
+                "computed",
+                f"odds of an annotation in the {name} class, on proteins with no fitted relative",
+            ),
+            f"proteome_unrelated_{name}_control": (
+                float(control.loc[name, "odds ratio"]),
+                "computed",
+                "the burial and language-model control on the same proteins",
+            ),
+        }
+    claims |= {
+        "proteome_unrelated_functional_low": (
+            float(ours.loc["functional", "odds ratio low"]),
+            "computed",
+            "the protein-level bootstrap's lower bound",
+        ),
+        "proteome_unrelated_functional_high": (
+            float(ours.loc["functional", "odds ratio high"]),
+            "computed",
+            "and its upper bound",
+        ),
+    }
+    return claims
+
+
 def archive_claims() -> dict:
     """The artefact set the data availability statement promises, measured rather than asserted.
 
@@ -2697,6 +2797,7 @@ def collect() -> dict:
         ("census", census_claims),
         ("proteome", proteome_claims),
         ("published", published_claims),
+        ("leakage", leakage_claims),
         ("archive", archive_claims),
     ]:
         for key, entry in builder().items():

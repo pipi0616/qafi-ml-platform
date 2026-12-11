@@ -158,7 +158,7 @@ significant and {{kras_significant_bonferroni:w}} survive a Bonferroni correctio
 The seven are six partners of one library plus its folding energy: a check that the result does not
 depend on which partner is asked, not seven validations.
 
-A second test carries no inferred quantity at all. Scored against the library's deposited *raw*
+A second test carries no inferred quantity. Scored against the library's deposited *raw*
 fitness, the matching energy wins {{kras_fitness_right_direction:w}} of {{kras_fitness_tests:w}} tests —
 one for the abundance assay and one for what each binding assay shows beyond abundance — and wins
 {{kras_fitness_significant:w}} of them significantly (Table S7), so the result does not depend on sharing
@@ -192,7 +192,7 @@ The claim is not that these energies are more accurate than a good single predic
 predictor cannot be asked the question at all. Call a predictor's *preference* on a protein how much
 better it tracks the folding measurement than the functional one. A single score has one preference per protein; a decomposition has two, and they can
 differ. On KRAS ours are {{preference_folding_energy:+.3f}} for the folding energy and
-{{preference_functional_energy:+.3f}} for the functional one — opposite directions — against a single preference of {{preference_esm2:+.3f}} for ESM-2 and
+{{preference_functional_energy:+.3f}} for the functional one, against a single preference of {{preference_esm2:+.3f}} for ESM-2 and
 {{preference_alphamissense:+.3f}} for AlphaMissense [@cheng2023] on the same substitutions. Across the {{preference_proteins:w}} held-out proteins where this can be measured
 the two energies lean opposite ways on {{preference_opposite:w}}; on CYP2C9 they both lean towards
 folding, and the two questions are told apart there by a margin rather than by a sign (Fig. 2c).
@@ -264,7 +264,7 @@ costly position was chosen while looking at them. Scoring both energies for ever
 of the human reference proteome, {{proteome_substitutions:,}} in all, makes the harder version of the
 test available. Removing every protein that contributed a label, a parameter or a threshold
 ({{proteome_excluded}} of them) leaves {{proteome_proteins:,}} proteins and
-{{proteome_held_out_positions:,}} positions on which nothing was fitted or chosen. The pattern is the
+{{proteome_held_out_positions:,}} positions. The pattern is the
 same, and three of its four classes are sharper: the functionally costly class
 is enriched {{proteome_functional:.2f}}-fold for annotated active and binding sites
 ({{proteome_functional_low:.2f}} to {{proteome_functional_high:.2f}}, bootstrapped over proteins), the
@@ -273,7 +273,8 @@ mixed class {{proteome_mixed:.2f}}-fold, and the structural and tolerant classes
 null (p = {{proteome_p:.4f}}). The control built from burial and log-odds reaches
 {{proteome_functional_control:.2f}} on the functional class and depletes the structural one only to
 {{proteome_structural_control:.2f}}, and in none of the four classes does its interval overlap ours
-(Table S13). This is the one result in the paper whose sample size is not a limitation.
+(Table S13). Leaving out the further {{proteome_related}} proteins with a detectable homologue among the
+fitted sequences leaves the functional class at {{proteome_unrelated_functional:.2f}}-fold. This is the one result in the paper whose sample size is not a limitation.
 
 It holds, less strongly, for the pockets that marketed drugs occupy. A pocket's residues touch one
 another, so the null that respects it draws compact patches of the same size from the same protein.
@@ -344,8 +345,8 @@ Several methods separate stability from function — Cagiada et al. [@cagiada202
 [@cagiada2025], DETANGO [@ding2026], and Otwinowski's three-state model [@otwinowski2018], the direct
 ancestor of the readout used here. Another, Galpern et al. [@galpern2026], publishes
 precomputed per-variant values for a set of cancer genes, five of which are locked test proteins here,
-giving {{galpern_measurements}} measurements on {{galpern_proteins}} proteins (Table S5); their paper
-does not run this test, so the comparison is new. On the {{galpern_folding_measurements:w}} measurements
+giving {{galpern_measurements}} measurements on {{galpern_proteins}} proteins (Table S5), a comparison their paper
+does not run. On the {{galpern_folding_measurements:w}} measurements
 that see folding alone
 the two methods are comparable — we are closer on {{galpern_folding_wins:w}} of them. On the activity and
 binding measurements our functional energy is closer in {{galpern_functional_wins:w}} of
@@ -500,8 +501,9 @@ gives E < 1e-5, at least 30% identity and at least 50% coverage of the shorter s
 formed by greedy set cover, and each group is assigned by a hash of its representative's accession,
 giving a 20% test share. The fit sees {{test_proteins_in_training:wno}} locked test proteins. Set
 cover does not follow chains, so the guarantee is that no test protein's own group reaches training,
-not that no test protein has a relative there. Supplementary Note 1 measures the difference against an independent MMseqs2 clustering [@steinegger2017]; of the held-out proteins the results rest on only CRX has relatives on the training
-side, and none of them is among the proteins the fit sees. The mega-scale data keep their published
+not that no test protein has a relative there. Supplementary Note 1 measures the difference against an independent MMseqs2 clustering [@steinegger2017]; none of the
+held-out proteins scored against a measurement has a detectable sequence homologue among the sequences
+the fit sees. The mega-scale data keep their published
 split, minus the training and validation domains homologous to a locked test protein.
 
 ### Model and readout
