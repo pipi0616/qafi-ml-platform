@@ -2814,13 +2814,13 @@
   "section": "published"
  },
  "archive_files": {
-  "value": 63.0,
+  "value": 64.0,
   "route": "computed",
   "source": "files the manuscript is built from",
   "section": "archive"
  },
  "archive_megabytes": {
-  "value": 41.638237,
+  "value": 41.638345,
   "route": "computed",
   "source": "their total size, uncompressed",
   "section": "archive"

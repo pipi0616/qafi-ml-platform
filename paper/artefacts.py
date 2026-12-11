@@ -71,6 +71,20 @@ def trace() -> list[str]:
         original = getattr(pd, name)
         setattr(pd, name, lambda path, *a, _o=original, **k: (note(path), _o(path, *a, **k))[1])
 
+    # pyarrow is also called directly, for a file's metadata, and a read that goes unseen here is a file
+    # the archive silently lacks.
+    import pyarrow.parquet as pq
+
+    class TracedParquetFile(pq.ParquetFile):
+        def __init__(self, source, *a, **k):
+            note(source)
+            super().__init__(source, *a, **k)
+
+    pq.ParquetFile = TracedParquetFile
+    for name in ("read_table", "read_metadata", "read_schema"):
+        original = getattr(pq, name)
+        setattr(pq, name, lambda path, *a, _o=original, **k: (note(path), _o(path, *a, **k))[1])
+
     read_text, read_bytes = Path.read_text, Path.read_bytes
     Path.read_text = lambda self, *a, **k: (note(self), read_text(self, *a, **k))[1]
     Path.read_bytes = lambda self, *a, **k: (note(self), read_bytes(self, *a, **k))[1]

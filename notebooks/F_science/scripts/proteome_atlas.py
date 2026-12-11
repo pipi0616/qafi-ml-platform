@@ -110,9 +110,32 @@ def plan(lengths: pd.Series, budget: int, folder: Path) -> list[list[str]]:
     return groups
 
 
+def summarise(folder: Path) -> dict:
+    """What the atlas holds, counted from its own files and written beside them.
+
+    The atlas is gigabytes and stays where it was computed. The paper quotes how large it is, and a
+    number in the paper has to come from a file the archived release carries, so the two row counts are
+    written here, each read from the metadata of the parts themselves. Counting the parts where the
+    number is used instead would report an atlas of no positions wherever the atlas is not on disk,
+    which is everywhere but the machine that made it.
+    """
+    counts = {}
+    for table in ("positions", "variants"):
+        files = sorted((folder / table).glob("part-*.parquet"))
+        rows = int(sum(pq.ParquetFile(f).metadata.num_rows for f in files))
+        counts[table] = {"parts": len(files), "rows": rows}
+    (folder / "summary.json").write_text(json.dumps(counts, indent=1) + "\n")
+    return counts
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=0, help="score only this many proteins (a pilot)")
+    parser.add_argument(
+        "--summary",
+        action="store_true",
+        help="rewrite the summary of an atlas already on disk, without scoring anything",
+    )
     parser.add_argument("--arm", default="9", help="which cached readout to score with")
     parser.add_argument("--variants", action="store_true", help="also write the per-substitution table")
     parser.add_argument("--budget", type=int, default=BATCH_RESIDUES)
@@ -122,6 +145,9 @@ def main() -> None:
         help="a local folder holding the pinned language model, instead of the Hugging Face cache",
     )
     args = parser.parse_args()
+    if args.summary:
+        print(summarise(OUT))
+        return
 
     models = energy.load(PAIRED / f"energy_models_{args.arm}.pt")
     if not models:
@@ -185,9 +211,11 @@ def main() -> None:
             flush=True,
         )
 
-    files = sorted(positions_dir.glob("part-*.parquet"))
-    rows = sum(pq.ParquetFile(f).metadata.num_rows for f in files)
-    print(f"\n{rows:,} positions in {len(files)} files, {(time.time() - started) / 60:.1f} min")
+    counts = summarise(OUT)
+    print(
+        f"\n{counts['positions']['rows']:,} positions in {counts['positions']['parts']} files, "
+        f"{(time.time() - started) / 60:.1f} min"
+    )
 
 
 if __name__ == "__main__":

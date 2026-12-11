@@ -43,6 +43,7 @@ data/plpro/holdout.parquet
 data/proteome/enrichment.parquet
 data/proteome/held_out_proteins.parquet
 data/proteome/two_energy/plan.json
+data/proteome/two_energy/summary.json
 data/sites/arm_robustness.parquet
 data/sites/biolip_summary.parquet
 data/sites/drug_pockets.parquet

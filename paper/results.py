@@ -27,7 +27,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import pyarrow.parquet as pq
 from scipy import stats
 
 sys.path.insert(0, "src")
@@ -2556,10 +2555,14 @@ def proteome_claims() -> dict:
     ours = table[table.classes == "ours"].set_index("class")
     control = table[table.classes != "ours"].set_index("class")
     held_out = pd.read_parquet("data/proteome/held_out_proteins.parquet")
-    files = sorted(Path("data/proteome/two_energy/positions").glob("part-*.parquet"))
-    rows = sum(pq.ParquetFile(f).metadata.num_rows for f in files)
-    variants = sorted(Path("data/proteome/two_energy/variants").glob("part-*.parquet"))
-    substitutions = sum(pq.ParquetFile(f).metadata.num_rows for f in variants)
+    # The atlas itself is gigabytes and is not archived; its size is read from the summary the atlas
+    # script writes from the parts. Counting the parts here would make an absent atlas an atlas of no
+    # positions, silently, which is what this did until a rebuild in a clean checkout showed it.
+    summary = json.loads(Path("data/proteome/two_energy/summary.json").read_text())
+    rows = int(summary["positions"]["rows"])
+    substitutions = int(summary["variants"]["rows"])
+    if not rows or not substitutions:
+        raise SystemExit("the atlas summary reports an empty atlas; rerun proteome_atlas.py --summary")
 
     plan = json.loads(Path("data/proteome/two_energy/plan.json").read_text())
     claims = {
