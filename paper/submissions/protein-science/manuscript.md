@@ -22,7 +22,7 @@ Running title: Two free energies instead of one score
 
 Corresponding author's telephone: *(telephone: added from paper/private.toml when the manuscript is exported.)*
 
-*(page counts: filled in by paper/export.py when the manuscript is converted.)*
+Manuscript pages: 26, followed by 5 figures. Supplementary pages: 43, of which 2 are figures.
 
 Display items: 5 figures, no table in the main text.
 
@@ -387,20 +387,20 @@ on accuracy the three are close.
 
 ## Figures
 
-**Figure 1 · The readout, and why paired measurements are needed.** (a) What each kind of assay sees:
+**Figure 1. The readout, and why paired measurements are needed.** (a) What each kind of assay sees:
 an abundance assay reads the folded fraction, an activity assay reads folded-and-functional, and a
 kcal/mol measurement reads the folding energy itself. (b) Trained on every protein the two predicted
 energies are not separated; restricting the readout to proteins measured both ways separates them, while
 two standard remedies do not.
 
-**Figure 2 · The decomposition on proteins the model never saw.** (a) KRAS's seven measured free
+**Figure 2. The decomposition on proteins the model never saw.** (a) KRAS's seven measured free
 energies against both predicted energies and against a zero-shot ESM-2 score, with the gap between the
 two energies and its position-level bootstrap. (b) Every held-out protein measured both ways, folding
 axis and functional axis. (c) How differently each predictor answers "is the fold broken" and "is the
 binding broken". (d) Predicted against measured folding energy on KRAS, in kcal/mol, with the diagonal
 dashed: the ordering transfers, the absolute scale does not.
 
-**Figure 3 · The position classes against annotations the model was not trained on.** (a) Enrichment
+**Figure 3. The position classes against annotations the model was not trained on.** (a) Enrichment
 for Swiss-Prot active and binding sites; above 1 is enrichment, below 1 depletion. (b) The same classes
 against ligand, peptide and nucleic-acid contacts from co-crystal structures, which are denser and
 independently derived. (c) Active-site and (d) allosteric pockets of marketed drugs, each ranked within
@@ -408,13 +408,13 @@ its own protein by functional cost, where 0.5 is random. A filled mark is a pock
 protein's compact patches at p < 0.05, uncorrected; pockets added after the analysis was run are drawn
 in italics, never filled and never counted in the panel titles.
 
-**Figure 4 · Which variants a pharmacological chaperone rescues.** (a) Ranking α-galactosidase A's
+**Figure 4. Which variants a pharmacological chaperone rescues.** (a) Ranking α-galactosidase A's
 labelled substitutions by each score, nothing fitted, with 95% bootstrap intervals over whole positions.
 The intervals overlap, so each comparison is made on the same resampled variants for both scores; that
 paired difference is printed under the axis. (b) The two predicted energies of the variants the drug
 rescues against those it does not, with each group's median marked.
 
-**Figure 5 · How much paired data exists.** (a) What survives from the public corpus, step by step.
+**Figure 5. How much paired data exists.** (a) What survives from the public corpus, step by step.
 (b) Variants carrying both readouts, per candidate protein, against the threshold identifiability
 requires — counted from the model's own label tables, which is why PTEN appears here although the survey
 in (a) cannot see its activity assay. (c) The seven readout configurations, each scored
@@ -423,13 +423,13 @@ the two predicted energies are on the held-out protein, where low is good, and t
 achieve there, where high is good. The separation barely distinguishes the configurations; the
 correlation distinguishes them cleanly, and the configuration the model uses has the lowest.
 
-**Supplementary Figure S1 · Additivity.** (a) The published double-mutant benchmark, with the ceiling's
+**Supplementary Figure S1. Additivity.** (a) The published double-mutant benchmark, with the ceiling's
 row support marked. (b) On one library measured both ways: each single mutant's two energies, obtained
 by inverting the readout on its own measured fitness, summed and pushed back through the readout,
 against the same doubles predicted by summing the measured fitnesses directly. This panel tests the
 readout's functional form, not the network.
 
-**Supplementary Figure S2 · Both decompositions on every measurement they share.** Thirteen
+**Supplementary Figure S2. Both decompositions on every measurement they share.** Thirteen
 measurements on five proteins. Folding rows compare the two methods' folding terms; activity and
 binding rows compare their second terms, which is where they diverge.
 

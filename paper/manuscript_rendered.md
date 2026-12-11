@@ -367,20 +367,20 @@ on accuracy the three are close.
 
 ## Figures
 
-**Figure 1 · The readout, and why paired measurements are needed.** (a) What each kind of assay sees:
+**Figure 1. The readout, and why paired measurements are needed.** (a) What each kind of assay sees:
 an abundance assay reads the folded fraction, an activity assay reads folded-and-functional, and a
 kcal/mol measurement reads the folding energy itself. (b) Trained on every protein the two predicted
 energies are not separated; restricting the readout to proteins measured both ways separates them, while
 two standard remedies do not.
 
-**Figure 2 · The decomposition on proteins the model never saw.** (a) KRAS's seven measured free
+**Figure 2. The decomposition on proteins the model never saw.** (a) KRAS's seven measured free
 energies against both predicted energies and against a zero-shot ESM-2 score, with the gap between the
 two energies and its position-level bootstrap. (b) Every held-out protein measured both ways, folding
 axis and functional axis. (c) How differently each predictor answers "is the fold broken" and "is the
 binding broken". (d) Predicted against measured folding energy on KRAS, in kcal/mol, with the diagonal
 dashed: the ordering transfers, the absolute scale does not.
 
-**Figure 3 · The position classes against annotations the model was not trained on.** (a) Enrichment
+**Figure 3. The position classes against annotations the model was not trained on.** (a) Enrichment
 for Swiss-Prot active and binding sites; above 1 is enrichment, below 1 depletion. (b) The same classes
 against ligand, peptide and nucleic-acid contacts from co-crystal structures, which are denser and
 independently derived. (c) Active-site and (d) allosteric pockets of marketed drugs, each ranked within
@@ -388,13 +388,13 @@ its own protein by functional cost, where 0.5 is random. A filled mark is a pock
 protein's compact patches at p < 0.05, uncorrected; pockets added after the analysis was run are drawn
 in italics, never filled and never counted in the panel titles.
 
-**Figure 4 · Which variants a pharmacological chaperone rescues.** (a) Ranking α-galactosidase A's
+**Figure 4. Which variants a pharmacological chaperone rescues.** (a) Ranking α-galactosidase A's
 labelled substitutions by each score, nothing fitted, with 95% bootstrap intervals over whole positions.
 The intervals overlap, so each comparison is made on the same resampled variants for both scores; that
 paired difference is printed under the axis. (b) The two predicted energies of the variants the drug
 rescues against those it does not, with each group's median marked.
 
-**Figure 5 · How much paired data exists.** (a) What survives from the public corpus, step by step.
+**Figure 5. How much paired data exists.** (a) What survives from the public corpus, step by step.
 (b) Variants carrying both readouts, per candidate protein, against the threshold identifiability
 requires — counted from the model's own label tables, which is why PTEN appears here although the survey
 in (a) cannot see its activity assay. (c) The seven readout configurations, each scored
@@ -403,13 +403,13 @@ the two predicted energies are on the held-out protein, where low is good, and t
 achieve there, where high is good. The separation barely distinguishes the configurations; the
 correlation distinguishes them cleanly, and the configuration the model uses has the lowest.
 
-**Supplementary Figure S1 · Additivity.** (a) The published double-mutant benchmark, with the ceiling's
+**Supplementary Figure S1. Additivity.** (a) The published double-mutant benchmark, with the ceiling's
 row support marked. (b) On one library measured both ways: each single mutant's two energies, obtained
 by inverting the readout on its own measured fitness, summed and pushed back through the readout,
 against the same doubles predicted by summing the measured fitnesses directly. This panel tests the
 readout's functional form, not the network.
 
-**Supplementary Figure S2 · Both decompositions on every measurement they share.** Thirteen
+**Supplementary Figure S2. Both decompositions on every measurement they share.** Thirteen
 measurements on five proteins. Folding rows compare the two methods' folding terms; activity and
 binding rows compare their second terms, which is where they diverge.
 
@@ -646,7 +646,7 @@ the other published decomposition, the Limitations and the Methods.
 
 24. Steinegger M, Söding J. MMseqs2 enables sensitive protein sequence searching for the analysis of massive data sets. Nat Biotechnol. 2017;35: 1026–1028. doi:10.1038/nbt.3988
 
-25. Notin P, Kollasch A, Ritter D, Niekerk LV, Paul S, Spinner H, et al. ProteinGym: Large-Scale Benchmarks for Protein Fitness Prediction and Design. Adv Neural Inf Process Syst. 2023;36: 64331–64379. doi:10.52202/075280-2810
+25. Notin P, Kollasch A, Ritter D, Van Niekerk L, Paul S, Spinner H, et al. ProteinGym: Large-Scale Benchmarks for Protein Fitness Prediction and Design. Adv Neural Inf Process Syst. 2023;36: 64331–64379. doi:10.52202/075280-2810
 
 ---
 
@@ -665,7 +665,7 @@ Every figure, table and number in the manuscript is produced from an intermediat
 those artefacts — the per-variant predictions, the per-fold cross-validation results, the per-pocket
 ranks, the orientation and exclusion tables, the survey's score-set listing — are the layer a reader
 needs in order to check a figure without a GPU or a week of compute. They are archived with the code
-rather than regenerated on trust: the 64 files that rendering the manuscript and
+rather than regenerated on trust: the 66 files that rendering the manuscript and
 building its figures and tables actually open, 42 MB of which
 41 MB is Parquet, listed in `paper/artefacts.txt` and deposited at
 the release DOI below. The archive is also what fixes the one input that carries no version: the tables
@@ -675,7 +675,9 @@ licence; it is extracted from the pinned release instead.
 
 The code is at https://github.com/pipi0616/qafi-ml-platform under the MIT licence, and the release this manuscript was
 produced from, with those artefacts at the paths the scripts read them from, is archived on
-Zenodo as release v1.0.0, https://doi.org/10.5281/zenodo.25086471.
+Zenodo as release v1.1.0 (https://doi.org/10.5281/zenodo.25086470, the DOI that covers every release).
+The repository also carries the trained weights and a worked example, with sample input and expected
+output, that scores every substitution of a protein.
 
 The manuscript itself is in the repository as a template whose numbers are placeholders, with the script
 that fills them from the registry. Rendering it is the fastest way to check that a number in the text is

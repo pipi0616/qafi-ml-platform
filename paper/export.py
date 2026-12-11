@@ -44,8 +44,8 @@ from md2docx import convert  # noqa: E402
 
 PRIVATE = Path(__file__).parent / "private.toml"
 
-FIGURE = re.compile(r"^(?:Fig|Figure)(\d+)\.pdf$")
-SUPPLEMENTARY_FIGURE = re.compile(r"^(?:S(\d+)_fig|FigureS(\d+))\.pdf$")
+FIGURE = re.compile(r"^(?:Fig|Figure)_?(\d+)\.pdf$")
+SUPPLEMENTARY_FIGURE = re.compile(r"^(?:S(\d+)_fig|Figure_?S(\d+))\.pdf$")
 
 
 def need(tool: str) -> str:
@@ -225,6 +225,9 @@ def export(folder: Path, reviewers: int) -> None:
             raise SystemExit(f"{folder.name}: writing the page count changed the page count")
 
     document(folder / "cover_letter.md", fill, line_numbers=False, double_spaced=False)
+    if (folder / "highlights.md").exists():
+        # asked for as an editable file, so the Word file is the one that is uploaded
+        document(folder / "highlights.md", line_numbers=False, double_spaced=False).unlink()
     reviewers_for_the_form(folder, reviewers)
     join([manuscript, *figures, *extra], folder / "manuscript_with_figures.pdf")
     print(

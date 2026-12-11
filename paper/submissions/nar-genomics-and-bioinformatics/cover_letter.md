@@ -43,8 +43,9 @@ rendered through; a test fails if the text cites a number the registry does not 
 parsed from a notebook's recorded output rather than recomputed are listed in the supplement as the
 softest in the paper.
 
-The work has not been posted as a preprint, is not under consideration elsewhere, and we have no
-competing interests to declare.
+The work has not been posted on a preprint server and is not under consideration elsewhere. The
+manuscript is rendered from a template that is part of the public code repository and of its archive,
+so its text can be read there. We have no competing interests to declare.
 
 A large language model assistant (Anthropic Claude) was used to draft and revise the text and to write
 and review analysis code. It was not used to generate data or results: every number in the manuscript

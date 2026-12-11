@@ -3,6 +3,7 @@ data/fabry/ranking.parquet
 data/fabry/ranking_16.parquet
 data/fabry/rescored.parquet
 data/homology/clust30_cluster.tsv
+data/homology/leakage_summary.parquet
 data/mavedb_paired/additivity.parquet
 data/mavedb_paired/additivity_sweep.parquet
 data/mavedb_paired/assay_sensitivity.parquet
@@ -41,6 +42,7 @@ data/models/test_variants.parquet
 data/models/train_variants.parquet
 data/plpro/holdout.parquet
 data/proteome/enrichment.parquet
+data/proteome/enrichment_unrelated.parquet
 data/proteome/held_out_proteins.parquet
 data/proteome/two_energy/plan.json
 data/proteome/two_energy/summary.json

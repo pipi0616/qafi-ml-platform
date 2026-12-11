@@ -2940,19 +2940,19 @@
   "section": "leakage"
  },
  "archive_files": {
-  "value": 64.0,
+  "value": 66.0,
   "route": "computed",
   "source": "files the manuscript is built from",
   "section": "archive"
  },
  "archive_megabytes": {
-  "value": 41.638345,
+  "value": 41.652499,
   "route": "computed",
   "source": "their total size, uncompressed",
   "section": "archive"
  },
  "archive_parquet_megabytes": {
-  "value": 41.145785,
+  "value": 41.15994,
   "route": "computed",
   "source": "how much of that is Parquet",
   "section": "archive"

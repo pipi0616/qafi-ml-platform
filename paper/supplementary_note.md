@@ -301,8 +301,8 @@ So that was measured. Each of the {{leakage_heldout_proteins:w}} held-out protei
 against a measurement on — KRAS, CYP2C9, G6PD, CRX, α-galactosidase A, the four further proteins of
 the head-to-head and the viral protease — was searched with MMseqs2 at its most sensitive setting against
 all {{leakage_fitted_sequences}} sequences the published fit sees: the {{leakage_fitted_paired:w}} paired
-proteins and the {{leakage_fitted_domains}} mega-scale domains left after decontamination. The number
-with an alignment at E < 1e-3 is {{leakage_confident_hits:w}}. The most significant alignment found
+proteins and the {{leakage_fitted_domains}} mega-scale domains left after decontamination. Of these,
+{{leakage_confident_hits:w}} has an alignment at E < 1e-3. The most significant alignment found
 between any of them and any fitted sequence has an E-value of {{leakage_lowest_evalue:.1f}}, which is
 what chance gives, so no pair comes near the 20% identity some journals take as their default.
 

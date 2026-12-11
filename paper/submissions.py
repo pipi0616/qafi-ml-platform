@@ -122,9 +122,9 @@ JOURNALS = {
             " but requires any use that generates or revises content to be disclosed in the article"
             " body, in the Methods, the Acknowledgements or a figure legend. ai_disclosure.md is the"
             " same text, for the submission form if it asks.",
-            "Still to do by hand: double spacing and continuous line numbers in the final DOC or PDF,"
-            " four suggested reviewers and suggested editors in the submission system, and a striking"
-            " image if one is wanted.",
+            "Double spacing, continuous line numbers and page numbers are applied to the Word and PDF"
+            " files by paper/export.py. Still to do by hand: four suggested reviewers and suggested"
+            " editors in the submission system, and a striking image if one is wanted.",
         ],
         "unverified": [
             "whether a summarised Methods, with the full protocol in the supplementary note, is"
@@ -283,6 +283,90 @@ JOURNALS = {
             " guidelines were read, and they were not re-read for this point",
         ],
     },
+    "journal-of-molecular-biology": {
+        "name": "Journal of Molecular Biology",
+        "abstract": Path("paper/abstract_250_rendered.md"),
+        "abstract_cap": 250,
+        "affiliation_marks": "letters",
+        "reference_style": "elsevier",
+        "figure_names": "underscore",
+        "graphical_abstract": True,
+        "highlights": True,
+        "plain_acknowledgements": True,
+        "keyword_range": (1, 7),
+        "order": [
+            "Abstract",
+            "Keywords",
+            "Introduction",
+            "Results",
+            "Discussion",
+            "Methods",
+            "CRediT",
+            "Competing interest",
+            "Elsevier funding",
+            "Data availability",
+            "Appendix",
+            "Elsevier AI",
+            "Acknowledgements",
+            "References",
+            "Captions",
+        ],
+        "methods_title": "Materials and Methods",
+        "separate_statements": [],
+        "reviewers": 6,
+        "reviewers_in_letter": False,
+        "supply": [
+            "the declaration of competing interests has to be made in Elsevier's declarations tool,"
+            " which writes a Word file to upload with the submission; the statement in the manuscript is"
+            " the tool's own wording for authors with nothing to declare",
+            "the journal generally does not consider changes to the author list or its order after"
+            " submission, so the order in this file is the one to be sure of",
+        ],
+        "verified": "the guide for authors, read in full from the copy the authors saved from the"
+        " journal's site on 11 December 2026",
+        "notes": [
+            "Article type: Full Length Article. It is 'not limited in length', with a recommendation of"
+            " no more than 15 printed pages, 10 figures and 4 tables; this manuscript has five figures and"
+            " no table in the main text.",
+            "A full-length article that discusses a computational method has to follow the journal's"
+            " Computational Resources guidelines. Those ask for a web server or, where only code is"
+            " offered, a detailed explanation of why not and of why the code will be used, and for a"
+            " readme with sample input and output files. The explanation is in the cover letter, and the"
+            " repository carries the weights and a worked example (examples/).",
+            "The cover letter must state how data leakage was prevented, against a default of no"
+            " homologue across the training and test sets, or less than 20% identity. The split here is"
+            " at 30%, so the letter reports what was measured instead: no held-out protein scored"
+            " against a measurement has a detectable sequence homologue among the fitted sequences,"
+            " and the proteome-wide test is unchanged without the proteins that do.",
+            "Title page: affiliations are marked with lowercase superscript letters and carry full"
+            " postal addresses; the corresponding author's e-mail address is on it.",
+            "Abstract of at most 250 words, so this folder uses the 250-word abstract.",
+            "One to seven keywords, none built with 'and' or 'of'.",
+            "Highlights are required as a separate editable file with 'highlights' in its name: three to"
+            " five points of at most 85 characters each, which is checked when the folder is built.",
+            "A graphical abstract is required as a separate file, landscape and at least 1328 pixels"
+            " wide. It is drawn from the same artefact as Table S13 by"
+            " paper/figures/fig_graphical_abstract.py, not by an image model, which Elsevier's policy"
+            " would require a disclosure for.",
+            "References are numbered in square brackets in order of citation, in Elsevier's style with"
+            " every author named and journal names abbreviated.",
+            "The declaration of generative AI use is a section of its own before the reference list,"
+            " under the title the journal prescribes and opening with the sentence it prescribes.",
+            "The funding sentence is the journal's own wording for unfunded work.",
+            "CRediT roles are required and are a section of the manuscript; the Acknowledgements sit"
+            " directly before the reference list.",
+            "The manuscript must be uploaded as an editable Word file; a PDF is not accepted as the"
+            " source. Figures are separate files named Figure_1 and so on, with their captions in the"
+            " manuscript.",
+            "Every supplementary file is cited in the text and captioned in the appendix section.",
+        ],
+        "unverified": [
+            "whether a summarised Methods, with the full protocol in the supplementary note, is"
+            " acceptable here: the guide encourages supplementary material and does not say",
+            "the guide does not say whether suggested reviewers are asked for; six are in"
+            " reviewers_private.md in case the submission system does",
+        ],
+    },
 }
 
 AUTHOR_SUMMARY = """## Author Summary
@@ -348,8 +432,9 @@ rendered through; a test fails if the text cites a number the registry does not 
 parsed from a notebook's recorded output rather than recomputed are listed in the supplement as the
 softest in the paper.
 
-The work has not been posted as a preprint, is not under consideration elsewhere, and we have no
-competing interests to declare.{ai}
+The work has not been posted on a preprint server and is not under consideration elsewhere. The
+manuscript is rendered from a template that is part of the public code repository and of its archive,
+so its text can be read there. We have no competing interests to declare.{ai}
 {reviewers}
 Yours sincerely,
 
@@ -391,6 +476,44 @@ it runs at proteome scale: both energies for every possible substitution of ever
 reference proteome. All novel components are open source and functional now, and the data behind every
 result is public and pinned to a release.
 """,
+    "journal-of-molecular-biology": """
+We are submitting this as a Full Length Article. Its subject is where a mutation's cost falls, on the
+fold or on the function of the folded protein, and it reports a method together with what the method
+finds: which positions of a protein pay for function, measured across the human proteome, and how much
+of the public mutational-scanning corpus can support such a separation at all.
+
+The journal's guidelines for computational studies ask for two statements, which follow.
+
+Data leakage. The model predicts the effects of variants, and no protein spans the training and test
+data: proteins are held out whole, together with their relatives under a rule fixed before fitting (a
+local alignment at E < 1e-5 with at least 30% identity over at least half of the shorter sequence), and
+the test set was opened once. That rule is looser than the 20% identity the guidelines take as their
+default, so we measured the distance rather than argue from the rule. The published model is fitted on
+{{leakage_fitted_paired:w}} proteins measured both ways and {{leakage_fitted_domains}} small domains of
+measured stability. Each of the {{leakage_heldout_proteins:w}} held-out proteins on which a prediction
+is scored against a measurement was searched against all {{leakage_fitted_sequences}} of those
+sequences with MMseqs2 at its most sensitive setting. Of these, {{leakage_confident_hits:w}} has an
+alignment at E < 1e-3, and the most significant alignment found anywhere has an E-value of
+{{leakage_lowest_evalue:.1f}}. The tests against structural annotation are of a different kind, since
+the model is never trained on annotation, but they are run on proteins that include relatives of the
+fitted ones; repeated without the {{proteome_related}} proteins that have a detectable homologue among
+the fitted sequences, the proteome-wide enrichment is {{proteome_unrelated_functional:.2f}}-fold,
+against {{proteome_functional:.2f}}-fold with them. Three things fall short of the default and are
+stated in the manuscript. Structural superfamilies were not compared, so a shared fold without sequence
+similarity would not have been seen. The folding-stability benchmark keeps the split published with
+ThermoMPNN, which clusters domains at 25% identity, so that its numbers sit beside the published ones.
+And the residue representation comes from a protein language model pretrained on sequences that include
+the test proteins, as it does for every predictor built on one.
+
+Availability. The resource is released as code, trained weights and data rather than as a web server.
+The reason is cost and not difficulty: the model needs a 2.6 GB language model in memory to answer a
+query, the work is unfunded, and a server we could not keep running would serve readers worse than
+none. We expect the code to be used because little stands between a reader and a result. The
+repository carries the weights and a worked example with sample input and expected output, which scores
+every substitution of a protein in seconds with nothing to download, and the same script takes another
+protein from its sequence and its AlphaFold model. The code is under the MIT licence, free for any use,
+and is archived with every table the manuscript's numbers are computed from.
+""",
 }
 
 
@@ -404,7 +527,7 @@ def reviewer_block(spec: dict) -> str:
     work is not something to publish. The letter in the repository carries a marker, and
     ``paper/export.py`` replaces it from ``paper/private.toml`` when it writes the file that is sent.
     """
-    if spec["reviewers"] < 6:
+    if not spec.get("reviewers_in_letter", spec["reviewers"] >= 6):
         return ""
     return "\n".join(
         [
@@ -456,6 +579,43 @@ ROLES = [
 CONTRIBUTIONS = (
     "; ".join(f"{name}: {roles}" for name, roles in ROLES) + ". Shaopei Ye is the corresponding author."
 )
+
+# The Journal of Molecular Biology prescribes the wording of three statements and the form of a fourth.
+ELSEVIER_FUNDING = (
+    "This research did not receive any specific grant from funding agencies in the public, commercial,"
+    " or not-for-profit sectors."
+)
+ELSEVIER_COMPETING = (
+    "The authors declare that they have no known competing financial interests or personal"
+    " relationships that could have appeared to influence the work reported in this paper."
+)
+ELSEVIER_AI = (
+    "During the preparation of this work the authors used Claude (Anthropic) to draft and revise the"
+    " text, to write and review the analysis and plotting code, and to check the manuscript against its"
+    " registry of results. After using this tool, the authors reviewed and edited the content as needed"
+    " and take full responsibility for the content of the published article. The tool was not used to"
+    " generate data or results. Every number in the manuscript and in the supplementary note is computed"
+    " by the accompanying code from a stored artefact and inserted into the text from a registry, and a"
+    " test fails if the text states a result the registry does not hold, so no reported value originates"
+    " from a language model. Every figure, the graphical abstract included, is drawn from the underlying"
+    " data by that code; no image was generated by an AI model."
+)
+CREDIT_ELSEVIER = " ".join(f"**{name}:** {roles}." for name, roles in ROLES)
+
+
+def highlights(registry: dict) -> list[str]:
+    """Three to five points of at most 85 characters, with their numbers from the registry."""
+    value = lambda key: registry[key]["value"]  # noqa: E731
+    return [
+        "A thermodynamic readout lets assays of different kinds train one model",
+        "Proteins measured both ways make fold and function energies identifiable",
+        "On held-out KRAS each predicted energy tracks its own measured free energy",
+        f"Functional-energy sites are enriched {value('proteome_functional'):.1f}-fold across"
+        f" {int(value('proteome_proteins')):,} unseen proteins",
+        f"Only {int(value('paired_proteins_either_side'))} human proteins have the paired data the"
+        " method needs",
+    ]
+
 
 # As a file for the journals that take it in the submission system, where a note to the authors can sit
 # beside the statement without being sent to anyone.
@@ -545,7 +705,7 @@ def plos_labels(text: str) -> str:
     text = re.sub(r"Fig(?:ure)?\.? S(\d+)", r"S\1 Fig", text)
     # In-text citations lose the full stop: PLOS writes "Fig 1", not "Fig. 1".
     text = re.sub(r"Fig\. (\d)", r"Fig \1", text)
-    text = re.sub(r"\*\*Figure (\d) ·", r"**Fig \1 ·", text)
+    text = re.sub(r"\*\*Figure (\d)\.", r"**Fig \1.", text)
     return text
 
 
@@ -617,7 +777,17 @@ def assemble(spec: dict, front: str, body: dict[str, str], tables: int) -> str:
         "Funding": statement_section("Funding", FUNDING),
         "Conflict of interest": statement_section("Conflict of interest", COMPETING),
         "AI disclosure": statement_section("Use of AI tools", AI_DISCLOSURE),
+        "CRediT": statement_section("CRediT authorship contribution statement", CREDIT_ELSEVIER),
+        "Competing interest": statement_section("Declaration of competing interest", ELSEVIER_COMPETING),
+        "Elsevier funding": statement_section("Funding", ELSEVIER_FUNDING),
+        "Elsevier AI": statement_section(
+            "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
+            ELSEVIER_AI,
+        ),
     }
+    if spec.get("affiliation_marks") == "letters":
+        # Lowercase superscript letters for the affiliations, after the name and before the address.
+        front = re.sub(r"\^(\d)(?=[,^])", lambda m: "^" + "abcdefgh"[int(m.group(1)) - 1], front)
     out = [front.rstrip(), ""]
     for name in spec["order"]:
         if name == "display":
@@ -632,6 +802,16 @@ def assemble(spec: dict, front: str, body: dict[str, str], tables: int) -> str:
                 out.append(body["Supplementary material"])
         elif name == "Methods":
             out.append(body["Methods"].replace("## Methods", f"## {spec['methods_title']}", 1))
+        elif name == "Appendix":
+            out.append(
+                body["Supplementary material"].replace(
+                    "## Supplementary material", "## Appendix A. Supplementary material", 1
+                )
+            )
+        elif name == "Captions":
+            out.append(body["Figures"].replace("## Figures", "## Figure captions", 1))
+        elif name == "Acknowledgements" and spec.get("plain_acknowledgements"):
+            out.append(body["Acknowledgements"])
         elif name == "Acknowledgements" and spec.get("plos_labels"):
             # PLOS's Ethical Publishing Practice policy asks for AI use that generates or revises
             # content to be disclosed in the article body -- Methods, Acknowledgements or a legend.
@@ -734,8 +914,24 @@ def check(spec: dict, abstract: str, running: int) -> list[str]:
             failures.append(
                 f"the significance statement is {statement} words; Protein Science asks for 50-75"
             )
-    if "Keywords" in spec["order"] and not 4 <= len(KEYWORDS) <= 10:
-        failures.append(f"{len(KEYWORDS)} keywords; Protein Science asks for four to ten")
+    low, high = spec.get("keyword_range", (4, 10))
+    if "Keywords" in spec["order"] and not low <= len(KEYWORDS) <= high:
+        failures.append(f"{len(KEYWORDS)} keywords; {spec['name']} asks for {low} to {high}")
+    if "Keywords" in spec["order"] and spec.get("keyword_range") == (1, 7):
+        joined = [k for k in KEYWORDS if re.search(r"\b(and|of)\b", k)]
+        if joined:
+            failures.append(
+                f"keywords built with 'and' or 'of', which {spec['name']} asks to avoid: {joined}"
+            )
+    if spec.get("highlights"):
+        points = highlights(json.loads(Path("paper/results.json").read_text()))
+        if not 3 <= len(points) <= 5:
+            failures.append(f"{len(points)} highlights; {spec['name']} asks for three to five")
+        failures += [
+            f"a highlight is {len(point)} characters; {spec['name']} allows 85: {point!r}"
+            for point in points
+            if len(point) > 85
+        ]
     return failures
 
 
@@ -782,7 +978,7 @@ def main() -> None:
                 title=title,
                 journal=spec["name"],
                 email=email,
-                fit=JOURNAL_FIT.get(journal, ""),
+                fit=render.render(JOURNAL_FIT.get(journal, ""), registry)[0],
                 reviewers=reviewer_block(spec),
                 ai="" if spec.get("plos_labels") else AI_IN_LETTER,
             )
@@ -794,10 +990,21 @@ def main() -> None:
             # the journal's policy changes or the paper moves.
             (folder / "ai_disclosure.md").write_text(outside["ai_disclosure.md"] + "\n")
 
+        if spec.get("highlights"):
+            points = "\n".join(f"- {point}" for point in highlights(registry))
+            (folder / "highlights.md").write_text("# Highlights\n\n" + points + "\n")
+        if spec.get("graphical_abstract"):
+            for suffix in (".pdf", ".png"):
+                shutil.copy(
+                    FIGURES / f"fig_graphical_abstract{suffix}", folder / f"graphical_abstract{suffix}"
+                )
+
         for label, stem in FIGURE_ORDER:
             name = label
             if spec.get("plos_labels"):
                 name = f"S{label[7:]}_fig" if label.startswith("FigureS") else f"Fig{label[6:]}"
+            elif spec.get("figure_names") == "underscore":
+                name = label.replace("Figure", "Figure_")
             for suffix in (".pdf", ".png"):
                 source = FIGURES / f"{stem}{suffix}"
                 if source.exists():
@@ -822,17 +1029,25 @@ def main() -> None:
         readme = [
             f"# {spec['name']}",
             "",
-            "Rendered from `paper/manuscript_rendered.md`; do not edit here, edit the source and rerun",
-            "`paper/submissions.py`, or the three folders will stop agreeing with each other.",
+            "Built from the template `paper/manuscript.md` and the registry; do not edit here, edit the",
+            "template and rerun `paper/export.py`, or the folders will stop agreeing with each other.",
             "",
             f"- manuscript.md — {count:,} words in the file, {running:,} of running text, sections in",
             "  this journal's order",
             f"- cover_letter.md — dated {today}; the {spec['reviewers']} suggested reviewers are in"
-            " paper/private.toml and reach the exported letter, not this file"
-            + ("" if spec["reviewers"] >= 6 else ", since this journal takes them in its submission system"),
+            " paper/private.toml and reach "
+            + (
+                "the exported letter, not this file"
+                if spec.get("reviewers_in_letter", spec["reviewers"] >= 6)
+                else "reviewers_private.md for the submission system, not the letter"
+            ),
             f"- figures/ — {len(FIGURE_ORDER)} files, PDF for submission and PNG for preview",
             f"- supplementary/ — the supplementary note and {len(tables)} tables",
         ]
+        if spec.get("highlights"):
+            readme.append("- highlights.md — the highlights, exported as an editable Word file")
+        if spec.get("graphical_abstract"):
+            readme.append("- graphical_abstract.pdf and .png — the graphical abstract, 13 cm wide at 600 dpi")
         if spec["separate_statements"]:
             readme += [
                 "- " + ", ".join(spec["separate_statements"]) + " — the statements this journal takes",

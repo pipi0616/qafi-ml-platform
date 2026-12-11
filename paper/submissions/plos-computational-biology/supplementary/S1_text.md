@@ -301,8 +301,8 @@ So that was measured. Each of the ten held-out proteins a prediction is scored
 against a measurement on — KRAS, CYP2C9, G6PD, CRX, α-galactosidase A, the four further proteins of
 the head-to-head and the viral protease — was searched with MMseqs2 at its most sensitive setting against
 all 227 sequences the published fit sees: the nine paired
-proteins and the 218 mega-scale domains left after decontamination. The number
-with an alignment at E < 1e-3 is none. The most significant alignment found
+proteins and the 218 mega-scale domains left after decontamination. Of these,
+none has an alignment at E < 1e-3. The most significant alignment found
 between any of them and any fitted sequence has an E-value of 1.3, which is
 what chance gives, so no pair comes near the 20% identity some journals take as their default.
 

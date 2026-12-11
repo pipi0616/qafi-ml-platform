@@ -24,7 +24,8 @@ R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 FOOTER = (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     f'<w:ftr xmlns:w="{W}" xmlns:r="{R}">'
-    '<w:p><w:pPr><w:jc w:val="center"/></w:pPr>'
+    # the footer is kept out of the line count: Word never numbers it, LibreOffice does unless told not to
+    '<w:p><w:pPr><w:suppressLineNumbers/><w:jc w:val="center"/></w:pPr>'
     '<w:r><w:fldChar w:fldCharType="begin"/></w:r>'
     '<w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>'
     '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
