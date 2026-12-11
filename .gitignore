@@ -73,3 +73,6 @@ logs/
 # its contents into the Word and PDF files only.
 /paper/private.toml
 /paper/submissions/*/reviewers_private.md
+
+# What the example writes when it is run; the expected output beside it is tracked.
+/examples/kras/two_energies.csv
