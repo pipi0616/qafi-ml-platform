@@ -5,7 +5,7 @@ template and rerun `paper/export.py`, or the folders will stop agreeing with eac
 
 - manuscript.md — 7,360 words in the file, 4,987 of running text, sections in
   this journal's order
-- cover_letter.md — dated 11 December 2026; the 6 suggested reviewers are in paper/private.toml and reach the exported letter, not this file
+- cover_letter.md — dated 12 December 2026; the 6 suggested reviewers are in paper/private.toml and reach the exported letter, not this file
 - figures/ — 7 files, PDF for submission and PNG for preview
 - supplementary/ — the supplementary note and 10 tables
 - every statement is inside manuscript.md, which is what this journal asks for
@@ -18,7 +18,7 @@ Applied:
 - Materials and methods precedes the Results, which is the opposite of the other two journals and is stated in the journal's article structure.
 - The back matter is in the journal's fixed order: Data availability, the supplementary data statement, Acknowledgements, Author contributions, Funding, Conflict of interest, then References. All of them sit in the manuscript rather than in the submission system.
 - The supplementary statement is the journal's required sentence verbatim: 'Supplementary Data are available at NAR Genomics and Bioinformatics Online'.
-- Equal contribution is marked with a dagger and the journal's exact footnote, corresponding authors with an asterisk, and the relative contributions of all authors appear under Acknowledgements as the guidelines require.
+- The corresponding author is marked with an asterisk. No equal contribution is claimed, so there is no dagger footnote. The guidelines' rule on equal contribution ends 'The relative contributions of ALL authors must appear under Acknowledgements'; the Acknowledgements here point to the mandatory Author contributions statement, which gives every author's CRediT roles.
 - Use of AI tools must be disclosed both in the cover letter and in the Methods or Acknowledgements; it is in the Acknowledgements here and in the cover letter.
 - Tables and figures are embedded in the text to facilitate reviewing, numbered consecutively in Arabic numerals with captions; high-resolution images are required by revision at the latest.
 - References follow NAR's numbered style, cited in the text as (1). Preprints with a DOI may appear in the main list and are tagged at copy-editing; URLs are embedded in the main text rather than cited.
@@ -28,14 +28,12 @@ Applied:
 - No word, figure or reference limit applies to a Methods paper; the 3,000-word limit belongs to Application Notes.
 - Fully open access: an article processing charge is payable on acceptance, with waivers and Read-and-Publish agreements listed on the journal's charges page.
 
-**This journal asks for something the manuscript does not yet carry:**
-- the guidelines say the relative contributions of all authors must appear under Acknowledgements as well as in the mandatory Author contributions statement; the Acknowledgements here point to that section rather than repeating it, which is worth confirming with the editorial office
-
 **Not verified — check on the journal's own page before submitting:**
-- whether a summarised Methods, with the full protocol in the supplementary note, is acceptable here: the article was condensed to fit every journal's length rule after the guidelines were read, and they were not re-read for this point
+- whether a summarised Methods, with the full protocol in the supplementary note, is acceptable here: the article was condensed to fit every journal's length rule after the guidelines were read, and that part of them could not be reached again on 12 December 2026
 
-Nothing in these files is left to fill in. The author contributions and the AI disclosure
-state what was actually done, and each author has to confirm them before they are sent.
+Nothing in these files is left to fill in. The author contributions, the AI disclosure and
+the competing-interest and funding statements are the authors' own statements and are
+published as written, so each author should have read them before the files are sent.
 
 The registry holds 501 numbers; the article quotes 162 of them and the
 supplementary note and the abstracts the others.

@@ -5,10 +5,11 @@ template and rerun `paper/export.py`, or the folders will stop agreeing with eac
 
 - manuscript.md — 8,052 words in the file, 4,987 of running text, sections in
   this journal's order
-- cover_letter.md — dated 11 December 2026; the 6 suggested reviewers are in paper/private.toml and reach reviewers_private.md for the submission system, not the letter
+- cover_letter.md — dated 12 December 2026; the 6 suggested reviewers are in paper/private.toml and reach reviewers_private.md for the submission system, not the letter
 - figures/ — 7 files, PDF for submission and PNG for preview
 - supplementary/ — the supplementary note and 10 tables
 - highlights.md — the highlights, exported as an editable Word file
+- declaration_of_interest.md — the declaration of competing interests, exported as the Word file this journal takes at the upload step
 - graphical_abstract.pdf and .png — the graphical abstract, 13 cm wide at 600 dpi
 - every statement is inside manuscript.md, which is what this journal asks for
 
@@ -27,19 +28,21 @@ Applied:
 - The declaration of generative AI use is a section of its own before the reference list, under the title the journal prescribes and opening with the sentence it prescribes.
 - The funding sentence is the journal's own wording for unfunded work.
 - CRediT roles are required and are a section of the manuscript; the Acknowledgements sit directly before the reference list.
+- The declaration of competing interests is uploaded as a Word file of its own at the attach-files step, as well as standing in the manuscript: declaration_of_interest.docx carries the same sentence, Elsevier's wording for authors with nothing to declare.
 - The manuscript must be uploaded as an editable Word file; a PDF is not accepted as the source. Figures are separate files named Figure_1 and so on, with their captions in the manuscript.
 - Every supplementary file is cited in the text and captioned in the appendix section.
 
 **This journal asks for something the manuscript does not yet carry:**
-- the declaration of competing interests has to be made in Elsevier's declarations tool, which writes a Word file to upload with the submission; the statement in the manuscript is the tool's own wording for authors with nothing to declare
 - the journal generally does not consider changes to the author list or its order after submission, so the order in this file is the one to be sure of
 
 **Not verified — check on the journal's own page before submitting:**
-- whether a summarised Methods, with the full protocol in the supplementary note, is acceptable here: the guide encourages supplementary material and does not say
+- whether the editorial office takes a declaration file that Elsevier's declarations tool did not write. The guide says the tool 'should always be completed'; it runs only in a browser, so declaration_of_interest.docx was written directly in the same wording. If the office asks, the tool's own download replaces it: declarations.elsevier.com, the option 'I have nothing to declare'
+- whether a summarised Methods, with the full protocol in the supplementary note, is acceptable for a full-length article: the guide does not say, though for its shorter article types it requires the details of a method as Supplemental Material
 - the guide does not say whether suggested reviewers are asked for; six are in reviewers_private.md in case the submission system does
 
-Nothing in these files is left to fill in. The author contributions and the AI disclosure
-state what was actually done, and each author has to confirm them before they are sent.
+Nothing in these files is left to fill in. The author contributions, the AI disclosure and
+the competing-interest and funding statements are the authors' own statements and are
+published as written, so each author should have read them before the files are sent.
 
 The registry holds 501 numbers; the article quotes 162 of them and the
 supplementary note and the abstracts the others.

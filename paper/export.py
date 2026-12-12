@@ -9,6 +9,8 @@ beside the sources in every folder:
 * ``manuscript_with_figures.pdf`` -- the same PDF with the figures appended, for the single-file initial
   submission all three accept;
 * ``cover_letter.docx`` and ``cover_letter.pdf``;
+* ``highlights.docx`` and ``declaration_of_interest.docx``, for the journal that takes each as a Word
+  file of its own;
 * in ``supplementary/``, a PDF of the note and of every table, each table on a landscape page.
 
 It also fills in what the tracked Markdown cannot carry. Protein Science's title page wants the page
@@ -133,10 +135,13 @@ def reviewers_for_the_form(folder: Path, wanted: int) -> None:
     """A journal that takes reviewers in its submission system still needs them to hand."""
     if not PRIVATE.exists():
         return
-    reviewers = tomllib.loads(PRIVATE.read_text()).get("reviewers", [])
+    details = tomllib.loads(PRIVATE.read_text())
+    reviewers = details.get("reviewers", [])
     chosen = [r for r in reviewers if r.get("plos")][:wanted] if wanted < len(reviewers) else reviewers
     lines = [f"# Suggested reviewers to enter in the submission system ({len(chosen)})", ""]
     lines += [f"- {r['name']}, {r['affiliation']}, {r['email']} — {r['expertise']}" for r in chosen]
+    if details.get("conflict_check"):
+        lines += ["", details["conflict_check"]]
     (folder / "reviewers_private.md").write_text("\n".join(lines) + "\n")
 
 
@@ -228,6 +233,9 @@ def export(folder: Path, reviewers: int) -> None:
     if (folder / "highlights.md").exists():
         # asked for as an editable file, so the Word file is the one that is uploaded
         document(folder / "highlights.md", line_numbers=False, double_spaced=False).unlink()
+    if (folder / "declaration_of_interest.md").exists():
+        # taken as a Word file at the upload step, so again the Word file is the one that is uploaded
+        document(folder / "declaration_of_interest.md", line_numbers=False, double_spaced=False).unlink()
     reviewers_for_the_form(folder, reviewers)
     join([manuscript, *figures, *extra], folder / "manuscript_with_figures.pdf")
     print(

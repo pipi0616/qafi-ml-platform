@@ -5,7 +5,7 @@ template and rerun `paper/export.py`, or the folders will stop agreeing with eac
 
 - manuscript.md — 7,019 words in the file, 4,987 of running text, sections in
   this journal's order
-- cover_letter.md — dated 11 December 2026; the 6 suggested reviewers are in paper/private.toml and reach the exported letter, not this file
+- cover_letter.md — dated 12 December 2026; the 6 suggested reviewers are in paper/private.toml and reach the exported letter, not this file
 - figures/ — 7 files, PDF for submission and PNG for preview
 - supplementary/ — the supplementary note and 10 tables
 - data_availability.md, author_contributions.md — the statements this journal takes
@@ -40,10 +40,11 @@ This journal numbers main-text tables with Roman numerals. The manuscript has no
 
 **Not verified — check on the journal's own page before submitting:**
 - whether the journal's 'about 5,000 words of text' counts figure legends: the running text is under it without them and over it with them (both counts are in the length line above)
-- whether a summarised Methods, with the full protocol in the supplementary note, is acceptable here: the article was condensed to fit every journal's length rule after the guidelines were read, and they were not re-read for this point
+- whether a summarised Methods, with the full protocol in the supplementary note, is acceptable here: the article was condensed to fit every journal's length rule after the guidelines were read, and the publisher's site refused automated access when the page was asked for again on 12 December 2026
 
-Nothing in these files is left to fill in. The author contributions and the AI disclosure
-state what was actually done, and each author has to confirm them before they are sent.
+Nothing in these files is left to fill in. The author contributions, the AI disclosure and
+the competing-interest and funding statements are the authors' own statements and are
+published as written, so each author should have read them before the files are sent.
 
 The registry holds 501 numbers; the article quotes 162 of them and the
 supplementary note and the abstracts the others.

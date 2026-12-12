@@ -129,12 +129,13 @@ JOURNALS = {
             "Double spacing, continuous line numbers and page numbers are applied to the Word and PDF"
             " files by paper/export.py. Still to do by hand: four suggested reviewers and suggested"
             " editors in the submission system, and a striking image if one is wanted.",
+            "The Methods are summarised in the article and given in full in S1 Text. The submission"
+            " guidelines, read again for this point on 12 December 2026, ask that the Materials and"
+            " Methods 'provide enough detail to reproduce the findings' and say that 'Details of"
+            " algorithms and protocol documents for clinical trials, observational studies, and other"
+            " non-laboratory investigations may be uploaded as supporting information'.",
         ],
-        "unverified": [
-            "whether a summarised Methods, with the full protocol in the supplementary note, is"
-            " acceptable here: the article was condensed to fit every journal's length rule after the"
-            " guidelines were read, and they were not re-read for this point",
-        ],
+        "unverified": [],
     },
     "protein-science": {
         "name": "Protein Science",
@@ -211,7 +212,8 @@ JOURNALS = {
             " text is under it without them and over it with them (both counts are in the length line above)",
             "whether a summarised Methods, with the full protocol in the supplementary note, is"
             " acceptable here: the article was condensed to fit every journal's length rule after the"
-            " guidelines were read, and they were not re-read for this point",
+            " guidelines were read, and the publisher's site refused automated access when the page"
+            " was asked for again on 12 December 2026",
         ],
     },
     "nar-genomics-and-bioinformatics": {
@@ -237,12 +239,7 @@ JOURNALS = {
         "methods_title": "Materials and methods",
         "reviewers": 6,
         "separate_statements": [],
-        "supply": [
-            "the guidelines say the relative contributions of all authors must appear under"
-            " Acknowledgements as well as in the mandatory Author contributions statement; the"
-            " Acknowledgements here point to that section rather than repeating it, which is worth"
-            " confirming with the editorial office",
-        ],
+        "supply": [],
         "verified": "the author guidelines and the scope and criteria page, read in full",
         "notes": [
             "Article type: a Methods paper, which the scope page asks to 'detail computational"
@@ -259,9 +256,11 @@ JOURNALS = {
             " system.",
             "The supplementary statement is the journal's required sentence verbatim:"
             " 'Supplementary Data are available at NAR Genomics and Bioinformatics Online'.",
-            "Equal contribution is marked with a dagger and the journal's exact footnote, corresponding"
-            " authors with an asterisk, and the relative contributions of all authors appear under"
-            " Acknowledgements as the guidelines require.",
+            "The corresponding author is marked with an asterisk. No equal contribution is claimed, so"
+            " there is no dagger footnote. The guidelines' rule on equal contribution ends 'The relative"
+            " contributions of ALL authors must appear under Acknowledgements'; the Acknowledgements"
+            " here point to the mandatory Author contributions statement, which gives every author's"
+            " CRediT roles.",
             "Use of AI tools must be disclosed both in the cover letter and in the Methods or"
             " Acknowledgements; it is in the Acknowledgements here and in the cover letter.",
             "Tables and figures are embedded in the text to facilitate reviewing, numbered"
@@ -284,7 +283,8 @@ JOURNALS = {
         "unverified": [
             "whether a summarised Methods, with the full protocol in the supplementary note, is"
             " acceptable here: the article was condensed to fit every journal's length rule after the"
-            " guidelines were read, and they were not re-read for this point",
+            " guidelines were read, and that part of them could not be reached again on 12 December"
+            " 2026",
         ],
     },
     "journal-of-molecular-biology": {
@@ -296,6 +296,7 @@ JOURNALS = {
         "figure_names": "underscore",
         "graphical_abstract": True,
         "highlights": True,
+        "declaration_file": True,
         "plain_acknowledgements": True,
         "keyword_range": (1, 7),
         "order": [
@@ -320,9 +321,6 @@ JOURNALS = {
         "reviewers": 6,
         "reviewers_in_letter": False,
         "supply": [
-            "the declaration of competing interests has to be made in Elsevier's declarations tool,"
-            " which writes a Word file to upload with the submission; the statement in the manuscript is"
-            " the tool's own wording for authors with nothing to declare",
             "the journal generally does not consider changes to the author list or its order after"
             " submission, so the order in this file is the one to be sure of",
         ],
@@ -359,14 +357,23 @@ JOURNALS = {
             "The funding sentence is the journal's own wording for unfunded work.",
             "CRediT roles are required and are a section of the manuscript; the Acknowledgements sit"
             " directly before the reference list.",
+            "The declaration of competing interests is uploaded as a Word file of its own at the"
+            " attach-files step, as well as standing in the manuscript: declaration_of_interest.docx"
+            " carries the same sentence, Elsevier's wording for authors with nothing to declare.",
             "The manuscript must be uploaded as an editable Word file; a PDF is not accepted as the"
             " source. Figures are separate files named Figure_1 and so on, with their captions in the"
             " manuscript.",
             "Every supplementary file is cited in the text and captioned in the appendix section.",
         ],
         "unverified": [
+            "whether the editorial office takes a declaration file that Elsevier's declarations tool"
+            " did not write. The guide says the tool 'should always be completed'; it runs only in a"
+            " browser, so declaration_of_interest.docx was written directly in the same wording. If the"
+            " office asks, the tool's own download replaces it: declarations.elsevier.com, the option"
+            " 'I have nothing to declare'",
             "whether a summarised Methods, with the full protocol in the supplementary note, is"
-            " acceptable here: the guide encourages supplementary material and does not say",
+            " acceptable for a full-length article: the guide does not say, though for its shorter"
+            " article types it requires the details of a method as Supplemental Material",
             "the guide does not say whether suggested reviewers are asked for; six are in"
             " reviewers_private.md in case the submission system does",
         ],
@@ -605,6 +612,10 @@ ELSEVIER_AI = (
     " data by that code; no image was generated by an AI model."
 )
 CREDIT_ELSEVIER = " ".join(f"**{name}:** {roles}." for name, roles in ROLES)
+
+# Elsevier also takes the declaration of competing interests as a Word file of its own, uploaded with
+# the submission. It carries the sentence the manuscript's section does and nothing else.
+DECLARATION_FILE = "# Declaration of interests\n\n" + ELSEVIER_COMPETING + "\n"
 
 
 def highlights(registry: dict) -> list[str]:
@@ -999,6 +1010,8 @@ def main() -> None:
         if spec.get("highlights"):
             points = "\n".join(f"- {point}" for point in highlights(registry))
             (folder / "highlights.md").write_text("# Highlights\n\n" + points + "\n")
+        if spec.get("declaration_file"):
+            (folder / "declaration_of_interest.md").write_text(DECLARATION_FILE)
         if spec.get("graphical_abstract"):
             for suffix in (".pdf", ".png"):
                 shutil.copy(
@@ -1057,6 +1070,11 @@ def main() -> None:
         ]
         if spec.get("highlights"):
             readme.append("- highlights.md — the highlights, exported as an editable Word file")
+        if spec.get("declaration_file"):
+            readme.append(
+                "- declaration_of_interest.md — the declaration of competing interests, exported as the"
+                " Word file this journal takes at the upload step"
+            )
         if spec.get("graphical_abstract"):
             readme.append("- graphical_abstract.pdf and .png — the graphical abstract, 13 cm wide at 600 dpi")
         if spec["separate_statements"]:
@@ -1096,8 +1114,9 @@ def main() -> None:
             readme += [f"- {item}" for item in spec["unverified"]]
         readme += [
             "",
-            "Nothing in these files is left to fill in. The author contributions and the AI disclosure",
-            "state what was actually done, and each author has to confirm them before they are sent.",
+            "Nothing in these files is left to fill in. The author contributions, the AI disclosure and",
+            "the competing-interest and funding statements are the authors' own statements and are",
+            "published as written, so each author should have read them before the files are sent.",
             "",
             f"The registry holds {len(registry)} numbers; the article quotes {quoted} of them and the",
             "supplementary note and the abstracts the others.",

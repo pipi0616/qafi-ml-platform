@@ -5,7 +5,7 @@ template and rerun `paper/export.py`, or the folders will stop agreeing with eac
 
 - manuscript.md — 7,222 words in the file, 4,987 of running text, sections in
   this journal's order
-- cover_letter.md — dated 11 December 2026; the 4 suggested reviewers are in paper/private.toml and reach reviewers_private.md for the submission system, not the letter
+- cover_letter.md — dated 12 December 2026; the 4 suggested reviewers are in paper/private.toml and reach reviewers_private.md for the submission system, not the letter
 - figures/ — 7 files, PDF for submission and PNG for preview
 - supplementary/ — the supplementary note and 10 tables
 - data_availability.md, financial_disclosure.md, competing_interests.md, author_contributions.md — the statements this journal takes
@@ -23,12 +23,11 @@ Applied:
 - No length limit applies. The manuscript is the same condensed text every folder carries -- under five thousand words of running text, so that one file fits every journal in the set -- with the Methods and the Limitations in full in S1 Text.
 - AI use is disclosed in the Acknowledgments: the Ethical Publishing Practice policy (journals.plos.org/ploscompbiol/s/ethical-publishing-practice) does not forbid AI tools but requires any use that generates or revises content to be disclosed in the article body, in the Methods, the Acknowledgements or a figure legend. ai_disclosure.md is the same text, for the submission form if it asks.
 - Double spacing, continuous line numbers and page numbers are applied to the Word and PDF files by paper/export.py. Still to do by hand: four suggested reviewers and suggested editors in the submission system, and a striking image if one is wanted.
+- The Methods are summarised in the article and given in full in S1 Text. The submission guidelines, read again for this point on 12 December 2026, ask that the Materials and Methods 'provide enough detail to reproduce the findings' and say that 'Details of algorithms and protocol documents for clinical trials, observational studies, and other non-laboratory investigations may be uploaded as supporting information'.
 
-**Not verified — check on the journal's own page before submitting:**
-- whether a summarised Methods, with the full protocol in the supplementary note, is acceptable here: the article was condensed to fit every journal's length rule after the guidelines were read, and they were not re-read for this point
-
-Nothing in these files is left to fill in. The author contributions and the AI disclosure
-state what was actually done, and each author has to confirm them before they are sent.
+Nothing in these files is left to fill in. The author contributions, the AI disclosure and
+the competing-interest and funding statements are the authors' own statements and are
+published as written, so each author should have read them before the files are sent.
 
 The registry holds 501 numbers; the article quotes 162 of them and the
 supplementary note and the abstracts the others.
