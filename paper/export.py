@@ -17,7 +17,9 @@ It also fills in what the tracked Markdown cannot carry. Protein Science's title
 counts, which do not exist before conversion. And two things are kept out of a public repository on
 purpose -- the corresponding author's telephone number and the suggested reviewers' names and addresses
 -- so the Markdown holds a marker for each and they are written from ``paper/private.toml``, which is
-not committed, into the Word and PDF files only.
+not committed, into the Word and PDF files only. The co-authors' e-mail addresses, which a submission
+system asks for and a title page does not carry, are kept in that file too and reach only the
+uncommitted ``reviewers_private.md`` of each folder.
 
 The Word and PDF files are build products and are not committed -- a PDF differs byte for byte on every
 build -- so this is the command to run on the day of submission, which is also the day the cover letter
@@ -142,6 +144,10 @@ def reviewers_for_the_form(folder: Path, wanted: int) -> None:
     lines += [f"- {r['name']}, {r['affiliation']}, {r['email']} — {r['expertise']}" for r in chosen]
     if details.get("conflict_check"):
         lines += ["", details["conflict_check"]]
+    if details.get("coauthors"):
+        # Every submission system asks for these and no title page here carries them.
+        lines += ["", "# Co-authors' e-mail addresses to enter in the submission system", ""]
+        lines += [f"- {name}, {address}" for name, address in details["coauthors"].items()]
     (folder / "reviewers_private.md").write_text("\n".join(lines) + "\n")
 
 
